@@ -36,6 +36,11 @@ Section shape: **intuition → worked example with small real numbers → formul
 - Quiz: compute-a-value items (numeric options built from typical mistakes), "which formula applies",
   interpret-a-graph items, plus open "explain why" questions.
 - Pitfalls: units, sign errors, confusing similar formulas (say which conditions pick which).
+- Methods: use the course's own method where several exist (quartiles, percentiles, rounding,
+  sample vs population formulas) and say on the page which one it is, plus what calculators or
+  software give instead when it differs, so the learner is not thrown by a different number. Mark
+  anything that does not come from the course materials as an outside note, and keep it outside
+  the `.src` citation.
 
 ## Computing and data (programming, data science, ML, software engineering)
 Section shape: **concept → minimal code → its real output → what to change**.

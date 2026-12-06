@@ -19,7 +19,7 @@ function loadConfig() {
 }
 const CFG = loadConfig();
 const STYLE = CFG.style || {};
-const LETTER_REF = /(排除|選項|答案是?)\s*[A-F]\b|[A-F]\s*[、和與]\s*[A-F]\b|[A-F]\s*(正確|錯|對|是)|\b(option|answer|choice|eliminate|rule out)\s+[A-F]\b|\b[A-F]\s+(is|was)\s+(correct|wrong|right|incorrect)\b|\([A-F]\)/i;
+const LETTER_REF = /(排除|選項|答案是?)\s*[A-F]\b|(選項|答案)\s*[A-F]\s*[、和與]\s*[A-F]\b|\b[A-F]\s*(才?正確|錯誤|不對)|\b(option|answer|choice|eliminate|rule out)\s+[A-F]\b|\b[A-F]\s+(is|was)\s+(correct|wrong|right|incorrect)\b|(^|[^A-Za-z0-9_|\\])\([A-F]\)/i;
 
 function loadData(file) {
   const reg = [];
@@ -46,6 +46,7 @@ function scanStrings(v, where, trail) {
 }
 
 const allTerms = new Set();
+const termsByData = {};
 const usedTerms = [];
 const positions = {};
 let noSrc = 0, quizTotal = 0;
@@ -58,7 +59,17 @@ function checkData(id) {
   try { d = loadData(file); } catch (e) { err(where, e.message); return; }
   if (d.id !== id) err(where, `registers id "${d.id}", expected "${id}"`);
   scanStrings(d, where, '');
-  (d.glossary || []).forEach((g) => { if (g.en) allTerms.add(g.en.toLowerCase()); if (!g.def) warn(where, `glossary "${g.term || g.zh || g.en}" has no def`); });
+  if (STYLE.noDash) {
+    const dashed = [];
+    (function walk(v, trail) {
+      if (typeof v === 'string') { if (/[—–]/.test(v)) dashed.push(trail); }
+      else if (Array.isArray(v)) v.forEach((x, i) => walk(x, `${trail}[${i}]`));
+      else if (v && typeof v === 'object') Object.keys(v).forEach((k) => walk(v[k], trail ? `${trail}.${k}` : k));
+    })(d, '');
+    if (dashed.length) warn(where, `em or en dash in ${dashed.length} string(s) (style.noDash is on), e.g. ${dashed.slice(0, 3).join(', ')}`);
+  }
+  termsByData[id] = new Set();
+  (d.glossary || []).forEach((g) => { if (g.en) { allTerms.add(g.en.toLowerCase()); termsByData[id].add(g.en.toLowerCase()); } if (!g.def) warn(where, `glossary "${g.term || g.zh || g.en}" has no def`); });
   const quiz = d.quiz || [];
   const mc = quiz.filter((q) => q.options);
   const pos = {};
@@ -69,12 +80,13 @@ function checkData(id) {
     else objIds.add(o.id);
   });
   const objUsed = new Set();
+  const objCount = {};
   quiz.forEach((q, i) => {
     const tag = `${where} quiz ${i + 1}`;
     if (!q.q) err(tag, 'no question text');
     quizTotal++;
     if (!q.src) noSrc++;
-    [].concat(q.obj || []).forEach((o) => { if (!objIds.has(o)) err(tag, `obj "${o}" is not in this file's objectives`); else objUsed.add(o); });
+    [].concat(q.obj || []).forEach((o) => { if (!objIds.has(o)) err(tag, `obj "${o}" is not in this file's objectives`); else { objUsed.add(o); if (q.set !== 'pre' && !q.retired && (q.options || q.rubric)) objCount[o] = (objCount[o] || 0) + 1; } });
     if (q.rubric !== undefined && (!Array.isArray(q.rubric) || !q.rubric.length || q.rubric.some((r) => typeof r !== 'string'))) err(tag, 'rubric must be a list of short strings');
     if (q.rubric && q.options) warn(tag, 'rubric is only used by open questions (no options)');
     if (!q.options && !q.rubric && q.obj) warn(tag, 'open question with obj but no rubric: it cannot be scored, so it does not count toward the objective');
@@ -87,7 +99,10 @@ function checkData(id) {
       positions[q.answer] = (positions[q.answer] || 0) + 1;
     } else if (!q.answer) warn(tag, 'open question without a model answer');
   });
-  objIds.forEach((o) => { if (!objUsed.has(o)) warn(where, `objective "${o}" has no quiz question (tag questions with obj: '${o}')`); });
+  objIds.forEach((o) => {
+    if (!objUsed.has(o)) warn(where, `objective "${o}" has no quiz question (tag questions with obj: '${o}')`);
+    else if ((objCount[o] || 0) < 2) warn(where, `objective "${o}" has ${objCount[o] || 0} scored question(s); give it at least 2 (pretest items do not count)`);
+  });
   if (mc.length >= 6) {
     const top = Math.max(...Object.values(pos));
     if (top / mc.length > 0.5) warn(where, `answer positions are lopsided: ${JSON.stringify(pos)} (shuffling hides it on screen, but fix it in the data too)`);
@@ -123,6 +138,11 @@ function checkHtml(rel, opts) {
   [...html.matchAll(/class="term"[^>]*data-en="([^"]+)"/g)].forEach((m) => usedTerms.push([rel, m[1]]));
   const text = html.replace(/<(script|pre|code|style)[\s\S]*?<\/\1>/g, '').replace(/<[^>]+>/g, '');
   if (STYLE.noDash && /[—–]/.test(text)) warn(rel, 'contains an em or en dash (style.noDash is on)');
+  if (/\bAUTHOR\b/.test(markup.replace(/<!--[\s\S]*?-->/g, ''))) warn(rel, 'still shows AUTHOR placeholder text; replace it');
+  // Strings in the page's own scripts usually end up on screen (widget output), so check them too.
+  // Comments are dropped first; a dash left anywhere else is almost always in a displayed string.
+  const noComments = (sc) => sc.replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:\\])\/\/.*$/gm, '$1');
+  if (STYLE.noDash && scripts.some((sc) => /[\u2014\u2013]/.test(noComments(sc)))) warn(rel, 'an inline script contains an em or en dash outside comments (style.noDash is on); widget output shows it');
   return {
     kb: Math.round(html.length / 1024),
     h2: (html.match(/<h2[\s>]/g) || []).length,
@@ -173,6 +193,13 @@ function builtIn(lang) { const l = String(lang || 'en').toLowerCase(); return l.
 
 const missing = usedTerms.filter(([, en]) => !allTerms.has(en.toLowerCase()));
 if (missing.length) warn('glossary', `${missing.length} term(s) used on pages but not in any glossary, e.g. ` + missing.slice(0, 6).map(([p, en]) => `${en} (${p})`).join(', '));
+// A module page loads only its own data file, so a term defined only in another module shows no definition there.
+(CFG.modules || []).forEach((m) => {
+  const own = termsByData[m.data || m.id]; if (!own) return;
+  const rel = 'modules/' + m.id + '.html';
+  const elsewhere = [...new Set(usedTerms.filter(([p, en]) => p === rel && !own.has(en.toLowerCase()) && allTerms.has(en.toLowerCase())).map(([, en]) => en))];
+  if (elsewhere.length) warn(rel, `${elsewhere.length} term(s) defined only in another module's glossary show no definition on this page; add them to this module's glossary too (the glossary page merges them): ` + elsewhere.slice(0, 6).join(', '));
+});
 const total = Object.values(positions).reduce((a, b) => a + b, 0);
 if (total) console.log(`\nAnswer positions across the site: ${JSON.stringify(positions)} of ${total}`);
 console.log(`\n${errors} error(s), ${warnings} warning(s)`);

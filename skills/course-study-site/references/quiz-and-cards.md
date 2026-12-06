@@ -24,9 +24,12 @@ name. Check syntax with `node tools/validate.js`.
   the learner would look it up ("Lecture 3 slides, slide 14", "Reading 2, p. 41", "Lab 1 handout").
   The site shows it under the explanation, so the learner can check anything that looks wrong. If
   you cannot point to a place in the materials, the question is probably not grounded: rewrite it
-  or drop it. The validator counts questions without `src`.
+  or drop it. The validator counts questions without `src`. When you change an example's numbers,
+  write "adapted from …" so the learner does not look for numbers that are not there.
 - **`objectives`** lists the module's learning objectives (the course's own wording, made plain).
-  Tag each question with `obj` (one id or a list). Every objective needs at least two questions. The
+  Tag each question with `obj` (one id or a list). Every objective needs at least two scored
+  questions (multiple choice, or open with a rubric; pretest items do not count). The validator warns
+  below two. The
   module page then shows each objective as solid, review again or not tested yet, and the review
   page lists the weak ones across the course.
 - **Scoring**: the first answer each time a question is shown counts; "Try again" is practice only.
@@ -49,8 +52,10 @@ name. Check syntax with `node tools/validate.js`.
   `SKILL.md`, step 8.
 
 ## Quiz rules
-- **8 to 12 items per module**, mostly multiple choice, plus 2 or 3 open questions in the style a
-  strict examiner would ask (oral or written, matching the course's assessment).
+- **8 to 12 items in the module's main quiz**, mostly multiple choice, plus 2 or 3 open questions in
+  the style a strict examiner would ask (oral or written, matching the course's assessment). Pretest
+  items and short in-page checks (a `.quiz` with its own `data-set` between sections) come on top of
+  these.
 - **Explain every option**: `why[i]` for each option, including the correct one, because the learner
   may have guessed right. When they pick wrong, the site shows why their choice is wrong *and* why
   the right one is right. `explain` gives the overall reasoning; elimination works well.
@@ -77,7 +82,11 @@ name. Check syntax with `node tools/validate.js`.
 
 ## Glossary
 - Every `.term` used on a page needs an entry whose `en` matches its `data-en` (the validator lists
-  missing ones). 10 to 30 entries per module.
+  missing ones). 10 to 40 entries per module; a dense chapter may need the upper end. A module page
+  loads only its own data file, so every `.term` on it needs an entry in that module's glossary,
+  even when another module defines it too. Reuse the same `en` key and a consistent definition: the
+  glossary page merges entries with the same key. The validator warns when a page relies on another
+  module's entry.
 - `term`: the name as displayed in the site language. `en`: the English (or canonical) key; for an
   English-only site it equals the term. `def`: one plain sentence in the site language, precise and
   not circular (do not define a word with itself).

@@ -488,7 +488,7 @@
    * and the first answer ever is kept as the learner's first-try result. Each question also has a
    * Leitner box, so the review page brings missed questions back (right away, then 1, 3, 7, 21, 60 days).
    */
-  var LETTER_REF = /(排除|選項|答案是?)\s*[A-F]\b|[A-F]\s*[、和與]\s*[A-F]\b|[A-F]\s*(正確|錯|對|是)|\b(option|answer|choice|eliminate|rule out)\s+[A-F]\b|\b[A-F]\s+(is|was)\s+(correct|wrong|right|incorrect)\b|\([A-F]\)/i;
+  var LETTER_REF = /(排除|選項|答案是?)\s*[A-F]\b|(選項|答案)\s*[A-F]\s*[、和與]\s*[A-F]\b|\b[A-F]\s*(才?正確|錯誤|不對)|\b(option|answer|choice|eliminate|rule out)\s+[A-F]\b|\b[A-F]\s+(is|was)\s+(correct|wrong|right|incorrect)\b|(^|[^A-Za-z0-9_|\\])\([A-F]\)/i;
   var Q_INTERVAL = [0, 864e5, 3 * 864e5, 7 * 864e5, 21 * 864e5, 60 * 864e5];
   function maybeShuffle(q) {
     if (!q.options || q.noShuffle || CFG.shuffleQuiz === false) return q;

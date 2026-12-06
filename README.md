@@ -46,6 +46,18 @@ In Claude Code, open your course folder and ask, for example:
 Claude interviews you briefly (background, goal, language, style), maps the sources, builds one
 pilot module for your feedback, then writes the rest and checks every page.
 
+## Demo
+
+[`demo/statistics/`](demo/statistics/) is a complete site built with this skill from chapters 1 to 3
+of the free OpenStax textbook *Statistics* (CC BY 4.0): 3 chapters with 11 interactive widgets,
+44 quiz questions, 71 flashcards and a glossary, each fact-checked against the book by a
+separate agent (reports in `site/_notes/verify/`). Clone the repository and open
+`demo/statistics/site/index.html`; for math and diagrams, run once:
+
+```sh
+python skills/course-study-site/scripts/scaffold.py vendor demo/statistics/site
+```
+
 ## Requirements and cost
 
 | Need | Cost |
@@ -90,12 +102,14 @@ skills/course-study-site/
   scripts/        scaffold.py (create / sync a site, fetch vendor libraries)
   template/       the finished runtime: assets, tools (validator, chat server), page templates
   examples/       a short sample module and the spec that built it
+demo/statistics/  a full example site (OpenStax Statistics, chapters 1 to 3) with its spec, sources and notes
 tests/            end-to-end checks (python -m unittest discover -s tests), run by GitHub Actions
 ```
 
 ## License
 
-MIT. See [LICENSE](LICENSE).
+MIT. See [LICENSE](LICENSE). The demo's course content is adapted from OpenStax *Statistics*
+(CC BY 4.0); see [demo/statistics/README.md](demo/statistics/README.md) for attribution.
 
 ---
 
@@ -110,6 +124,7 @@ MIT. See [LICENSE](LICENSE).
 - 可選的「問 Claude」側欄：用你自己登入的 Claude Code，唯讀地查你的課程資料回答問題。
 - 安裝：`npx skills add <owner>/course-study-site -g -a claude-code --copy`，或把 `skills/course-study-site/` 複製到 `~/.claude/skills/`。不會加入任何 hook。
 - 費用：Claude Code 會用掉你方案的額度（做整門課用量不小）；Python、Node.js、KaTeX、Mermaid、Tailscale 個人版都免費。
+- 示範網站：`demo/statistics/` 是用這個技能從 OpenStax 免費教科書 *Statistics*（CC BY 4.0）前三章做出的完整網站，每章都經另一個 agent 對照課本查核。
 - 目前不支援純影片課程（有逐字稿或字幕檔就可以）。
 - 不會替你寫要交的作業答案。
 - 內容是 AI 寫的，每頁都會註明；重要的內容請對照出處。學習進度可以在複習頁匯出成檔案備份；技能更新後用 `scaffold.py upgrade` 更新舊網站，不會動到你的內容。

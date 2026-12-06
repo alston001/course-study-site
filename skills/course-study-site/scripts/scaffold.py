@@ -22,6 +22,7 @@ import hashlib
 import time
 import io
 import json
+import os
 import re
 import shutil
 import sys
@@ -165,6 +166,21 @@ def render_pages(site: Path, cfg: dict, spec: dict) -> list[str]:
         "{{KICKER}}": spec.get("kicker", cfg["title"]).upper(),
         "{{MODULE_COUNT}}": str(len(cfg["modules"])),
     }
+    # What the course calls its units, for "3 chapters" / "All Chapters" on the home page.
+    word = str(cfg.get("moduleWord") or "")
+    if zh:
+        units = word if word and "{n}" not in word.lower() else "單元"
+        fill.update({"{{UNITS}}": units, "{{UNITS_TITLE}}": units})
+    else:
+        english = str(cfg["lang"]).lower().split("-")[0] == "en"
+        if spec.get("moduleWordPlural"):
+            plural = str(spec["moduleWordPlural"])
+        elif word and "{n}" not in word.lower():
+            plural = word + "s" if english else word
+        else:
+            plural = "Modules"
+        fill.update({"{{UNITS}}": plural.lower() if plural[:1].isupper() and plural[1:].islower() else plural,
+                     "{{UNITS_TITLE}}": plural[:1].upper() + plural[1:]})
     body = (PAGES / ld / "index.html").read_text(encoding="utf-8")
     for k, v in fill.items():
         body = body.replace(k, v)
@@ -242,8 +258,10 @@ def fill_prompt(site: Path, spec: dict) -> None:
     cp = spec.get("chatPrompt", {})
     rules = cp.get("styleRules") or []
     src_dir = (site / (spec.get("chat", {}).get("sourcesDir", ".."))).resolve()
+    # Relative to the chat's working directory (the sources folder), so the site can be moved or
+    # shared without exposing the learner's folder names. Different drives on Windows: no choice.
     try:
-        site_rel = site.resolve().relative_to(src_dir).as_posix() or "."
+        site_rel = Path(os.path.relpath(site.resolve(), src_dir)).as_posix()
     except ValueError:
         site_rel = str(site.resolve())
     text = (text.replace("{{COURSE_NAME}}", spec.get("title_long") or spec["title"])
@@ -251,7 +269,7 @@ def fill_prompt(site: Path, spec: dict) -> None:
                 .replace("{{SOURCES_SUMMARY}}", cp.get("sources", "lecture files, readings and notes in this folder."))
                 .replace("{{SITE_REL}}", site_rel)
                 .replace("{{STYLE_RULES}}", "\n".join(f"- {r}" for r in rules)))
-    p.write_text(text, encoding="utf-8")
+    p.write_text(text, encoding="utf-8", newline="\n")
 
 
 def fetch(url: str) -> bytes:

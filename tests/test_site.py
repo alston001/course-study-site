@@ -131,6 +131,47 @@ class ScaffoldAndValidator(unittest.TestCase):
         r = run(NODE, str(site / "tools" / "validate.js"), check=False)
         self.assertIn("cannot be scored", r.stdout)
 
+    def test_home_page_uses_module_word(self):
+        site = build(self.tmp, example_spec(), "units")
+        html = (site / "index.html").read_text(encoding="utf-8")
+        self.assertIn("3 weeks", html)
+        self.assertIn("All Weeks", html)
+        site = build(self.tmp, dict(example_spec(), id="units2", moduleWord="Week {n}"), "units2")
+        self.assertIn("3 modules", (site / "index.html").read_text(encoding="utf-8"))
+
+    @unittest.skipUnless(NODE, "node not installed")
+    def test_no_dash_and_thin_objectives_are_flagged(self):
+        spec = dict(example_spec(), id="dash", style={"noDash": True})
+        site = build(self.tmp, spec, "dash")
+        data = ("COURSE.register({ id: 'w01', objectives: [ { id: 'o1', text: 't' } ],"
+                " quiz: [ { q: 'a \u2014 b', obj: 'o1', options: ['x', 'y'], answer: 0, why: ['1', '2'], explain: 'e', src: 's' } ] });")
+        (site / "data" / "w01.js").write_text(data, encoding="utf-8")
+        page = site / "modules" / "w01.html"
+        page.write_text(page.read_text(encoding="utf-8").replace("</article>", "<script>UI.ready(function () { var t = 'x \u2013 y'; });</script></article>"), encoding="utf-8")
+        r = run(NODE, str(site / "tools" / "validate.js"), check=False)
+        self.assertIn("em or en dash in 1 string", r.stdout)
+        self.assertIn("inline script contains an em or en dash", r.stdout)
+        self.assertIn("1 scored question", r.stdout)
+
+    @unittest.skipUnless(NODE, "node not installed")
+    def test_term_from_other_module_and_event_notation(self):
+        site = build(self.tmp, dict(example_spec(), id="terms"), "terms")
+        (site / "data" / "w01.js").write_text(
+            "COURSE.register({ id: 'w01', glossary: [ { term: 'Example Term', en: 'Example Term', def: 'd' } ],"
+            " quiz: [ { q: 'x', options: ['P(A) = 0.2', 'P(B)'], answer: 0, why: ['P(A) is given', 'P(A|B) differs'], explain: 'e', src: 's' } ] });",
+            encoding="utf-8")
+        # The stub page w02 uses "Example Term", but only w01's glossary defines it.
+        r = run(NODE, str(site / "tools" / "validate.js"), check=False)
+        self.assertIn("defined only in another module", r.stdout)
+        self.assertNotIn("names an option letter", r.stdout)
+
+    def test_chat_prompt_uses_relative_paths(self):
+        spec = dict(example_spec(), id="relp", chat={"sourcesDir": "../srcs", "port": 8799})
+        site = build(self.tmp, spec, "relp")
+        text = (site / "tools" / "chat_system_prompt.md").read_text(encoding="utf-8")
+        self.assertIn("`../site/modules/*.html`", text)
+        self.assertNotIn(str(self.tmp), text)
+
     def test_bad_language_tag_is_refused(self):
         spec_file = self.tmp / "badlang.json"
         spec_file.write_text(json.dumps(dict(example_spec(), lang="<script>")), encoding="utf-8")

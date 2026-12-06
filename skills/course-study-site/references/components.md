@@ -35,7 +35,8 @@ Exactly one `<article id="page">`; unique `id`s; no inline `onclick`.
 **Stepper with fading** (worked example, then the learner does more of it): give a step the class
 `try` and put the question for that step in a `.try-prompt`. The rest of the step stays hidden behind
 a "Do this step yourself first" button. Use it after one fully worked example: the second example
-hides the last step, the third hides the last two.
+hides the last step, the third hides the last two. Each `try` step gets its own button and is
+revealed on its own; Next is never blocked, so several `try` steps in a row are fine.
 ```html
 <div class="stepper">
   <div class="step"><h4>Step 1</h4><p>…fully worked…</p></div>
@@ -47,7 +48,9 @@ hides the last step, the third hides the last two.
 `<div class="quiz" data-set="pre"></div>`. The site adds a note that wrong answers are expected.
 
 **Objectives box**: keep `<div class="objectives"><h3>…</h3><ul>…</ul></div>` in the page. When the data
-file has `objectives`, the list is rebuilt from them with the learner's progress on each one.
+file has `objectives`, the list is rebuilt from them with the learner's progress on each one, so
+the `<ul>` in the HTML is only a fallback: copy the same objectives into it (it shows if the data
+file fails to load).
 Prerequisites come from `prereq` in `course.js` and appear under the page heading automatically.
 
 **Stepper** (multi-step calculation, process, argument):
@@ -67,6 +70,9 @@ Only `python` gets highlighting; other languages show plain text.
 
 **Diagrams**: `<div class="mermaid">flowchart LR …</div>` (quote labels: `A["text"]`), or inline SVG
 using CSS variables (`var(--c1)`…`var(--c6)`, `var(--text)`, `var(--border)`) so dark mode works.
+Put hand-built SVG charts (histograms, box plots, dot plots) inside `<div class="chart">`: it gives
+`<text>` the page's text colour and font, `.axis` lines the border colour, and `.muted` the muted
+colour, in both themes.
 
 **Math**: KaTeX, `\( … \)` inline and `$$ … $$` display. In JS strings, double the backslashes. After
 inserting math with JS, call `COURSE.typeset(el)`.

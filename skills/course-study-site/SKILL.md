@@ -56,8 +56,9 @@ If `lang` is not English or Traditional Chinese, translate the UI now: `scaffold
 Pick a representative module and write it fully: page per `references/page-recipes.md` (choose the
 recipe for the course's field) and `references/components.md`, data per
 `references/quiz-and-cards.md` (objectives, `src` on every question and card, a rubric on open
-questions). Run `node tools/validate.js`, then have a separate agent verify the facts with the
-verifier brief in `references/parallel-build.md` and fix what it finds. Open the page, then ask the
+questions). You can write it yourself or give it to one agent (pilot variant of the brief in
+`references/parallel-build.md`). Run `node tools/validate.js`, then have a separate agent verify the
+facts with the verifier brief there and fix what it finds. Open the page yourself, then ask the
 learner to look at it. Adjust depth, tone and style rules before writing the rest; this is far cheaper than
 fixing fifteen pages later. Record the decisions in `_notes/brief.md`.
 

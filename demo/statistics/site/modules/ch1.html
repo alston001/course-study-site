@@ -1,0 +1,581 @@
+<!doctype html>
+<html lang="en" data-root="../" data-module="ch1">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sampling and Data</title>
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/style.css">
+<script src="../assets/vendor/katex/katex.min.js" defer></script>
+<script src="../assets/vendor/katex/contrib/auto-render.min.js" defer></script>
+<script src="../assets/vendor/mermaid.min.js" defer></script>
+<script src="../course.js"></script>
+<script src="../assets/app.js"></script>
+<script src="../data/ch1.js"></script>
+<style>
+  .qgrid td, .qgrid th { text-align: center; padding: 4px 8px; }
+  .qgrid td small { display: block; font-size: 10px; opacity: 0.6; }
+  .qgrid td.pick { background: var(--c2); color: #fff; font-weight: 700; border-radius: 4px; }
+  .lv-item { border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; margin: 8px 0; }
+  .lv-item .row { margin: 6px 0 0; }
+  .lv-fb { font-size: 14.5px; margin-top: 6px; }
+  .lv-ok { color: var(--c3); font-weight: 700; }
+  .lv-no { color: var(--c2); font-weight: 700; }
+</style>
+</head>
+<body>
+<article id="page">
+
+<header class="module-hero">
+  <div class="kicker">CHAPTER 1</div>
+  <h1>Sampling and Data</h1>
+  <p class="lead">Before you can describe data you have to collect it. This chapter gives you the words of statistics, the ways to pick a fair sample, and the frequency table that first organises what you collected.</p>
+  <div class="meta">
+    <span class="chip accent">⏱ about 80 min</span>
+    <span class="chip">Textbook §1.1 to §1.6</span>
+    <span class="chip">Running example: ABC College book spending</span>
+    <span class="chip">Calculator allowed</span>
+  </div>
+</header>
+
+<div class="objectives">
+  <h3>After this page you can…</h3>
+  <ul>
+    <li>Identify the population, sample, parameter, statistic, variable and data in a study.</li>
+    <li>Classify data as qualitative, quantitative discrete or quantitative continuous, and name its level of measurement (nominal, ordinal, interval, ratio).</li>
+    <li>Describe and recognise simple random, stratified, cluster, systematic and convenience samples, and spot sampling bias and sampling versus nonsampling errors.</li>
+    <li>Build and read frequency tables with relative and cumulative relative frequencies, rounding the way the textbook does.</li>
+    <li>Name the parts of a randomized experiment (explanatory and response variables, treatments, random assignment, placebo, blinding) and the basic ethical protections for participants.</li>
+  </ul>
+</div>
+
+<p>Before you start, try these two questions. Getting them wrong is fine: they show you what this page will fix.</p>
+<div class="quiz" data-set="pre"></div>
+
+<h2 id="why">Why It Matters</h2>
+<p><b>Conclusion first:</b> you almost never get to measure everyone you care about. You measure a <b>part</b> and use it to say something about the <b>whole</b>. Whether that works depends almost entirely on <b>how the part was chosen</b>. This chapter is about choosing well, naming things precisely, and organising what you get.</p>
+<p>The textbook's own question: ABC College has 10,000 upperclassmen (juniors and seniors), and we want the average amount one of them spends on books in the fall term. Asking all 10,000 is "an almost impossible task", so we take samples <span class="src">Statistics §1.2, Example 1.14</span>. Three different samples of ten students were taken:</p>
+<table>
+<tr><th>Sample</th><th>How it was chosen</th><th>Amounts spent ($)</th></tr>
+<tr><td>1</td><td>Ten students from one first-term organic chemistry class</td><td>128, 87, 173, 116, 130, 204, 147, 189, 93, 153</td></tr>
+<tr><td>2</td><td>Every fifth senior on a list of seniors taking P.E. classes</td><td>50, 40, 36, 15, 50, 100, 40, 53, 22, 22</td></tr>
+<tr><td>3</td><td>One student chosen at random from each of ten disciplines</td><td>180, 50, 150, 85, 260, 75, 180, 200, 200, 150</td></tr>
+</table>
+<p class="src">Statistics §1.2, Example 1.14</p>
+<div id="fig-abc"></div>
+<p>The three sample means are 1,420 ÷ 10 = $142, 428 ÷ 10 = $42.80 and 1,530 ÷ 10 = $153. Same college, same question, wildly different answers. By the end of this page you will be able to say which sample to believe and why, and you will meet these three samples again in almost every section.</p>
+
+<div class="box intuition"><p>Think of tasting soup. You do not drink the whole pot to check the salt; one spoonful is enough, but only if you stirred first. A sample is the spoonful; choosing it at random is the stirring. Scoop only from the top and you might taste nothing but oil.</p></div>
+
+<p>Where this chapter sits in the course:</p>
+<div class="mermaid">flowchart LR
+  A["Ch 1: collect data<br>(key terms, sampling, frequency tables)"] --> B["Ch 2: describe data<br>(graphs, center, spread, position)"]
+  B --> C["Ch 3: probability<br>(chance of events)"]
+</div>
+
+<h2 id="key-terms">The Language of Statistics <span class="en">§1.1</span></h2>
+<p><b>Conclusion first:</b> six words do most of the work. The <span class="term" data-en="Population">population</span> is everyone you want to know about; the <span class="term" data-en="Sample">sample</span> is the part you actually measure. A number describing the population is a <span class="term" data-en="Parameter">parameter</span>; the same kind of number computed from the sample is a <span class="term" data-en="Statistic">statistic</span>. The <span class="term" data-en="Variable">variable</span> is the characteristic you record for each member, and the <span class="term" data-en="Data">data</span> are the values you actually got.</p>
+
+<div class="box intuition"><p>A memory trick: <b>P</b>arameter goes with <b>P</b>opulation, <b>S</b>tatistic goes with <b>S</b>ample. A parameter is the number you would love to know; a statistic is the number you can actually calculate.</p></div>
+
+<h3>The running example, term by term</h3>
+<table>
+<tr><th>Term</th><th>In the ABC College study</th></tr>
+<tr><td>Population</td><td>All 10,000 upperclassmen at ABC College</td></tr>
+<tr><td>Sample</td><td>The ten students in one of the samples, for example sample 3</td></tr>
+<tr><td>Parameter</td><td>The mean amount spent on books by all 10,000 upperclassmen (unknown)</td></tr>
+<tr><td>Statistic</td><td>The mean amount spent by the ten students in the sample, for example $153 for sample 3</td></tr>
+<tr><td>Variable</td><td>X = the amount one upperclassman spends on books in the fall term</td></tr>
+<tr><td>Data</td><td>The actual amounts, such as $180, $50, $150, …</td></tr>
+</table>
+<p>The textbook works the same steps for a survey of 100 high school students about extracurricular activities: the population is all high school students, the parameter is their mean number of activities, and the statistic is the mean for the 100 surveyed <span class="src">Statistics §1.1, Example 1.1</span>.</p>
+
+<div class="stepper">
+  <div class="step"><h4>Step 1: who is the study about?</h4><p>The textbook's insurance example: a company wants the proportion of all medical doctors who have been involved in at least one malpractice lawsuit, and picks 500 doctors at random from a professional directory. The population is all doctors listed in that directory.</p></div>
+  <div class="step"><h4>Step 2: who was actually measured?</h4><p>The sample is the 500 doctors selected.</p></div>
+  <div class="step"><h4>Step 3: the variable and the data</h4><p>The variable records, for one doctor, whether he or she has been involved in a malpractice suit. The data are the answers: yes or no.</p></div>
+  <div class="step try"><p class="try-prompt">Now you: name the parameter and the statistic.</p><p>Parameter: the proportion of <b>all</b> doctors in the directory who have been involved in a malpractice suit. Statistic: the proportion among the <b>500</b> sampled doctors.</p></div>
+</div>
+<p class="src">Statistics §1.1, Example 1.4</p>
+
+<h3>Two everyday statistics: mean and proportion</h3>
+<p>The textbook's examples: exam scores of 86, 75 and 92 have mean (86 + 75 + 92) ÷ 3 = 253 ÷ 3 = 84.3 to one decimal place. In a class of 40 students with 22 men and 18 women, the proportion of men is 22/40 and the proportion of women is 18/40 <span class="src">Statistics §1.1</span>. The book uses "mean" and "average" for the same thing.</p>
+
+<h3>Descriptive, inferential, and where probability fits</h3>
+<p>Organising and summarising data with graphs and numbers is <span class="term" data-en="Descriptive statistics">descriptive statistics</span> (Chapter 2). Using probability to draw conclusions about a population from sample data, and to say how confident we can be, is <span class="term" data-en="Inferential statistics">inferential statistics</span>. Probability is the tool for randomness: a few coin tosses are unpredictable, but over many tosses a pattern appears. One of the authors tossed a coin 2,000 times and got 996 heads, and 996 ÷ 2,000 = .498, very close to the expected .5 <span class="src">Statistics §1.1</span>.</p>
+<p>A good sample has the characteristics of the population: it is a <span class="term" data-en="Representative sample">representative sample</span>. How accurately a statistic estimates a parameter is one of the central concerns of the whole subject <span class="src">Statistics §1.1</span>.</p>
+
+<div class="box warning"><p>Do not confuse the <b>variable</b> with the <b>data</b>, or the <b>parameter</b> with the <b>population</b>. The variable is a description ("the amount one student spends"); the data are numbers ($180, $50, …). The population is a group of people or things; the parameter is a single number about that group.</p></div>
+
+<h2 id="data-types">Types of Data and How to Show Them <span class="en">§1.2</span></h2>
+<p><b>Conclusion first:</b> ask "did I count, measure, or sort into categories?" Counting gives <span class="term" data-en="Quantitative discrete data">quantitative discrete data</span>, measuring gives <span class="term" data-en="Quantitative continuous data">quantitative continuous data</span>, and sorting into categories gives <span class="term" data-en="Qualitative data">qualitative data</span> (also called categorical).</p>
+<div class="compare">
+<div><h4>Qualitative (categorical)</h4><p>Words or letters: hair colour, blood type, the car someone drives. An "average hair colour" makes no sense.</p></div>
+<div><h4>Quantitative discrete</h4><p>Counts: the number of books in a backpack (3, 4, 2, 1), phone calls per day. Only certain values are possible.</p></div>
+<div><h4>Quantitative continuous</h4><p>Measurements: backpack weights (6.2, 7, 6.8, 9.1, 4.3 pounds), lengths, times. Fractions and decimals are possible.</p></div>
+</div>
+<p class="src">Statistics §1.2, Examples 1.5, 1.6 and 1.8</p>
+<p>The book's hint: data that are discrete often start with the words "the number of" <span class="src">Statistics §1.2, Example 1.9</span>. Notice that the same five students can give all three types: number of books (discrete), backpack weight (continuous), backpack colour (qualitative). In the running example, the amount spent on books is quantitative; the textbook lists "amount of money" among its quantitative examples without saying discrete or continuous. Data collected as numbers can also be <b>reported</b> as categories: quiz scores turned into letter grades A to F <span class="src">Statistics §1.2, Note</span>.</p>
+
+<h3>Graphs for qualitative data</h3>
+<p>A <b>pie chart</b> shows parts of a whole as wedges; a <b>bar graph</b> shows each category as a bar, and a <b>Pareto chart</b> is a bar graph with the bars sorted from largest to smallest <span class="src">Statistics §1.2</span>. The textbook's enrolment table shows why percentages help when totals differ:</p>
+<table>
+<tr><th></th><th>De Anza: number</th><th>De Anza: percent</th><th>Foothill: number</th><th>Foothill: percent</th></tr>
+<tr><td>Full-time</td><td>9,200</td><td>40.9%</td><td>4,059</td><td>28.6%</td></tr>
+<tr><td>Part-time</td><td>13,296</td><td>59.1%</td><td>10,124</td><td>71.4%</td></tr>
+<tr><td>Total</td><td>22,496</td><td>100%</td><td>14,183</td><td>100%</td></tr>
+</table>
+<p class="src">Statistics §1.2, Table 1.2</p>
+<p>The percentage is the count divided by the total: 9,200 ÷ 22,496 = .4089..., rounded to .409 and written as 40.9 percent. Foothill has fewer students in total, but a much larger share of them are part-time (71.4 against 59.1 percent). (The book's sentence calls the 9,200 "part time" while its table and pie charts label them full-time; the table is used here.)</p>
+<p><b>When a pie chart fails.</b> A pie chart needs shares that add to exactly 100 percent. If students can be in more than one category (the book's example adds to 150.5 percent), or a category such as "Other/Unknown" is left out (the book's ethnicity table covers only 22,044 of 24,382 students, 90.4 percent), use a bar graph instead. With the missing 9.6 percent put back and the bars sorted, the ethnicity data make this Pareto chart <span class="src">Statistics §1.2, Figure 1.10</span>:</p>
+<div id="fig-pareto"></div>
+
+<h3>Two-way tables: marginal and conditional distributions</h3>
+<p>The textbook's table of favourite sports for 50 adults records two categorical variables at once <span class="src">Statistics §1.2, Table 1.5</span>:</p>
+<table>
+<tr><th></th><th>Football</th><th>Basketball</th><th>Tennis</th><th>Total</th></tr>
+<tr><td>Men</td><td>20</td><td>8</td><td>2</td><td>30</td></tr>
+<tr><td>Women</td><td>5</td><td>7</td><td>8</td><td>20</td></tr>
+<tr><td>Total</td><td>25</td><td>15</td><td>10</td><td>50</td></tr>
+</table>
+<ul>
+<li>A <span class="term" data-en="Marginal distribution">marginal distribution</span> uses the totals in the margins and divides by the grand total: men 30/50 = .6, women 20/50 = .4; football 25/50 = .5.</li>
+<li>A <span class="term" data-en="Conditional distribution">conditional distribution</span> looks inside one row or one column and divides by <b>that</b> total. Among the 25 football fans, the share who are women is 5/25 = .2. Among the 20 women, the share who prefer football is 5/20 = .25.</li>
+</ul>
+<p>Same cell (5), two different questions, two different answers: always ask "out of whom?"</p>
+<div class="box warning"><p>Do not decide by whether a value looks like a number. Decide by how it was produced: counted (discrete), measured (continuous) or sorted into a category (qualitative). Some cases are debatable: the book itself lists IQ scores as an item that "may cause some discussion".</p></div>
+
+<h2 id="sampling">Sampling Methods <span class="en">§1.2</span></h2>
+<p><b>Conclusion first:</b> in <span class="term" data-en="Random sampling">random sampling</span> each member of the population starts with an equal chance of being chosen. The four random methods differ in what you randomise: individuals (simple random), individuals inside every group (stratified), whole groups (cluster), or a starting point on a list (systematic). Choosing whoever is handy (convenience) is not random.</p>
+
+<div class="compare">
+<div><h4><span class="term" data-en="Simple random sampling">Simple random sample</span></h4><p>Number everyone; use random numbers to pick the labels. Every sample of the same size is equally likely.</p></div>
+<div><h4><span class="term" data-en="Stratified sampling">Stratified sample</span></h4><p>Split the population into groups (strata), then take a random sample from <b>every</b> stratum.</p></div>
+<div><h4><span class="term" data-en="Cluster sampling">Cluster sample</span></h4><p>Split into groups (clusters), randomly pick <b>some</b> clusters, and include <b>everyone</b> in them.</p></div>
+<div><h4><span class="term" data-en="Systematic sampling">Systematic sample</span></h4><p>List the population, pick a random start, then take every kth member, wrapping round to the start of the list if needed.</p></div>
+</div>
+<p class="src">Statistics §1.2 and Key Terms</p>
+
+<div class="box intuition"><p>A class party with four friend groups. <b>Stratified:</b> you pull two names out of a hat inside each friend group, so every group is represented. <b>Cluster:</b> you pull one friend-group name out of a hat and invite that whole group. The words sound alike; the difference is "some from every group" versus "all from some groups".</p></div>
+
+<h3>A simple random sample, the textbook's way</h3>
+<p>Lisa wants three study partners from the 31 other students in her precalculus class. She numbers the roster with two-digit IDs, 00 (Anselmo) to 31 (Wood), with her own name at 13, then reads her calculator's random numbers two digits at a time. Each random number may contribute at most one classmate. Step through it:</p>
+<div class="stepper">
+  <div class="step"><h4>Step 1: .94360</h4><p>Read as 94, 43, 36, 60. None is between 00 and 31, so nobody is chosen.</p></div>
+  <div class="step"><h4>Step 2: .99832</h4><p>99, 98, 83, 32. Still nothing: 32 is one past the last ID.</p></div>
+  <div class="step"><h4>Step 3: .14669</h4><p>14, 46, 66, 69. <b>14 = Lundquist</b> is chosen.</p></div>
+  <div class="step"><h4>Step 4: .51470 and .40581</h4><p>.51470 gives 14 again, but Lundquist is already in. .40581 gives 40, <b>05 = Cuningham</b>, 58, 81.</p></div>
+  <div class="step"><h4>Step 5: .73381</h4><p>73, 33, 38, 81: nothing usable.</p></div>
+  <div class="step try"><p class="try-prompt">Read the last random number, .04399, and find the third partner.</p><p>04, 39, 39, 99. <b>04 = Cuarismo</b>. Lisa's group is Lundquist, Cuningham and Cuarismo.</p></div>
+</div>
+<p class="src">Statistics §1.2, Tables 1.7 and 1.8</p>
+<p>On a TI-83/84 you can skip the digit reading: MATH, PRB, <code>randInt(0, 30)</code>, pressing ENTER again after a repeat <span class="src">Statistics §1.2</span>. (The book prints 0 to 30 here, although its roster runs from 00 to 31.)</p>
+
+<h3>Stratified, cluster and systematic in practice</h3>
+<ul>
+<li><b>Stratified:</b> group the high school by year (freshmen to seniors), number the students within each year, and draw a random sample from each year. The Key Terms ask for a <b>proportionate</b> number from each stratum; elsewhere the book describes picking the same number from each, as in its tuition example that takes 25 students from each of the four years <span class="src">Statistics §1.2, Example 1.12</span>. Either way, every stratum is sampled.</li>
+<li><b>Cluster:</b> number the homeroom classes and randomly choose four; every student in those four classes is in the sample. The chosen clusters need not be the same size.</li>
+<li><b>Systematic:</b> with 100,000 people on a list and a sample of 1,000 wanted, \(k = 100{,}000 \div 1{,}000 = 100\). Choose a random start and take every 100th entry, continuing from the top of the list when you reach the end <span class="src">Statistics §1.2</span>.</li>
+<li><b><span class="term" data-en="Convenience sampling">Convenience</span>:</b> interviewing whoever happens to be in a software store. The book says results "may be very good in some cases and highly biased" in others.</li>
+</ul>
+$$k = \frac{\text{number of individuals in the population}}{\text{number needed in the sample}}$$
+
+<div class="widget" id="w-sample">
+  <div class="w-title">🕹️ Sampling lab: four ways to sample 60 quiz scores</div>
+  <p class="w-hint">The population is the textbook's table of six quizzes (columns) for 10 students (rows), 60 scores out of 10 <span class="src">Statistics §1.2, Table 1.9</span>. The small grey number in each cell is its label 1 to 60 (counted down column 1, then column 2, and so on). Choose a method and draw: the chosen scores light up and the sample mean is compared with the population mean.</p>
+  <div class="w-body"></div>
+</div>
+<p>Press "Draw" several times with the same method. Each draw gives a different sample and a different mean, even though nothing about the population changed: that is <span class="term" data-en="Sampling variability">sampling variability</span>, the next section's topic. The population mean is 479 ÷ 60 = 7.98, and the column means range from 6.9 (quiz 6) to 9.2 (quiz 3).</p>
+<div class="box" data-title="📝 Outside note">
+<p>The "Repeat 2,000 times" button is a computer simulation added for this page; it is not in the textbook. It shows how far each method's sample means typically land from 7.98 for <b>this</b> table only. Here a cluster sample of two whole quizzes tends to miss by the most, because the quizzes differ from each other (a hard quiz 6 and an easy quiz 3); do not read it as a general rule about the methods.</p></div>
+
+<div class="box warning"><p>Stratified and cluster samples both start by splitting the population into groups. The test: does <b>every</b> group contribute some members (stratified) or do <b>some</b> groups contribute <b>all</b> their members (cluster)?</p></div>
+
+<p>Quick check:</p>
+<div class="quiz" data-set="mid1"></div>
+
+<h2 id="bias">Bias, Error and Variation <span class="en">§1.2</span></h2>
+<p><b>Conclusion first:</b> a sample can go wrong in two very different ways. <span class="term" data-en="Sampling bias">Sampling bias</span> means some members of the population were less likely to be chosen; more data of the same kind will not fix it. <span class="term" data-en="Sampling error">Sampling error</span> is the unavoidable gap between any sample and the population; it shrinks as the sample grows.</p>
+
+<h3>Back to ABC College</h3>
+<div class="stepper">
+  <div class="step"><h4>Sample 1: convenience, mean $142</h4><p>Ten students in one organic chemistry class, many also taking calculus. The textbook's verdict: these science-oriented students probably pay more than the typical student, because those books tend to be expensive. Most upperclassmen had no chance of being chosen. <b>Biased.</b></p></div>
+  <div class="step"><h4>Sample 2: every fifth senior on a P.E. list, mean $42.80</h4><p>The rule is systematic, but the list only contains seniors taking P.E., likely spending less on books. Juniors and everyone not in P.E. could never be chosen. <b>Biased.</b></p></div>
+  <div class="step try"><p class="try-prompt">Sample 3 took one randomly chosen student from each of the ten disciplines (assuming equal enrolment in each). Is it biased?</p><p>The textbook calls it <b>unbiased</b>, but recommends a larger sample to make it more likely to be close to representative. Its mean is 1,530 ÷ 10 = $153.</p></div>
+</div>
+<p class="src">Statistics §1.2, Example 1.14</p>
+<p>Look back at the dot plot in "Why It Matters": samples 1 and 2 sit in different places on the number line, and neither comes from a method that gave every upperclassman a chance. The book's warning: "for a biased sampling technique, even a large sample runs the risk of not being representative".</p>
+
+<h3>Sampling error and nonsampling error</h3>
+<div class="compare">
+<div><h4>Sampling error</h4><p>Caused by the sampling process itself, for example a sample that is not large enough. Some is always present, because no sample is exactly like the population. As a rule, the larger the sample, the smaller the sampling error.</p></div>
+<div><h4><span class="term" data-en="Nonsampling error">Nonsampling error</span></h4><p>Caused by anything not related to sampling: a defective counting device, data entry mistakes, poor study design, inaccurate answers from participants.</p></div>
+</div>
+<p class="src">Statistics §1.2 and Key Terms</p>
+<p>An example of sampling bias from the book: surveying "all students" only during the noon lunch hour misses everyone without a noon lunch break.</p>
+
+<h3>Critical evaluation checklist</h3>
+<p>Before you believe a study, check for the textbook's common problems <span class="src">Statistics §1.2, Critical Evaluation</span>:</p>
+<ul>
+<li><b>Problems with samples:</b> not representative means biased.</li>
+<li><b>Self-selected samples:</b> only people who choose to respond, such as internet surveys.</li>
+<li><b>Sample size issues:</b> too small may be unreliable (sometimes unavoidable, as in crash tests).</li>
+<li><b>Undue influence:</b> asking questions in a way that pushes the answer.</li>
+<li><b>Non-response or refusal:</b> the people who do answer may hold stronger opinions.</li>
+<li><b>Causality:</b> two related variables need not have one causing the other.</li>
+<li><b>Self-funded or self-interest studies:</b> read them carefully, neither trusting nor dismissing them automatically.</li>
+<li><b>Misleading use of data:</b> bad graphs, incomplete data, missing context.</li>
+</ul>
+
+<h3>Variation in data and in samples</h3>
+<p>Eight "16-ounce" cans measured 15.8, 16.1, 15.2, 14.8, 15.8, 15.9, 16.0 and 15.5 ounces: variation is present in any data <span class="src">Statistics §1.2, Variation in Data</span>. Samples vary too. If Doreen and Jung each sample 500 students about sleep, their results will differ even with the same method, and neither is wrong. Larger samples vary less from one another, which is why the book calls a large sample a "more reliable statistic". For polls, 1,200 to 1,500 observations are considered enough if the survey is random and well done; but internet surveys are "invariably biased" however big they get <span class="src">Statistics §1.2, Size of a Sample</span>.</p>
+<div class="box warning"><p>Bigger is not automatically better. A larger <b>random</b> sample reduces sampling error. A larger <b>biased</b> sample just repeats the same bias with more confidence.</p></div>
+
+<h2 id="frequency">Frequency Tables <span class="en">§1.3</span></h2>
+<p><b>Conclusion first:</b> list each value once, count how often it appears (the <span class="term" data-en="Frequency">frequency</span>), divide by the total to get the <span class="term" data-en="Relative frequency">relative frequency</span>, and keep a running total of those to get the <span class="term" data-en="Cumulative relative frequency">cumulative relative frequency</span>. The last cumulative entry is 1: all the data.</p>
+$$\text{relative frequency} = \frac{f}{n} \qquad \text{cumulative relative frequency} = \text{sum of the relative frequencies so far}$$
+<p>Here \(f\) is the frequency of a value and \(n\) the total number of data values. Relative frequencies can be written as fractions, decimals or percents <span class="src">Statistics §1.3</span>.</p>
+
+<div class="box definition"><p><b>The textbook's rounding rule:</b> carry the final answer to one more decimal place than the original data, and round only the final answer. If you must round along the way, keep at least twice as many decimal places as the final answer. Expect small differences from the book because of rounding <span class="src">Statistics §1.3, Answers and Rounding Off</span>.</p></div>
+
+<h3>Worked example: hours worked per day</h3>
+<p>Twenty students reported how many hours they work per day: 5, 6, 3, 3, 2, 4, 7, 5, 2, 3, 5, 6, 5, 4, 4, 3, 5, 2, 5, 3.</p>
+<div class="stepper">
+  <div class="step"><h4>Step 1: list the values and count</h4><p>Values 2 to 7. Frequencies: 2 hours: 3, 3 hours: 5, 4 hours: 3, 5 hours: 6, 6 hours: 2, 7 hours: 1. Check: 3 + 5 + 3 + 6 + 2 + 1 = 20 = n.</p></div>
+  <div class="step"><h4>Step 2: relative frequencies</h4><p>Divide each frequency by 20: 3/20 = .15, 5/20 = .25, 3/20 = .15, 6/20 = .30, 2/20 = .10, 1/20 = .05. They add to 20/20 = 1.</p></div>
+  <div class="step"><h4>Step 3: cumulative relative frequencies</h4><p>Running total: .15, then .15 + .25 = .40, then .40 + .15 = .55, then .55 + .30 = .85.</p></div>
+  <div class="step try"><p class="try-prompt">Finish the column for 6 and 7 hours.</p><p>.85 + .10 = .95, then .95 + .05 = 1.00. The last entry is 1: all 20 students are accounted for.</p></div>
+</div>
+<p class="src">Statistics §1.3, Tables 1.12 to 1.14</p>
+<p><b>Reading it:</b> the cumulative relative frequency for 4 hours is .55, so 55 percent of these students (11 of 20) work 4 hours or fewer, and 9 of 20 work 5 hours or more.</p>
+
+<h3>Grouped data: the soccer heights</h3>
+<p>For 100 soccer players' heights (to the nearest half inch), the book groups values into intervals 2 inches wide whose ends are in hundredths, so no height can land on a boundary <span class="src">Statistics §1.3, Table 1.15</span>. You will learn how the intervals were chosen in Chapter 2.</p>
+<table>
+<tr><th>Heights (inches)</th><th>Frequency</th><th>Relative frequency</th><th>Cumulative relative frequency</th></tr>
+<tr><td>59.95 to 61.95</td><td>5</td><td>.05</td><td>.05</td></tr>
+<tr><td>61.95 to 63.95</td><td>3</td><td>.03</td><td>.08</td></tr>
+<tr><td>63.95 to 65.95</td><td>15</td><td>.15</td><td>.23</td></tr>
+<tr><td>65.95 to 67.95</td><td>40</td><td>.40</td><td>.63</td></tr>
+<tr><td>67.95 to 69.95</td><td>17</td><td>.17</td><td>.80</td></tr>
+<tr><td>69.95 to 71.95</td><td>12</td><td>.12</td><td>.92</td></tr>
+<tr><td>71.95 to 73.95</td><td>7</td><td>.07</td><td>.99</td></tr>
+<tr><td>73.95 to 75.95</td><td>1</td><td>.01</td><td>1.00</td></tr>
+</table>
+<p>Two ways to read it, from the book's own examples: heights below 65.95 inches are the first three rows, 5 + 3 + 15 = 23 players, which is the cumulative entry .23 (23 percent). Heights between 61.95 and 65.95 are rows two and three, .03 + .15 = .18 (18 percent) <span class="src">Statistics §1.3, Examples 1.15 and 1.16</span>.</p>
+<details><summary>Practice: what percentage of players are 71.95 inches or taller? (answer inside)</summary><p>Add the last two relative frequencies, .07 + .01 = .08, or use 1 − .92 = .08: 8 percent.</p></details>
+
+<h3>Checking a table: the commute distances</h3>
+<p>The book gives a table for 19 commute distances that contains mistakes and asks you to find them <span class="src">Statistics §1.3, Example 1.18</span>. The first check is always: <b>do the frequencies add to n?</b> The printed ones add to 18, not 19, because the value 2 (which appears twice) was left out, 3 was given frequency 3 instead of 1, and 18 was given frequency 1 instead of 2; the 10 row also shows 4/19 instead of 3/19. The first two mistakes cancel in the total, so only the 18 row makes it come out at 18 <span class="src">Statistics §1.3, Example 1.18</span>. The data, sorted: 2, 2, 3, 4, 5, 5, 5, 7, 7, 10, 10, 10, 12, 12, 13, 15, 18, 18, 20.</p>
+<div class="stepper">
+  <div class="step"><h4>Step 1: frequencies</h4><p>2: 2, 3: 1, 4: 1, 5: 3, 7: 2, 10: 3, 12: 2, 13: 1, 15: 1, 18: 2, 20: 1. Sum: 19.</p></div>
+  <div class="step"><h4>Step 2: cumulative counts</h4><p>2, 3, 4, 7, 9, 12, 14, 15, 16, 18, 19.</p></div>
+  <div class="step try"><p class="try-prompt">Divide the cumulative counts by 19, to four decimal places (the book's precision here).</p><p>.1053, .1579, .2105, .3684, .4737, .6316, .7368, .7895, .8421, .9474, 1.0000. (The book's solution prints the first as "1052"; 2 ÷ 19 = .10526, which rounds to .1053.)</p></div>
+</div>
+<p>Rounding shows up here. If you round each relative frequency to two decimals (2/19 = .11, 1/19 = .05, 3/19 = .16) and add those, the column sums to 1.01, and a running total of the rounded values ends at 1.01 instead of 1. The book's note covers exactly this: because of rounding, the relative frequencies may not sum to one, but they should be close <span class="src">Statistics §1.3, Note</span>. Try it in the widget below.</p>
+
+<div class="widget" id="w-freq">
+  <div class="w-title">🕹️ Frequency table builder</div>
+  <p class="w-hint">Type or load a data set (separate values with commas or spaces), then pick how many decimals to round the relative frequencies to. Compare the running total of the rounded values with the cumulative count divided by n, and watch the column sum.</p>
+  <div class="w-body"></div>
+</div>
+
+<div class="box warning"><p>A relative frequency column that adds to .99 or 1.01 is not automatically wrong; check whether the <b>frequencies</b> add to n. If they do, the gap is rounding. If they do not, a value was missed or miscounted, as in the commute table.</p></div>
+
+<h2 id="levels">Levels of Measurement <span class="en">§1.3</span></h2>
+<p><b>Conclusion first:</b> the <span class="term" data-en="Level of measurement">level of measurement</span> tells you which operations make sense. From lowest to highest: <span class="term" data-en="Nominal scale">nominal</span> (names only), <span class="term" data-en="Ordinal scale">ordinal</span> (order), <span class="term" data-en="Interval scale">interval</span> (order and meaningful differences), <span class="term" data-en="Ratio scale">ratio</span> (all of that plus a true zero, so ratios make sense).</p>
+<table>
+<tr><th>Level</th><th>Order?</th><th>Differences?</th><th>Ratios?</th><th>Textbook examples</th></tr>
+<tr><td>Nominal</td><td>No</td><td>No</td><td>No</td><td>Favourite food, colours, yes/no answers, smartphone brands</td></tr>
+<tr><td>Ordinal</td><td>Yes</td><td>No</td><td>No</td><td>Top five national parks; cruise survey: excellent, good, satisfactory, unsatisfactory</td></tr>
+<tr><td>Interval</td><td>Yes</td><td>Yes</td><td>No</td><td>Temperature in °C or °F</td></tr>
+<tr><td>Ratio</td><td>Yes</td><td>Yes</td><td>Yes</td><td>Machine-graded exam scores out of 100</td></tr>
+</table>
+<p class="src">Statistics §1.3, Levels of Measurement</p>
+<div class="box intuition"><p>Climbing a ladder. Nominal: names on jerseys. Ordinal: finishing places in a race (1st, 2nd, 3rd), but you do not know by how much. Interval: a thermometer, where 10 degrees is always 10 degrees, but 0 is just a mark on the scale. Ratio: a stopwatch, where 0 really means no time, so 40 seconds is twice 20.</p></div>
+<p><b>The two upper levels, worked.</b> Temperatures: 40° = 100° − 60° on both scales, so differences make sense. But 0° is not the lowest temperature (−10 °F and −15 °C exist), so "80° is twice as hot as 40°" is meaningless. Exam scores 20, 68, 80, 92: they can be ordered, 92 is 24 points more than 68, and since 0 is the minimum possible score, 80 is four times 20 <span class="src">Statistics §1.3</span>. Applying this to the running example (the page's own example; the book only calls money quantitative): dollars spent on books is ratio level, because $0 means no money spent and $200 is twice $100.</p>
+
+<div class="widget" id="w-levels">
+  <div class="w-title">🕹️ Classify the level of measurement</div>
+  <p class="w-hint">Pick a level for each variable. You get feedback at once, and your score is kept at the bottom.</p>
+  <div class="w-body"></div>
+</div>
+<div class="box warning"><p>"Numbers" does not mean "quantitative". Ranks 1 to 5 of national parks are ordinal: the gap between 1st and 2nd need not equal the gap between 4th and 5th, so averaging ranks is not meaningful. The book says nominal and ordinal data cannot be used in calculations.</p></div>
+
+<h2 id="experiments">Experimental Design and Ethics <span class="en">§1.4</span></h2>
+<p><b>Conclusion first:</b> to show that one variable <b>causes</b> a change in another, you need a randomized experiment: the researcher controls the <span class="term" data-en="Explanatory variable">explanatory variable</span>, assigns subjects to treatments by <span class="term" data-en="Random assignment">random assignment</span>, and measures the <span class="term" data-en="Response variable">response variable</span>. Simply observing people who already differ cannot separate the cause from <span class="term" data-en="Lurking variable">lurking variables</span>.</p>
+
+<h3>The parts of an experiment</h3>
+<p>In the textbook's aspirin study, 400 men aged 50 to 84 were divided randomly into two groups; one took aspirin daily for three years and the other a <span class="term" data-en="Placebo">placebo</span>, and no man knew which pill he took <span class="src">Statistics §1.4, Example 1.20</span>:</p>
+<ul>
+<li>Population: men aged 50 to 84. Sample: the 400 men.</li>
+<li>Experimental units: the individual men (any individual or object measured).</li>
+<li>Explanatory variable: oral medication. <b>Treatments</b> (the values of the explanatory variable used): aspirin and placebo.</li>
+<li>Response variable: whether the man had a heart attack.</li>
+</ul>
+<div class="mermaid">flowchart LR
+  A["400 men<br>(sample)"] --> R{"random<br>assignment"}
+  R --> T["aspirin daily<br>(treatment)"]
+  R --> P["placebo daily<br>(control group)"]
+  T --> M["count heart attacks<br>(response)"]
+  P --> M
+</div>
+
+<h3>Why randomise, and why a placebo?</h3>
+<p><b>Lurking variables.</b> People who take vitamin E by choice are healthier on average, but they also tend to exercise, eat well and take other supplements, so the comparison proves nothing about vitamin E. When subjects are assigned at random, lurking variables are spread equally among the groups, and the only difference left is the treatment the researcher imposed <span class="src">Statistics §1.4</span>.</p>
+<p><b>The power of suggestion.</b> In a study the book cites, athletes who only <b>believed</b> they had taken a performance-enhancing substance posted times almost as fast as those who took it. So one group, the <b>control group</b>, receives a placebo that looks like the real treatment but cannot affect the response. <span class="term" data-en="Blinding">Blinding</span> hides who gets what; in a <b>double-blind</b> experiment, neither the subjects nor the researchers working with them know <span class="src">Statistics §1.4</span>.</p>
+<p><b>Confounding</b> means the effects of several factors cannot be separated. When an experiment is impossible or unethical (you cannot assign children to be malnourished, or assign birth order), researchers use an <span class="term" data-en="Observational study">observational study</span> or a survey instead, and differences between groups other than the explanatory variable remain <span class="src">Statistics §1.4, Example 1.22</span>.</p>
+
+<div class="stepper">
+  <div class="step"><h4>Step 1: the study</h4><p>The textbook's maze study: subjects completed paper mazes three times wearing floral-scented masks and three times wearing unscented masks, with the order assigned at random. Researchers recorded the time to finish each maze.</p></div>
+  <div class="step"><h4>Step 2: variables and treatments</h4><p>Explanatory variable: scent. Response variable: time to complete the maze. Treatments: floral mask and unscented mask.</p></div>
+  <div class="step try"><p class="try-prompt">Can this study be blinded? Who could be?</p><p>Subjects cannot: they can smell the flowers. The researchers timing the mazes can be blinded, so they do not know which mask a subject wears.</p></div>
+</div>
+<p class="src">Statistics §1.4, Example 1.21</p>
+
+<h3>Ethics</h3>
+<p>The textbook's case of the social psychologist Diederik Stapel shows fraud on a large scale: invented and altered data sets, unreported changes to measuring instruments, and misrepresented numbers of subjects, tainting over 55 papers. Quieter violations include stopping data collection as soon as the results look the way you hoped. Research with human participants must be approved in advance by an <b>Institutional Review Board</b> (IRB), and the law requires <span class="src">Statistics §1.4, Ethics</span>:</p>
+<ul>
+<li>risks to participants minimised and reasonable compared with the expected benefits;</li>
+<li><span class="term" data-en="Informed consent">informed consent</span>, given in writing and documented;</li>
+<li>data from individuals guarded carefully to protect privacy.</li>
+</ul>
+<p>The book's community survey example ties ethics back to sampling: choosing a block where the researcher knows the neighbours (a convenience sample), not returning to houses where nobody was home (omitting relevant data), and filling in skipped forms with other residents' answers (faking data) all bias the results <span class="src">Statistics §1.4, Example 1.23</span>.</p>
+<div class="box warning"><p>Random <b>sampling</b> and random <b>assignment</b> are different tools. Random sampling (how you choose who is in the study) makes the sample representative of the population. Random assignment (how you split the chosen subjects into treatment groups) balances lurking variables so you can talk about cause.</p></div>
+
+<h2 id="check">Check Yourself</h2>
+<p>Ten multiple-choice questions and two open questions in the style of a written exam. Answer before you reveal.</p>
+<div class="quiz" data-set="1"></div>
+
+<h2 id="cards">Flashcards</h2>
+<div class="flashcards"></div>
+
+<div class="box recap"><p>Statistics studies a population through a sample: a parameter describes the population, a statistic describes the sample and estimates the parameter. Data are qualitative (categories), quantitative discrete (counts) or quantitative continuous (measurements), and sit at one of four levels: nominal, ordinal, interval or ratio. Good samples are random: simple random (pick individuals), stratified (some from every group), cluster (all from some groups) or systematic (every kth after a random start, k = N ÷ n); convenience samples and self-selected samples are often biased, and a bigger biased sample is still biased. Every sample has some sampling error, which shrinks as the sample grows; nonsampling errors come from everything else. A frequency table lists each value's frequency, its relative frequency f/n and the running total of those, ending at 1 (or close to 1 after rounding). Finally, only a randomized experiment, with random assignment, a control group and blinding where possible, can show cause and effect, and studies with people must protect them through IRB approval, informed consent and privacy.</p></div>
+
+<div class="box exam"><p>Questions a strict examiner might ask:</p>
+<ul>
+<li>Identify the population, sample, parameter, statistic, variable and data in this study.</li>
+<li>Which sampling method was used here, and is the sample likely to be biased? Why?</li>
+<li>Is this variable qualitative, quantitative discrete or quantitative continuous? What is its level of measurement?</li>
+<li>Complete this frequency table and find the percentage of values at most x.</li>
+<li>Why is random assignment needed to conclude that a treatment causes an effect?</li>
+</ul></div>
+
+</article>
+<script>
+UI.ready(function () {
+  /* ---------- small helpers ---------- */
+  function r(x, d) { var p = Math.pow(10, d); var v = Math.round(x * p + (x >= 0 ? 1e-9 : -1e-9)) / p; return v.toFixed(d); }
+  function dec(x, d) { var t = r(x, d); return t.replace(/^0\./, '.'); }
+  function makeSvg(W, H, label) { return UI.svg('svg', { viewBox: '0 0 ' + W + ' ' + H, width: '100%', role: 'img', 'aria-label': label || '' }); }
+  function put(el, svg) { el.innerHTML = ''; el.classList.add('chart'); el.appendChild(svg); }
+  function sum(a) { var t = 0; for (var i = 0; i < a.length; i++) t += a[i]; return t; }
+  function shuffle(a) { var b = a.slice(); for (var i = b.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = b[i]; b[i] = b[j]; b[j] = t; } return b; }
+  function pickK(arr, k) { return shuffle(arr).slice(0, k); }
+  function range(n) { var a = []; for (var i = 0; i < n; i++) a.push(i); return a; }
+
+  /* ---------- figure: the three ABC College samples as dot plots ---------- */
+  (function () {
+    var rows = [
+      { label: 'Sample 1', note: 'chemistry class', data: [128, 87, 173, 116, 130, 204, 147, 189, 93, 153] },
+      { label: 'Sample 2', note: 'P.E. seniors', data: [50, 40, 36, 15, 50, 100, 40, 53, 22, 22] },
+      { label: 'Sample 3', note: 'random by discipline', data: [180, 50, 150, 85, 260, 75, 180, 200, 200, 150] }
+    ];
+    var W = 640, lw = 120, rowH = 58, H = rows.length * rowH + 44, lo = 0, hi = 280;
+    var sx = function (v) { return lw + (v - lo) / (hi - lo) * (W - lw - 20); };
+    var s = makeSvg(W, H, 'Dot plots of the three ABC College samples with their means');
+    rows.forEach(function (row, i) {
+      var base = 16 + i * rowH + 34, c = UI.color(i), cnt = {};
+      s.appendChild(UI.svg('text', { x: lw - 10, y: base - 8, 'font-size': 12.5, 'text-anchor': 'end', 'font-weight': 700, text: row.label }));
+      s.appendChild(UI.svg('text', { x: lw - 10, y: base + 6, 'font-size': 11, 'text-anchor': 'end', class: 'muted', text: row.note }));
+      s.appendChild(UI.svg('line', { x1: sx(lo), y1: base, x2: sx(hi), y2: base, stroke: 'var(--border)' }));
+      row.data.forEach(function (v) {
+        cnt[v] = (cnt[v] || 0) + 1;
+        s.appendChild(UI.svg('circle', { cx: sx(v), cy: base - 6 - (cnt[v] - 1) * 10, r: 4.5, fill: c, opacity: 0.85 }));
+      });
+      var m = sum(row.data) / row.data.length;
+      s.appendChild(UI.svg('line', { x1: sx(m), y1: base - 30, x2: sx(m), y2: base + 4, stroke: 'var(--text)', 'stroke-width': 2, 'stroke-dasharray': '4 3' }));
+      s.appendChild(UI.svg('text', { x: sx(m) + 5, y: base - 22, 'font-size': 11.5, text: 'mean $' + r(m, 2).replace(/\.00$/, '') }));
+    });
+    var y = H - 24;
+    for (var t = 0; t <= hi; t += 40) {
+      s.appendChild(UI.svg('line', { x1: sx(t), y1: y, x2: sx(t), y2: y + 5, stroke: 'var(--border)' }));
+      s.appendChild(UI.svg('text', { x: sx(t), y: y + 18, 'font-size': 11, 'text-anchor': 'middle', class: 'muted', text: '$' + t }));
+    }
+    s.appendChild(UI.svg('line', { x1: sx(lo), y1: y, x2: sx(hi), y2: y, stroke: 'var(--border)' }));
+    put(UI.$('#fig-abc'), s);
+  })();
+
+  /* ---------- figure: Pareto chart (Figure 1.10 percentages) ---------- */
+  UI.bars(UI.$('#fig-pareto'), [
+    { label: 'Asian', value: 36.1 }, { label: 'White', value: 24.5 }, { label: 'Hispanic', value: 17.1 },
+    { label: 'Other/Unknown', value: 9.6, color: 'var(--c4)' }, { label: 'Black', value: 5.8 }, { label: 'Filipino', value: 5.3 },
+    { label: 'Pacific Islander', value: 1.0 }, { label: 'Native American', value: 0.6 }
+  ], { max: 40, labelWidth: 130, fmt: function (v) { return v.toFixed(1) + '%'; } });
+
+  /* ---------- widget: sampling lab on Table 1.9 ---------- */
+  (function () {
+    var body = UI.$('#w-sample .w-body');
+    var Q = [[5, 7, 10, 9, 8, 3], [10, 5, 9, 8, 7, 6], [9, 10, 8, 6, 7, 9], [9, 10, 10, 9, 8, 9], [7, 8, 9, 5, 7, 4],
+      [9, 9, 9, 10, 8, 7], [7, 7, 10, 9, 8, 8], [8, 8, 9, 10, 8, 8], [9, 7, 8, 7, 7, 8], [8, 8, 10, 9, 8, 7]];
+    /* label L = 10*col + row + 1 (down column 1 first) */
+    var ALL = []; for (var c = 0; c < 6; c++) for (var rr = 0; rr < 10; rr++) ALL.push(Q[rr][c]);
+    var MU = sum(ALL) / 60;
+    var METHODS = {
+      srs: { name: 'Simple random sample of 15', draw: function () { return pickK(range(60), 15).sort(function (a, b) { return a - b; }); },
+        how: function (L) { return 'Random labels from 1 to 60, no repeats: ' + L.map(function (x) { return x + 1; }).join(', ') + '.'; } },
+      strat: { name: 'Stratified: 3 scores from every quiz', draw: function () { var out = []; for (var c = 0; c < 6; c++) pickK(range(10), 3).sort(function (a, b) { return a - b; }).forEach(function (rw) { out.push(c * 10 + rw); }); return out; },
+        how: function (L) { var t = []; for (var c = 0; c < 6; c++) t.push('quiz ' + (c + 1) + ': students ' + L.filter(function (x) { return Math.floor(x / 10) === c; }).map(function (x) { return x % 10 + 1; }).join(', ')); return 'Strata = the six quizzes. Three random students in each: ' + t.join('; ') + '.'; } },
+      cluster: { name: 'Cluster: all scores of 2 random quizzes', draw: function () { var cs = pickK(range(6), 2).sort(); var out = []; cs.forEach(function (c) { for (var rw = 0; rw < 10; rw++) out.push(c * 10 + rw); }); return out; },
+        how: function (L) { var cs = []; L.forEach(function (x) { var c = Math.floor(x / 10) + 1; if (cs.indexOf(c) < 0) cs.push(c); }); return 'Clusters = the six quizzes. Randomly chosen: quiz ' + cs.join(' and quiz ') + '; every score in them is included.'; } },
+      sys: { name: 'Systematic: 12 scores, every 5th label', draw: function () { var st = Math.floor(Math.random() * 60), out = []; for (var i = 0; i < 12; i++) out.push((st + 5 * i) % 60); return out; },
+        how: function (L) { return 'k = 60 ÷ 12 = 5. Random start at label ' + (L[0] + 1) + ', then every 5th label, wrapping round after 60: ' + L.map(function (x) { return x + 1; }).join(', ') + '.'; } }
+    };
+    var cur = 'srs';
+    var row = UI.el('div', { class: 'row' });
+    var sel = UI.el('select', { 'aria-label': 'Sampling method' });
+    Object.keys(METHODS).forEach(function (k) { sel.appendChild(UI.el('option', { value: k }, METHODS[k].name)); });
+    sel.addEventListener('change', function () { cur = sel.value; draw(); });
+    var bDraw = UI.el('button', { class: 'btn primary', type: 'button', onclick: function () { draw(); } }, 'Draw a sample');
+    var bRep = UI.el('button', { class: 'btn', type: 'button', onclick: function () { repeat(); } }, 'Repeat 2,000 times (all methods)');
+    row.appendChild(sel); row.appendChild(bDraw); row.appendChild(bRep); body.appendChild(row);
+    var gridHost = UI.el('div', { style: 'overflow-x:auto' }); body.appendChild(gridHost);
+    var out = UI.el('div', { class: 'out' }); body.appendChild(out);
+    var simOut = UI.el('div'); body.appendChild(simOut);
+    function grid(picked) {
+      var t = UI.el('table', { class: 'qgrid' }), h = UI.el('tr');
+      h.appendChild(UI.el('th', null, 'Student'));
+      for (var c = 0; c < 6; c++) h.appendChild(UI.el('th', null, 'Quiz ' + (c + 1)));
+      t.appendChild(h);
+      for (var rw = 0; rw < 10; rw++) {
+        var tr = UI.el('tr'); tr.appendChild(UI.el('th', null, String(rw + 1)));
+        for (var c2 = 0; c2 < 6; c2++) {
+          var L = c2 * 10 + rw, td = UI.el('td', { class: picked.indexOf(L) >= 0 ? 'pick' : '' }, String(Q[rw][c2]));
+          td.appendChild(UI.el('small', null, String(L + 1)));
+          tr.appendChild(td);
+        }
+        t.appendChild(tr);
+      }
+      gridHost.innerHTML = ''; gridHost.appendChild(t);
+    }
+    function draw() {
+      var M = METHODS[cur], L = M.draw(), vals = L.map(function (x) { return ALL[x]; }), s = sum(vals), m = s / vals.length;
+      grid(L);
+      out.innerHTML = '<p>' + M.how(L) + '</p>' +
+        '<p>Sample: ' + vals.join(', ') + ' (n = ' + vals.length + ').</p>' +
+        '<p>Sample mean = ' + s + ' ÷ ' + vals.length + ' = <b>' + r(m, 2) + '</b>. Population mean = 479 ÷ 60 = <b>' + r(MU, 2) + '</b>. ' +
+        'This sample misses by ' + r(Math.abs(m - MU), 2) + ' points.</p>';
+    }
+    function repeat() {
+      var rows = [], N = 2000;
+      Object.keys(METHODS).forEach(function (k, i) {
+        var tot = 0, lo = Infinity, hi = -Infinity;
+        for (var j = 0; j < N; j++) {
+          var vals = METHODS[k].draw().map(function (x) { return ALL[x]; }), m = sum(vals) / vals.length;
+          tot += Math.abs(m - MU); if (m < lo) lo = m; if (m > hi) hi = m;
+        }
+        rows.push({ label: METHODS[k].name.split(':')[0].replace('Simple random sample of 15', 'Simple random'), value: tot / N, color: UI.color(i), note: '(means from ' + r(lo, 2) + ' to ' + r(hi, 2) + ')' });
+      });
+      simOut.innerHTML = '<p style="margin:10px 0 4px"><b>Typical distance of the sample mean from 7.98</b> (average over 2,000 samples per method; simulation, see the outside note below):</p>';
+      var ch = UI.el('div'); simOut.appendChild(ch);
+      UI.bars(ch, rows, { labelWidth: 120, fmt: function (v) { return r(v, 3); } });
+    }
+    draw();
+  })();
+
+  /* ---------- widget: frequency table builder ---------- */
+  (function () {
+    var body = UI.$('#w-freq .w-body');
+    var PRESETS = {
+      hours: { name: 'Hours worked per day, 20 students (§1.3)', data: '5, 6, 3, 3, 2, 4, 7, 5, 2, 3, 5, 6, 5, 4, 4, 3, 5, 2, 5, 3', q: 4 },
+      commute: { name: 'Commute distances, 19 people (§1.3, Example 1.18)', data: '2, 5, 7, 3, 2, 10, 18, 15, 20, 7, 10, 18, 5, 12, 13, 12, 4, 5, 10', q: 10 },
+      books: { name: 'ABC College sample 3, dollars (§1.2, Example 1.14)', data: '180, 50, 150, 85, 260, 75, 180, 200, 200, 150', q: 150 }
+    };
+    var row = UI.el('div', { class: 'row' });
+    var sel = UI.el('select', { 'aria-label': 'Data set' });
+    Object.keys(PRESETS).forEach(function (k) { sel.appendChild(UI.el('option', { value: k }, PRESETS[k].name)); });
+    var dsel = UI.el('select', { 'aria-label': 'Decimals' });
+    [2, 3, 4].forEach(function (d) { dsel.appendChild(UI.el('option', { value: String(d) }, 'round to ' + d + ' decimals')); });
+    row.appendChild(sel); row.appendChild(dsel); body.appendChild(row);
+    var ta = UI.el('textarea', { rows: 2, style: 'width:100%;font-family:var(--mono);font-size:14px', 'aria-label': 'Data values' });
+    body.appendChild(ta);
+    var qrow = UI.el('div', { class: 'row' });
+    var qin = UI.el('input', { type: 'number', value: '4', style: 'width:90px', 'aria-label': 'Value x' });
+    qrow.appendChild(UI.el('span', null, 'Percentage of values at most x, with x = ')); qrow.appendChild(qin); body.appendChild(qrow);
+    var tableHost = UI.el('div', { style: 'overflow-x:auto' }); body.appendChild(tableHost);
+    var out = UI.el('div', { class: 'out' }); body.appendChild(out);
+    function parse(t) {
+      return String(t).split(/[\s,;]+/).filter(function (x) { return x !== ''; }).map(parseFloat).filter(function (v) { return isFinite(v); });
+    }
+    function build() {
+      var d = parseInt(dsel.value, 10) || 2, data = parse(ta.value), n = data.length;
+      if (!n) { tableHost.innerHTML = ''; out.innerHTML = 'Type at least one number.'; return; }
+      if (n > 500) { data = data.slice(0, 500); n = 500; }
+      var cnt = {}; data.forEach(function (v) { cnt[v] = (cnt[v] || 0) + 1; });
+      var vals = Object.keys(cnt).map(parseFloat).sort(function (a, b) { return a - b; });
+      var cum = 0, run = 0, rows = [], sumR = 0;
+      vals.forEach(function (v) {
+        var f = cnt[v], rf = parseFloat(r(f / n, d));
+        cum += f; run += rf; sumR += rf;
+        rows.push([String(v), String(f), f + '/' + n + ' = ' + dec(f / n, d), dec(run, d), cum + '/' + n + ' = ' + dec(cum / n, d)]);
+      });
+      rows.push(['<b>Total</b>', '<b>' + n + '</b>', '<b>' + dec(sumR, d) + '</b>', '', '']);
+      UI.table(tableHost, ['Value', 'Frequency', 'Relative frequency (rounded)', 'Running total of rounded RFs', 'Cumulative count ÷ n'], rows);
+      var msg = '<p>The frequencies add to ' + n + ' = n. ';
+      if (Math.abs(sumR - 1) < 1e-9) msg += 'The rounded relative frequencies add to exactly 1.</p>';
+      else msg += 'The rounded relative frequencies add to <b>' + dec(sumR, d) + '</b>, not 1. Nothing was miscounted: this is rounding, which the textbook says to expect. Dividing the cumulative count by n always ends at exactly 1.</p>';
+      var x = parseFloat(qin.value);
+      if (isFinite(x)) {
+        var k = data.filter(function (v) { return v <= x; }).length;
+        msg += '<p>Values at most ' + x + ': ' + k + ' of ' + n + ', so ' + k + '/' + n + ' = ' + dec(k / n, 4) + ', about ' + r(100 * k / n, 1) + ' percent. In the table this is the cumulative entry for the largest value not above ' + x + '.</p>';
+      }
+      out.innerHTML = msg;
+    }
+    function load() { ta.value = PRESETS[sel.value].data; qin.value = String(PRESETS[sel.value].q); build(); }
+    sel.addEventListener('change', load); dsel.addEventListener('change', build);
+    ta.addEventListener('input', build); qin.addEventListener('input', build);
+    load();
+  })();
+
+  /* ---------- widget: classify the level of measurement ---------- */
+  (function () {
+    var body = UI.$('#w-levels .w-body');
+    var LV = ['Nominal', 'Ordinal', 'Interval', 'Ratio'];
+    var ITEMS = [
+      { t: 'Smartphone company (brand names)', a: 0, why: 'Names with no agreed order. Qualitative.' },
+      { t: 'Cruise survey answer: excellent, good, satisfactory, unsatisfactory', a: 1, why: 'The answers have an order, but the gap between "good" and "excellent" cannot be measured. Qualitative.' },
+      { t: 'Temperature in degrees Fahrenheit', a: 2, why: 'Differences make sense, but 0 °F is not the lowest temperature, so ratios do not. Quantitative.' },
+      { t: 'Machine-graded final exam score out of 100', a: 3, why: 'Ordered, differences make sense, and 0 is the minimum, so 80 is four times 20. Quantitative.' },
+      { t: 'Rank of a national park in a top-five list', a: 1, why: 'Ranks 1 to 5 can be ordered, but the differences between them are not measured. Numbers here are labels of order.' },
+      { t: 'Yes or no answer to "Do you own a car?"', a: 0, why: 'Yes/no responses are categories with no order. Qualitative.' },
+      { t: 'Amount spent on books in dollars (the running example)', a: 3, why: '$0 means nothing spent, so ratios make sense: $200 is twice $100. Quantitative.' },
+      { t: 'Temperature in degrees Celsius', a: 2, why: 'Like Fahrenheit: −15 °C exists, so 0 °C is not a true zero. Quantitative.' },
+      { t: 'Favourite food', a: 0, why: 'Putting pizza first and sushi second has no meaning. Qualitative.' }
+    ];
+    var answered = {}, right = 0;
+    var score = UI.el('div', { class: 'out' });
+    ITEMS.forEach(function (it, i) {
+      var box = UI.el('div', { class: 'lv-item' });
+      box.appendChild(UI.el('div', null, UI.el('b', null, (i + 1) + '. '), it.t));
+      var rw = UI.el('div', { class: 'row' }), fb = UI.el('div', { class: 'lv-fb' });
+      LV.forEach(function (name, j) {
+        rw.appendChild(UI.el('button', { class: 'btn small', type: 'button', onclick: function () {
+          var ok = j === it.a;
+          if (!(i in answered)) { answered[i] = ok; if (ok) right++; }
+          fb.innerHTML = (ok ? '<span class="lv-ok">Right: ' + LV[it.a] + '.</span> ' : '<span class="lv-no">Not ' + name + '.</span> It is ' + LV[it.a] + '. ') + it.why;
+          upd();
+        } }, name));
+      });
+      box.appendChild(rw); box.appendChild(fb); body.appendChild(box);
+    });
+    body.appendChild(score);
+    function upd() {
+      var done = Object.keys(answered).length;
+      score.textContent = 'First tries: ' + right + ' right out of ' + done + ' answered (' + ITEMS.length + ' items).' + (done === ITEMS.length ? (right === ITEMS.length ? ' All correct.' : ' Review the ones you missed in the table above.') : '');
+    }
+    upd();
+  })();
+});
+</script>
+</body>
+</html>

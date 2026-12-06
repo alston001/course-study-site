@@ -1,0 +1,778 @@
+<!doctype html>
+<html lang="en" data-root="../" data-module="ch2">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Descriptive Statistics</title>
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/style.css">
+<script src="../assets/vendor/katex/katex.min.js" defer></script>
+<script src="../assets/vendor/katex/contrib/auto-render.min.js" defer></script>
+<script src="../assets/vendor/mermaid.min.js" defer></script>
+<script src="../course.js"></script>
+<script src="../assets/app.js"></script>
+<script src="../data/ch2.js"></script>
+</head>
+<body>
+<article id="page">
+
+<header class="module-hero">
+  <div class="kicker">CHAPTER 2</div>
+  <h1>Descriptive Statistics</h1>
+  <p class="lead">You have a pile of numbers. This chapter turns it into a picture and a few honest numbers: where the data sit, where the middle is, and how spread out they are.</p>
+  <div class="meta">
+    <span class="chip accent">⏱ about 85 min</span>
+    <span class="chip">Textbook §2.1 to §2.8</span>
+    <span class="chip">Running example: 31 exam scores</span>
+    <span class="chip">Calculator allowed</span>
+  </div>
+</header>
+
+<div class="objectives">
+  <h3>After this page you can…</h3>
+  <ul>
+    <li>Draw and read stemplots, dot plots, line graphs, bar graphs, histograms, frequency polygons, time series graphs and box plots.</li>
+    <li>Find and interpret quartiles, percentiles and the IQR, and flag potential outliers.</li>
+    <li>Calculate the mean, median and mode, and choose the right one for the shape of the data.</li>
+    <li>Calculate the range, variance and standard deviation, and use z-scores to compare values.</li>
+  </ul>
+</div>
+
+<p>Before you start, try these two questions. Getting them wrong is fine: they show you what this page will fix.</p>
+<div class="quiz" data-set="pre"></div>
+
+<h2 id="why">Why It Matters</h2>
+<p><b>Conclusion first:</b> almost every statistics question starts by describing the data. You will always ask three things: what <b>shape</b> do the data have, where is the <b>center</b>, and how much <b>spread</b> is there. Graphs answer the first question at a glance; a few numbers answer the other two. This whole area is called <span class="term" data-en="Descriptive statistics">descriptive statistics</span>.</p>
+<p>The textbook opens with house hunting: an agent hands you a list of prices for a neighbourhood. Reading every price is overwhelming. The median price and some measure of how much prices vary tell you far more in two numbers <span class="src">Statistics, Ch. 2 Introduction</span>.</p>
+
+<div class="box intuition"><p>Think of the group chat after an exam. Thirty people post their scores. Nobody reads all thirty. What everyone wants to know is: "What was the typical score?" (center), "Was everyone close together or all over the place?" (spread), and "Did most people do well, with a few disasters, or the other way round?" (shape).</p></div>
+
+<p><b>The running example.</b> The textbook uses the first exam scores from Susan Dean's spring precalculus class in §2.1 and again in §2.7. We will use these 31 scores in every section of this page, so you can watch one data set through every tool:</p>
+<div class="box example"><p>33, 42, 49, 49, 53, 55, 55, 61, 63, 67, 68, 68, 69, 69, 72, 73, 74, 78, 80, 83, 88, 88, 88, 90, 92, 94, 94, 94, 94, 96, 100</p><p class="src">Statistics §2.1, Example 2.1, and §2.7, Example 2.34</p></div>
+
+<p>Where this chapter sits in the course:</p>
+<div class="mermaid">flowchart LR
+  A["Ch 1: collect data<br>(samples, data types, frequency tables)"] --> B["Ch 2: describe data<br>(graphs, center, spread, position)"]
+  B --> C["Ch 3: probability<br>(chance of events)"]
+</div>
+
+<h2 id="small-graphs">Graphs for Small Data Sets <span class="en">Stemplots, dot plots, line graphs, bar graphs</span></h2>
+<p><b>Conclusion first:</b> choose the graph by the kind of data. A small set of numbers: stemplot or dot plot (you can still see every value). Counts for a few whole-number values: line graph. Categories: bar graph.</p>
+
+<h3>Stemplots</h3>
+<p>A <span class="term" data-en="Stem-and-leaf graph">stem-and-leaf graph</span> (stemplot) splits each number into a <b>stem</b> (the leading digits) and a <b>leaf</b> (the last digit). For 73, the stem is 7 and the leaf is 3. For 100, the stem is 10 and the leaf is 0. Stems go down the left side from smallest to largest; leaves go in increasing order to the right <span class="src">Statistics §2.1</span>.</p>
+<div class="box example">
+<p>Susan Dean's 31 scores as a stemplot:</p>
+<table>
+<tr><th>Stem</th><th>Leaf</th></tr>
+<tr><td>3</td><td>3</td></tr>
+<tr><td>4</td><td>2 9 9</td></tr>
+<tr><td>5</td><td>3 5 5</td></tr>
+<tr><td>6</td><td>1 3 7 8 8 9 9</td></tr>
+<tr><td>7</td><td>2 3 4 8</td></tr>
+<tr><td>8</td><td>0 3 8 8 8</td></tr>
+<tr><td>9</td><td>0 2 4 4 4 4 6</td></tr>
+<tr><td>10</td><td>0</td></tr>
+</table>
+<p>Read it sideways and it is a bar chart that keeps every value. Most scores are in the 60s to 90s. Count the leaves on stems 9 and 10: 7 + 1 = 8 of the 31 scores are 90 or more, about 26 percent (8 ÷ 31 = 0.258).</p>
+<p class="src">Statistics §2.1, Example 2.1</p>
+</div>
+<p>Stemplots help you spot an <span class="term" data-en="Outlier">outlier</span>, a value that does not fit the pattern of the rest. In the textbook's supermarket distances (1.1 km up to 6.7 km, then one at 12.3 km), the stems 7 to 11 are empty and 12.3 sits alone at the bottom: a possible outlier <span class="src">Statistics §2.1, Example 2.2</span>. Some outliers are typing mistakes (50 instead of 500); others are real and interesting. You need context to decide.</p>
+<p>A <b>side-by-side stemplot</b> puts two data sets on one column of stems, leaves to the left for one set and to the right for the other, so you can compare them (the textbook compares presidents' ages at inauguration and at death).</p>
+
+<h3>Dot plots</h3>
+<p>A <span class="term" data-en="Dot plot">dot plot</span> puts one dot (or x) above a number line for every data value, stacking repeats. The textbook uses dot plots to compare letter counts for three authors. Here is Terry's sample: 7, 9, 3, 3, 3, 4, 1, 3, 2, 2 <span class="src">Statistics §2.6, Example 2.32</span>.</p>
+<div id="fig-terry" class="chart" role="img" aria-label="Dot plot of Terry's letter counts"></div>
+<p>Most values pile up at 2 to 4, with two lonely values at 7 and 9 stretching to the right. That stretch is what "skewed right" will mean in a later section.</p>
+
+<h3>Line graphs</h3>
+<p>In the textbook's <span class="term" data-en="Line graph">line graph</span>, the x-axis holds the data values and the y-axis the frequencies; the frequency points are joined by line segments. Example: 40 mothers were asked how many times per week a teenager must be reminded to do chores <span class="src">Statistics §2.1, Example 2.4</span>.</p>
+<div id="fig-chores"></div>
+<p>The peak is at 3 reminders (14 of the 40 mothers). The frequencies add to 2 + 5 + 8 + 14 + 7 + 4 = 40.</p>
+
+<h3>Bar graphs</h3>
+<p>A <span class="term" data-en="Bar graph">bar graph</span> uses separated bars to compare categories. One axis lists the categories; the other shows a count or a proportion. Example: users of a social media site in the United States at the end of 2011, by age group <span class="src">Statistics §2.1, Example 2.5</span>.</p>
+<div id="fig-bars"></div>
+<p>The three proportions (45 + 36 + 19) add to 100 percent, because every user is in exactly one age group.</p>
+
+<details><summary>Go deeper (optional): marginal and conditional distributions</summary>
+<p>§2.1 also shows a two-way table of pets owned by 20 people (8 men, 12 women). Of the 20, 8 own dogs, 8 own cats and 4 own fish. The <b>marginal distribution</b> divides each column total by the grand total: dogs 8/20 = 0.4, cats 8/20 = 0.4, fish 4/20 = 0.2, and these add to 1. A <b>conditional distribution</b> looks inside one group only: of the 8 men, 4 own dogs (4/8 = 0.5), 2 own cats (0.25) and 2 own fish (0.25). You will meet this idea again as contingency tables in Chapter 3.</p>
+<p class="src">Statistics §2.1, Examples 2.7 and 2.8</p>
+</details>
+
+<div class="compare">
+<div><h4>Bar graph</h4><p>Categories (qualitative data) on one axis. Bars are <b>separated</b>.</p></div>
+<div><h4>Histogram (next section)</h4><p>A number line (quantitative data) on the x-axis. Bars <b>touch</b>, because the intervals run into each other. The order is fixed.</p></div>
+</div>
+<div class="box warning"><p>A bar graph and a histogram can look alike, but they are not interchangeable. If the horizontal axis is a list of names or groups, it is a bar graph; if it is a number line cut into intervals, it is a histogram.</p></div>
+
+<h2 id="histograms">Histograms, Frequency Polygons and Time Series <span class="en">§2.2</span></h2>
+<p><b>Conclusion first:</b> for larger sets of numbers, group the values into equal-width intervals and draw touching bars whose heights are counts. Join the tops at their midpoints and you have a frequency polygon. If the data are measured over time, plot them in time order instead: a time series graph.</p>
+
+<h3>Histograms</h3>
+<p>A <span class="term" data-en="Histogram">histogram</span> has a number line on the x-axis, cut into <span class="term" data-en="Interval">intervals</span> (also called classes or bins), and frequency or relative frequency on the y-axis. The shape is identical either way; only the scale changes. <span class="term" data-en="Relative frequency">Relative frequency</span> is the share of the data in that interval:</p>
+$$RF = \frac{f}{n}$$
+<p>Here \(f\) is the frequency (how many values fall in the interval) and \(n\) is the total number of values. If 3 of the 40 students in a class scored 90 to 100 percent, the relative frequency is \(3/40 = 0.075\) <span class="src">Statistics §2.2</span>.</p>
+
+<div class="box intuition"><p>Sorting laundry into baskets: each basket covers a range of sizes, every item goes into exactly one basket, and the height of each pile shows how many items it holds. Too few baskets and everything is in one pile; too many and each basket holds one sock. The textbook suggests 5 to 15 bars for most data sets.</p></div>
+
+<p>The textbook's worked example uses the heights of 100 male semiprofessional soccer players, measured to the nearest half inch. Step through it:</p>
+<div class="stepper">
+  <div class="step"><h4>Step 1: find the ends</h4><p>Smallest height 60, largest 74. To make sure every value is included in an interval, start a little below the smallest value and end a little above the largest: 60 − 0.05 = 59.95 and 74 + 0.05 = 74.05. The range covered is 74.05 − 59.95 = 14.1.</p></div>
+  <div class="step"><h4>Step 2: choose the number of bars and the width</h4><p>The range is small, so choose 8 bars: 14.1 ÷ 8 = 1.7625, about 1.76. The textbook rounds the width up to 2, which also keeps values from falling on a boundary; a width of 1.76 would work too <span class="src">Statistics §2.2, Example 2.9</span>.</p></div>
+  <div class="step"><h4>Step 3: list the boundaries</h4><p>Start at 59.95 and keep adding 2: 59.95, 61.95, 63.95, 65.95, 67.95, 69.95, 71.95, 73.95, 75.95. That gives 8 intervals.</p></div>
+  <div class="step"><h4>Step 4: count</h4><p>The frequencies are 5, 3, 15, 40, 17, 12, 7, 1. Check: 5 + 3 + 15 + 40 + 17 + 12 + 7 + 1 = 100, so every player was counted once.</p></div>
+  <div class="step try"><p class="try-prompt">Now you: what is the relative frequency of the tallest bar, the interval 65.95 to 67.95?</p><p>It holds 40 of the 100 heights, so \(RF = 40/100 = 0.40\). On a relative frequency axis that bar reaches 0.40.</p></div>
+</div>
+<p class="src">Statistics §2.2, Example 2.9</p>
+<p><b>Boundary rule.</b> If a value falls exactly on a boundary, the textbook counts it in the interval whose <b>left</b> end it sits on, not the one it ends <span class="src">Statistics §2.2, Example 2.11</span>. So with intervals 20 to 25 and 25 to 30, a value of 25 belongs to 25 to 30. The widget below follows this rule.</p>
+
+<div class="widget" id="w-hist">
+  <div class="w-title">🕹️ Histogram builder</div>
+  <p class="w-hint">Pick a data set from the textbook and change the number of bars. Watch the width, the frequency table and the shape. Turn on the frequency polygon to see it drawn through the bar midpoints.</p>
+  <div class="w-body"></div>
+</div>
+<p>Notice two things as you play. First, the shape of Susan Dean's scores changes a lot between 4, 5 and 8 bars: a histogram is a choice, and "there is more than one correct way" to set one up <span class="src">Statistics §2.2</span>. Second, with the textbook's 5 bars (start 32.5, width 13.6) the counts are 2, 5, 9, 4, 11: the tallest bar is the top interval, so the scores pile up high with a tail to the left.</p>
+
+<h3>Frequency polygons</h3>
+<p>A <span class="term" data-en="Frequency polygon">frequency polygon</span> plots one point per interval, at the interval's <span class="term" data-en="Midpoint">midpoint</span>, with height equal to its frequency, and joins the points. Add an empty interval at each end so the line starts and ends at zero. Overlaying two polygons is an easy way to compare two distributions. The textbook's example compares 100 calculus students' final test scores with their final grades, both grouped as 49.5 to 59.5, 59.5 to 69.5, and so on <span class="src">Statistics §2.2, Examples 2.12 and 2.13</span>.</p>
+<div id="fig-poly"></div>
+<p>The first interval 49.5 to 59.5 has midpoint (49.5 + 59.5) ÷ 2 = 54.5, plotted at height 5 for the test scores. The empty intervals at 44.5 and 104.5 bring both lines down to 0. Final grades have more students in 79.5 to 89.5 (45 against 40) but fewer at the top (5 against 15).</p>
+
+<h3>Time series graphs</h3>
+<p>When every value is paired with a date, a histogram throws away the time order. A <span class="term" data-en="Time series graph">time series graph</span> keeps it: time on the x-axis, the measured value on the y-axis, points joined in time order. Example: the annual Consumer Price Index, 2003 to 2012 <span class="src">Statistics §2.2, Example 2.14</span>.</p>
+<div id="fig-cpi"></div>
+<p>The trend is steadily upward, with one dip: the annual CPI fell from 215.303 in 2008 to 214.537 in 2009. A trend like that is easy to see in the graph and hard to see in a table of 120 monthly numbers.</p>
+<div class="box warning"><p>A histogram does not show individual values, and its shape depends on your choice of bars. Never conclude "the data are bimodal" or "the data are skewed" from a single histogram with very few or very many bars; try another width first.</p></div>
+
+<h2 id="location">Measures of Location <span class="en">Median, quartiles, percentiles</span></h2>
+<p><b>Conclusion first:</b> sort the data, then cut it. The <span class="term" data-en="Median">median</span> cuts it into halves, the <span class="term" data-en="Quartiles">quartiles</span> into quarters, and <span class="term" data-en="Percentile">percentiles</span> into hundredths. The distance between the first and third quartiles, the IQR, measures the spread of the middle half and flags outliers.</p>
+<div class="box intuition"><p>Line the class up by height for a photo. The person in the middle of the line marks the median. The person halfway between the shortest student and the middle marks the first quartile. Being "at the 90th percentile" means 90 percent of the line is your height or shorter.</p></div>
+
+<h3>The median</h3>
+<p>Order the data from smallest to largest. With \(n\) values, the median is at position</p>
+$$\text{position of the median} = \frac{n+1}{2}$$
+<p>If \(n\) is odd, that position is a single value. If \(n\) is even, the position ends in .5 and the median is the average of the two middle values. The position and the value are different things: for 100 values the median is at position 50.5, halfway between the 50th and 51st values <span class="src">Statistics §2.5</span>.</p>
+<div class="box example"><p>The textbook's 14 values, sorted: 1, 1, 2, 2, 4, 6, 6.8, 7.2, 8, 8.3, 9, 10, 10, 11.5.</p>
+<p>Position (14 + 1) ÷ 2 = 7.5, so the median is halfway between the 7th value (6.8) and the 8th value (7.2): (6.8 + 7.2) ÷ 2 = 14 ÷ 2 = 7.</p>
+<p><b>Quartiles.</b> Split the sorted list into a lower half (1, 1, 2, 2, 4, 6, 6.8) and an upper half (7.2, 8, 8.3, 9, 10, 10, 11.5), seven values each. The <span class="term" data-en="First quartile">first quartile</span> Q1 is the median of the lower half: its 4th value, 2. The third quartile Q3 is the median of the upper half: 9.</p>
+<p class="src">Statistics §2.3</p></div>
+
+<h3>Quartiles by the textbook's method</h3>
+<div class="box definition"><p><b>The method this page uses</b> (the textbook's): find the median; Q1 is the median of the values below it and Q3 the median of the values above it. When \(n\) is odd, the median itself belongs to <b>neither</b> half <span class="src">Statistics §2.3, Example 2.23</span>.</p>
+<p>A note from outside the textbook: other software uses other rules. Excel's QUARTILE.INC and many programming libraries interpolate, and for Susan Dean's scores they give Q1 = 62 and Q3 = 89 instead of the textbook's 61 and 90. On this course's exam, use the textbook's method.</p></div>
+
+<p>Now the running example. There are 31 scores, an odd number, so the median is left out of both halves. The first two steps are worked; do the last two yourself.</p>
+<div class="stepper">
+  <div class="step"><h4>Step 1: the median</h4><p>Position (31 + 1) ÷ 2 = 16. The 16th score is <b>73</b>. So M = 73: 15 scores are below it and 15 above.</p></div>
+  <div class="step"><h4>Step 2: Q1</h4><p>Lower half = the 15 scores before position 16: 33, 42, 49, 49, 53, 55, 55, <b>61</b>, 63, 67, 68, 68, 69, 69, 72. With 15 values, its median is the 8th: <b>Q1 = 61</b>.</p></div>
+  <div class="step try"><p class="try-prompt">Find Q3. The upper half is positions 17 to 31.</p><p>Upper half: 74, 78, 80, 83, 88, 88, 88, <b>90</b>, 92, 94, 94, 94, 94, 96, 100. Its 8th value is <b>Q3 = 90</b> (position 24 overall).</p></div>
+  <div class="step try"><p class="try-prompt">Find the IQR, then check for outliers with the 1.5 × IQR rule (explained just below).</p><p>IQR = 90 − 61 = 29. Then 1.5 × 29 = 43.5. Lower fence: 61 − 43.5 = 17.5. Upper fence: 90 + 43.5 = 133.5. Every score lies between 17.5 and 133.5, so there are <b>no potential outliers</b>. The textbook gets the same IQR of 29 <span class="src">Statistics §2.7, Example 2.34</span>.</p></div>
+</div>
+
+<h3>The IQR and potential outliers</h3>
+<p>The <span class="term" data-en="Interquartile range">interquartile range</span> is \(IQR = Q_3 - Q_1\), the spread of the middle 50 percent of the data. A value is a <b>potential outlier</b> if it is more than \(1.5 \times IQR\) below Q1 or more than \(1.5 \times IQR\) above Q3:</p>
+$$\text{lower fence} = Q_1 - 1.5 \times IQR \qquad \text{upper fence} = Q_3 + 1.5 \times IQR$$
+<div class="box example"><p>A principal asked 15 students how many minutes a day they exercise: 0, 40, 60, 30, 60, 10, 45, 30, 300, 90, 30, 120, 60, 0, 20. Sorted: 0, 0, 10, 20, 30, 30, 30, <b>40</b>, 45, 60, 60, 60, 90, 120, 300.</p>
+<p>n = 15, so the median is the 8th value, 40. Lower half (7 values): 0, 0, 10, <b>20</b>, 30, 30, 30, so Q1 = 20. Upper half: 45, 60, 60, <b>60</b>, 90, 120, 300, so Q3 = 60.</p>
+<p>IQR = 60 − 20 = 40. Upper fence = 60 + 1.5 × 40 = 60 + 60 = 120. Since 300 &gt; 120, the 300 minutes is a potential outlier. The 120 is <b>not</b>: it equals the fence, and the rule needs "more than".</p>
+<p class="src">Statistics §2.3, Example 2.23</p></div>
+<p>"Potential" matters: the rule flags values to investigate, not values to delete. The 300 might be a typo for 30, or a student who trains for a marathon.</p>
+
+<h3>Percentiles</h3>
+<p>The \(k\)th percentile is a value with \(k\) percent of the data at or below it. The textbook gives this formula for its position \(i\) in the sorted data:</p>
+$$i = \frac{k}{100}\,(n+1)$$
+<ul>
+<li>\(k\): which percentile you want (for the 70th, \(k = 70\)).</li>
+<li>\(n\): how many values there are.</li>
+<li>If \(i\) is a whole number, the percentile is the value in position \(i\). If not, round \(i\) down and up and <b>average the two values</b> in those positions.</li>
+</ul>
+<div class="box example"><p>Ages of 29 Academy Award winning best actors, sorted: 18, 21, 22, 25, 26, 27, 29, 30, 31, 33, 36, 37, 41, 42, 47, 52, 55, 57, 58, 62, 64, 67, 69, 71, 72, 73, 74, 76, 77.</p>
+<p><b>70th percentile:</b> \(i = \frac{70}{100}(29 + 1) = 0.70 \times 30 = 21\). A whole number, so take the 21st age: <b>64</b>.</p>
+<p><b>83rd percentile:</b> \(i = 0.83 \times 30 = 24.9\). Not whole, so use positions 24 and 25: ages 71 and 72. Average: (71 + 72) ÷ 2 = <b>71.5</b>.</p>
+<p class="src">Statistics §2.3, Example 2.18</p></div>
+<details><summary>Practice: the 40th percentile of the actors' ages (answer inside)</summary><p>\(i = 0.40 \times 30 = 12\), a whole number. The 12th age is <b>37</b>.</p></details>
+
+<p><b>Going the other way:</b> to find which percentile a given value is, count \(x\) = the number of values below it and \(y\) = the number equal to it, then compute</p>
+$$\frac{x + 0.5\,y}{n}\times 100 \quad\text{and round to the nearest whole number.}$$
+<div class="box example"><p>Which percentile is the age 58? There are 18 ages below 58 and one 58, so \(\frac{18 + 0.5(1)}{29} \times 100 = 63.8\): 58 is the <b>64th percentile</b> <span class="src">Statistics §2.3, Example 2.19</span>.</p></div>
+<details><summary>Practice: which percentile is Susan Dean's score of 80? (answer inside)</summary><p>18 scores are below 80 and one score equals 80: \(\frac{18 + 0.5}{31}\times 100 = 59.7\), so 80 is the <b>60th percentile</b>.</p></details>
+
+<div class="box" data-title="🔍 Two textbook methods, two answers">
+<p>The textbook locates position in more than one way (medians of halves for quartiles, the \(i = \tfrac{k}{100}(n+1)\) formula for percentiles, and in Example 2.17 simply counting \(0.25 \times 50 = 12.5 \approx 13\)), and the answers do not always agree. For Davis's letter counts in §2.6, sorted 1, 1, 2, 3, 3, 3, 3, 3, 4, 4, the quartile method gives Q1 = 2, while the 25th percentile formula gives \(i = 0.25 \times 11 = 2.75\), the average of the 2nd and 3rd values, (1 + 2) ÷ 2 = 1.5. When a question asks for "Q1" or "the first quartile", use the halves method; when it asks for "the 25th percentile using the formula", use the formula.</p></div>
+
+<h3>Interpreting a percentile</h3>
+<p>The textbook's guideline: a good interpretation names the context, the data value, the percentage at or below it and the percentage at or above it <span class="src">Statistics §2.3</span>. For Susan Dean's class, Q3 = 90 means: "75 percent of the students scored 90 or less on the first exam, and 25 percent scored 90 or more." Whether a high percentile is "good" depends on context: high is good for test scores, low is good for the time taken to finish a timed test, and a percentile for height carries no judgement at all.</p>
+<div class="box warning"><p>The 90th percentile is not a score of 90 percent. It is a <b>position</b>: 90 percent of the scores are at or below yours. On a very hard test, for example, a score of 55 percent could be the 90th percentile.</p></div>
+
+<p>Quick check:</p>
+<div class="quiz" data-set="mid1"></div>
+
+<h2 id="boxplots">Box Plots <span class="en">§2.4</span></h2>
+<p><b>Conclusion first:</b> a <span class="term" data-en="Box plot">box plot</span> draws the <span class="term" data-en="Five-number summary">five-number summary</span>, minimum, Q1, median, Q3 and maximum, on a scaled number line. The box holds the middle half of the data; each of the four pieces (whisker, half box, half box, whisker) holds about a quarter.</p>
+<p>How to draw one, the textbook's way: draw a scaled number line; draw a box from Q1 to Q3; mark the median with a line inside the box (the textbook uses a dashed line); draw whiskers from the box out to the smallest and largest values <span class="src">Statistics §2.4</span>.</p>
+<div class="box example"><p>Susan Dean's scores: min 33, Q1 61, M 73, Q3 90, max 100.</p>
+<div id="fig-dean-box"></div>
+<p>The four pieces have widths 61 − 33 = 28, 73 − 61 = 12, 90 − 73 = 17 and 100 − 90 = 10. Each piece holds about 25 percent of the scores, so a wide piece means those scores are <b>spread out</b>, not that there are more of them. The long left whisker shows the low scores are scattered: the lower half spans 73 − 33 = 40 points, the upper half only 100 − 73 = 27 <span class="src">Statistics §2.7, Example 2.34</span>.</p></div>
+<div class="box" data-title="📏 Which box plot this page draws">
+<p>The textbook draws whiskers all the way to the minimum and maximum. It also notes that some box plots show outliers as separate dots, with whiskers stopping short of them <span class="src">Statistics §2.4, Note</span>. The plots on this page draw the textbook's version and additionally ring any potential outlier (beyond the 1.5 × IQR fences) so you can see it.</p></div>
+
+<h3>Comparing two groups</h3>
+<p>Box plots on one shared number line make comparison easy. The textbook compares test scores from Mr. Ramirez's day class (20 students) and Ms. Park's evening class (22 students) <span class="src">Statistics §2.4, Example 2.25</span>.</p>
+<div id="fig-two-box"></div>
+<p>Ramirez: 32, 56, 74.5, 82.5, 99, so IQR = 26.5. Park: 25.5, 78, 81, 89, 98, so IQR = 11. The day class has the wider middle half: more variation among its typical students. The evening class is tightly packed between 78 and 89 except for a long lower whisker. Running the fences on Park's class (78 − 1.5 × 11 = 61.5) flags its two lowest scores, 45 and 25.5, as potential outliers; the textbook does not discuss this, but the computation follows its rule.</p>
+
+<div class="widget" id="w-box">
+  <div class="w-title">🕹️ Data lab: summary numbers and box plot</div>
+  <p class="w-hint">Edit the numbers (separate them with commas or spaces) or load a textbook data set. Everything is recomputed with the textbook's methods: quartiles by medians of halves, percentiles by \(i = \frac{k}{100}(n+1)\), sample standard deviation with \(n-1\).</p>
+  <div class="w-body"></div>
+</div>
+<p>Try this: load the exercise minutes, note the mean and median, then delete the 300. The median moves from 40 to 35, the mean from 59.67 to 42.5, and the standard deviation from 74.03 to 33.78. The quartiles do not move at all.</p>
+<div class="box warning"><p>If the median sits closer to one end of the box, that does not mean that side has fewer values. Both halves of the box hold about 25 percent of the data; the narrower half just has its values packed closer together.</p></div>
+
+<h2 id="center">Measures of Center <span class="en">Mean, median, mode</span></h2>
+<p><b>Conclusion first:</b> the <span class="term" data-en="Mean">mean</span> uses every value and is the most common measure of center. The median ignores how extreme the extreme values are, so it is better when there are outliers or strong skew. The <span class="term" data-en="Mode">mode</span> is the most frequent value, and it also works for categories (qualitative data) <span class="src">Statistics §2.5</span>.</p>
+
+<h3>Summation notation in one minute</h3>
+<p>The Greek capital sigma, \(\Sigma\), just means "add them all up". \(\Sigma x\) is the sum of all the data values. \(\Sigma f x\) means: for each distinct value, multiply it by its frequency, then add those products.</p>
+
+<h3>The mean</h3>
+$$\bar{x} = \frac{\Sigma x}{n} \qquad \mu = \frac{\Sigma x}{N}$$
+<p>\(\bar{x}\) ("x bar") is the <b>sample</b> mean, a statistic; \(\mu\) ("mew") is the <b>population</b> mean, a parameter (Chapter 1's distinction). The arithmetic is the same: add the values and divide by how many there are.</p>
+<div class="box example"><p>Susan Dean's scores, summed stem by stem:</p>
+<ul>
+<li>30s: 33</li>
+<li>40s: 42 + 49 + 49 = 140</li>
+<li>50s: 53 + 55 + 55 = 163</li>
+<li>60s: 61 + 63 + 67 + 68 + 68 + 69 + 69 = 465</li>
+<li>70s: 72 + 73 + 74 + 78 = 297</li>
+<li>80s: 80 + 83 + 88 + 88 + 88 = 427</li>
+<li>90s: 90 + 92 + 94 + 94 + 94 + 94 + 96 = 654</li>
+<li>100: 100</li>
+</ul>
+<p>\(\Sigma x = 33 + 140 + 163 + 465 + 297 + 427 + 654 + 100 = 2279\), so \(\bar{x} = 2279 / 31 = 73.52\), or 73.5 to one decimal place.</p>
+<p>The median is 73 (found earlier). The mode is 94, which appears 4 times, more than any other score.</p></div>
+<p>With repeated values you can use frequencies: for 1, 1, 1, 2, 2, 3, 4, 4, 4, 4, 4, \(\bar{x} = \frac{3(1) + 2(2) + 1(3) + 5(4)}{11} = \frac{30}{11} = 2.7\), the same as adding all eleven values <span class="src">Statistics §2.5</span>.</p>
+
+<h3>When the mean misleads</h3>
+<div class="box example"><p>In a town of 50 people, one earns $5,000,000 a year and the other 49 earn $30,000 each.</p>
+<p>\(\bar{x} = \frac{5{,}000{,}000 + 49(30{,}000)}{50} = \frac{5{,}000{,}000 + 1{,}470{,}000}{50} = \frac{6{,}470{,}000}{50} = 129{,}400\)</p>
+<p>The median is 30,000. Not one person earns anything near $129,400, so the median describes this town much better <span class="src">Statistics §2.5, Example 2.28</span>.</p></div>
+
+<h3>The mode</h3>
+<p>A data set can have more than one mode if several values tie for the highest frequency. With two modes it is <span class="term" data-en="Bimodal">bimodal</span>: the real estate exam scores 430, 430, 480, 480, 495 have modes 430 and 480. The mode also works for qualitative data: for red, red, red, green, green, yellow, purple, black, blue, the mode is red <span class="src">Statistics §2.5, Example 2.30</span>. The textbook's warning example: a weight loss program advertising a mean loss of six pounds might have a mode of two pounds, which is what most people actually lose.</p>
+
+<h3>The mean of grouped data</h3>
+<p>If you only have a frequency table of intervals, you cannot know the exact values, so you <b>estimate</b> the mean by pretending every value sits at its interval's midpoint:</p>
+$$\text{mean of a frequency table} = \frac{\Sigma f m}{\Sigma f}$$
+<p>where \(f\) is each interval's frequency and \(m\) its midpoint, \(m = \frac{\text{lower boundary} + \text{upper boundary}}{2}\).</p>
+<div class="stepper">
+  <div class="step"><h4>Step 1: midpoints</h4><p>Professor Blount's test grades come in intervals: 50 to 56.5 (1 student), 56.5 to 62.5 (0), 62.5 to 68.5 (4), 68.5 to 74.5 (4), 74.5 to 80.5 (2), 80.5 to 86.5 (3), 86.5 to 92.5 (4), 92.5 to 98.5 (1). Midpoints: 53.25, 59.5, 65.5, 71.5, 77.5, 83.5, 89.5, 95.5. For example (50 + 56.5) ÷ 2 = 53.25.</p></div>
+  <div class="step"><h4>Step 2: multiply each midpoint by its frequency</h4><p>53.25(1) = 53.25, 59.5(0) = 0, 65.5(4) = 262, 71.5(4) = 286, 77.5(2) = 155, 83.5(3) = 250.5, 89.5(4) = 358, 95.5(1) = 95.5. Sum: \(\Sigma fm = 1460.25\).</p></div>
+  <div class="step"><h4>Step 3: total frequency</h4><p>\(\Sigma f = 1 + 0 + 4 + 4 + 2 + 3 + 4 + 1 = 19\) students.</p></div>
+  <div class="step try"><p class="try-prompt">Finish it: estimate the class mean.</p><p>\(\frac{1460.25}{19} = 76.86\). The best estimate of the class mean is about 76.86.</p></div>
+</div>
+<p class="src">Statistics §2.5, Example 2.31</p>
+<p>A last idea from §2.5: the <b>Law of Large Numbers</b> says that as samples get larger, the sample mean \(\bar{x}\) is very likely to get closer and closer to the population mean \(\mu\). The textbook returns to this in later chapters.</p>
+<div class="box warning"><p>"Average" in everyday speech usually means the mean, but the mean is not automatically the "typical" value. With an outlier or a long tail, the median is often the more honest summary. Always look at a graph before choosing.</p></div>
+
+<h2 id="skew">Shape: Skewness and the Three Centers <span class="en">§2.6</span></h2>
+<p><b>Conclusion first:</b> in a <span class="term" data-en="Symmetrical distribution">symmetrical</span> distribution the mean and median are equal. In a <span class="term" data-en="Skewed">skewed</span> distribution the mean is pulled toward the long tail, further than the median. Skewed right usually means mode &lt; median &lt; mean; skewed left usually means mean &lt; median &lt; mode.</p>
+<div class="box intuition"><p>Picture a seesaw with the data as kids sitting along it. The mean is the point where it balances. Slide one kid far out to the right and the balance point has to move right to compensate. The median only cares about how many kids are on each side, so it barely moves.</p></div>
+<p>The textbook's three small data sets, one bar per value:</p>
+<div id="fig-skew"></div>
+<ul>
+<li><b>Symmetrical</b> (4, 5, 6, 6, 6, 7, 7, 7, 7, 7, 7, 8, 8, 8, 9, 10): mean = median = mode = 7.</li>
+<li><b>Skewed left</b> (4, 5, 6, 6, 6, 7, 7, 7, 7, 8): the tail stretches toward the low values. Mean 63 ÷ 10 = 6.3, median 6.5, mode 7.</li>
+<li><b>Skewed right</b> (6, 7, 7, 7, 7, 8, 8, 8, 9, 10): the tail stretches toward the high values. Mean 77 ÷ 10 = 7.7, median 7.5, mode 7.</li>
+</ul>
+<p class="src">Statistics §2.6</p>
+<p>The authors example in §2.6 says the same with dot plots: Terry's letter counts (the dot plot earlier) are skewed right with mean 3.7 and median 3; Davis's are skewed left with mean 2.7 and median 3.</p>
+
+<div class="widget" id="w-skew">
+  <div class="w-title">🕹️ Drag one value into an outlier</div>
+  <p class="w-hint">These are the 15 exercise times from §2.3. The slider controls the student who reported 300 minutes. Watch the mean (orange) chase that student while the median (green) stays put, and compare how the standard deviation and the IQR react.</p>
+  <div class="w-body"></div>
+</div>
+<p>Each extra minute you give that student adds exactly 1/15 of a minute to the mean, because the mean shares every value equally among 15 people. The median and the IQR depend only on positions, so they do not change as long as the student stays the largest value.</p>
+<p><b>Back to the running example.</b> Susan Dean's scores have a long left tail in the box plot and histogram, yet the mean (73.5) is slightly <b>above</b> the median (73). The rule above is a tendency ("generally", says the textbook), not a law; with 31 values and many repeats near the top, the two centers can land almost together. Use the graph to judge shape, and use the mean versus median comparison only as supporting evidence.</p>
+<div class="box warning"><p>"Skewed left" names the side of the <b>tail</b>, not the side of the peak. A left skewed histogram has its peak on the right and a long tail stretching left.</p></div>
+
+<h2 id="spread">Measures of Spread <span class="en">Range, variance, standard deviation</span></h2>
+<p><b>Conclusion first:</b> the <span class="term" data-en="Standard deviation">standard deviation</span> measures how far data values typically are from their mean. Compute the <span class="term" data-en="Variance">variance</span> first (the average squared distance from the mean, dividing by \(n-1\) for a sample), then take its square root. Use a <span class="term" data-en="Z-score">z-score</span> to say how many standard deviations a value is from the mean.</p>
+<div class="box intuition"><p>Two supermarkets both have a mean checkout wait of 5 minutes. At A the standard deviation is 2 minutes, at B it is 4. At A, most waits are close to 5 minutes; at B the waits are more spread out <span class="src">Statistics §2.7</span>. (Imagine being out in one minute one day and stuck for ten the next.) Same center, different reliability.</p></div>
+
+<h3>Range and IQR</h3>
+<p>The <span class="term" data-en="Range">range</span> is the maximum minus the minimum. For Susan Dean: 100 − 33 = 67. It is quick but depends on just two values, so one outlier changes it completely. The IQR (29 for Susan Dean) ignores the top and bottom quarters, so it resists outliers.</p>
+
+<h3>Deviations, variance and standard deviation</h3>
+<p>The <span class="term" data-en="Deviation">deviation</span> of a value is how far it is from the mean: \(x - \bar{x}\) for a sample, \(x - \mu\) for a population. Positive means above the mean, negative means below. The deviations always add up to 0, so you cannot just average them; squaring makes them all positive first.</p>
+$$s^2 = \frac{\Sigma (x - \bar{x})^2}{n - 1} \qquad s = \sqrt{\frac{\Sigma (x - \bar{x})^2}{n - 1}}$$
+$$\sigma^2 = \frac{\Sigma (x - \mu)^2}{N} \qquad \sigma = \sqrt{\frac{\Sigma (x - \mu)^2}{N}}$$
+<ul>
+<li>\(s\) is the sample standard deviation, \(\sigma\) (lowercase sigma) the population standard deviation; \(s^2\) and \(\sigma^2\) are the variances.</li>
+<li>\(n - 1\): for a sample, divide by one less than the sample size. The textbook's reason: dividing by \(n - 1\) gives a better estimate of the population variance <span class="src">Statistics §2.7</span>.</li>
+<li>With frequencies, put \(f\) inside the sum: \(\Sigma f (x - \bar{x})^2\).</li>
+</ul>
+
+<p>Fully worked, with the five real estate exam scores from §2.5 (430, 430, 480, 480, 495), treated as a sample:</p>
+<div class="stepper">
+  <div class="step"><h4>Step 1: the mean</h4><p>\(\Sigma x = 430 + 430 + 480 + 480 + 495 = 2315\), so \(\bar{x} = 2315 / 5 = 463\).</p></div>
+  <div class="step"><h4>Step 2: deviations</h4><p>430 − 463 = −33, 430 − 463 = −33, 480 − 463 = 17, 480 − 463 = 17, 495 − 463 = 32. Check: −33 − 33 + 17 + 17 + 32 = 0.</p></div>
+  <div class="step"><h4>Step 3: square them and add</h4><p>(−33)² = 1089, (−33)² = 1089, 17² = 289, 17² = 289, 32² = 1024. Sum: \(\Sigma (x - \bar{x})^2 = 3780\).</p></div>
+  <div class="step"><h4>Step 4: the variance</h4><p>Sample, so divide by \(n - 1 = 4\): \(s^2 = 3780 / 4 = 945\) (squared points).</p></div>
+  <div class="step"><h4>Step 5: the standard deviation</h4><p>\(s = \sqrt{945} = 30.74\) points. The scores are typically about 31 points from the mean of 463. (If these five were the whole population, \(\sigma = \sqrt{3780/5} = \sqrt{756} = 27.50\).)</p></div>
+</div>
+
+<p>Now the textbook's own example with a frequency table: the ages of a sample of 20 fifth graders, rounded to the nearest half year. Do the last two steps yourself.</p>
+<div class="stepper">
+  <div class="step"><h4>Step 1: the mean from frequencies</h4><p>Values 9, 9.5, 10, 10.5, 11, 11.5 with frequencies 1, 2, 4, 4, 6, 3. \(\bar{x} = \frac{9(1) + 9.5(2) + 10(4) + 10.5(4) + 11(6) + 11.5(3)}{20} = \frac{210.5}{20} = 10.525\).</p></div>
+  <div class="step"><h4>Step 2: the table</h4>
+  <table>
+  <tr><th>x</th><th>f</th><th>x − x̄</th><th>(x − x̄)²</th><th>f (x − x̄)²</th></tr>
+  <tr><td>9</td><td>1</td><td>−1.525</td><td>2.325625</td><td>2.325625</td></tr>
+  <tr><td>9.5</td><td>2</td><td>−1.025</td><td>1.050625</td><td>2.10125</td></tr>
+  <tr><td>10</td><td>4</td><td>−0.525</td><td>0.275625</td><td>1.1025</td></tr>
+  <tr><td>10.5</td><td>4</td><td>−0.025</td><td>0.000625</td><td>0.0025</td></tr>
+  <tr><td>11</td><td>6</td><td>0.475</td><td>0.225625</td><td>1.35375</td></tr>
+  <tr><td>11.5</td><td>3</td><td>0.975</td><td>0.950625</td><td>2.851875</td></tr>
+  </table>
+  <p>Total of the last column: \(\Sigma f(x - \bar{x})^2 = 9.7375\).</p></div>
+  <div class="step try"><p class="try-prompt">Compute the sample variance.</p><p>\(s^2 = \frac{9.7375}{20 - 1} = \frac{9.7375}{19} = 0.5125\).</p></div>
+  <div class="step try"><p class="try-prompt">Compute the sample standard deviation.</p><p>\(s = \sqrt{0.5125} = 0.715891\), about 0.72 years.</p></div>
+</div>
+<p class="src">Statistics §2.7, Example 2.33</p>
+<details><summary>Practice: which age is two standard deviations below the mean? (answer inside)</summary><p>Use value = mean + (number of standard deviations)(standard deviation), with rounded values as the textbook does: 10.53 + (−2)(0.72) = 10.53 − 1.44 = <b>9.09</b> years.</p></details>
+
+<div class="widget" id="w-dev">
+  <div class="w-title">🕹️ Deviation table calculator</div>
+  <p class="w-hint">Type a small data set (up to 30 values). The table shows every deviation, its square and its z-score. Switch between sample (divide by n − 1) and population (divide by N) and watch only the last steps change.</p>
+  <div class="w-body"></div>
+</div>
+<p>For Susan Dean's 31 scores the calculator (or your TI's Sx) gives \(s = 17.92\), about 17.9 to one decimal place. Since \(\sigma\) divides by 31 instead of 30, it is a little smaller: 17.63.</p>
+
+<h3>z-scores: how unusual is a value?</h3>
+$$z = \frac{x - \bar{x}}{s} \quad\text{(sample)} \qquad z = \frac{x - \mu}{\sigma} \quad\text{(population)}$$
+<p>Equivalently, value = mean + (z)(standard deviation). At Supermarket A (\(\mu = 5\), \(\sigma = 2\)), Rosa waited 7 minutes: \(z = (7 - 5)/2 = 1\), one standard deviation above the mean. Binh waited 1 minute: \(z = (1 - 5)/2 = -2\), two standard deviations below <span class="src">Statistics §2.7</span>.</p>
+<div class="box example"><p>z-scores compare values from different scales. John's GPA is 2.85 at a school with mean 3.0 and standard deviation 0.7; Ali's is 77 at a school with mean 80 and standard deviation 10.</p>
+<p>John: \(z = (2.85 - 3.0)/0.7 = -0.15/0.7 = -0.21\). Ali: \(z = (77 - 80)/10 = -0.3\).</p>
+<p>Both are below their school's mean, but John less so (−0.21 is higher than −0.3), so John has the better GPA relative to his school <span class="src">Statistics §2.7, Example 2.36</span>.</p></div>
+
+<h3>How much data is near the mean?</h3>
+<div class="compare">
+<div><h4>Chebyshev's Rule (any shape)</h4><ul><li>At least 75% within 2 standard deviations</li><li>At least 89% within 3</li><li>At least 95% within 4.5</li></ul></div>
+<div><h4>Empirical Rule (bell shaped and symmetric only)</h4><ul><li>About 68% within 1 standard deviation</li><li>About 95% within 2</li><li>More than 99% within 3</li></ul></div>
+</div>
+<p class="src">Statistics §2.7</p>
+<p>Check with Susan Dean: \(\bar{x} \pm 2s = 73.52 \pm 35.85\), from 37.67 to 109.36. All scores except 33 are inside: 30 of 31, well above Chebyshev's "at least 75 percent". Within one standard deviation (55.59 to 91.44) there are 17 of 31 scores, about 55 percent, noticeably less than the Empirical Rule's 68 percent. That is a hint this distribution is not bell shaped. A z-score of about −2 or below, or +2 or above, is the textbook's rough borderline for "far from the mean"; Susan Dean's 33 has \(z = (33 - 73.52)/17.92 = -2.26\).</p>
+
+<details><summary>Go deeper (optional): sources of variability, and grouped data</summary>
+<p>§2.7 names four kinds of variability: <b>measurement</b> (different instruments or people measuring), <b>natural</b> (members of a population simply differ), <b>induced</b> (the researcher deliberately creates a difference, such as limiting sleep in one group) and <b>sample</b> (different random samples give different results). How much a statistic varies from sample to sample is measured by its standard error, which the textbook covers in a later chapter.</p>
+<p>For grouped data the textbook estimates the standard deviation with midpoints, \(s = \sqrt{\Sigma f (m - \bar{x})^2/(n-1)}\). In its Example 2.35 (26 values), the calculator gives \(s_x = 3.50\) and \(\sigma_x = 3.43\). The chapter's Formula Review prints a shortcut, \(\sqrt{\Sigma f m^2 / n - \bar{x}^2}\); that version divides by \(n\) and reproduces 3.43, the population value, not \(s_x\).</p></details>
+
+<div class="box warning"><p>On a TI-83/84, "1-Var Stats" shows both <b>Sx</b> (sample, divides by n − 1) and <b>σx</b> (population, divides by N). For data from a sample, use Sx. Also remember the variance is in <b>squared</b> units (squared points, squared years); the standard deviation is back in the data's own units.</p></div>
+
+<h2 id="check">Check Yourself</h2>
+<p>Seven multiple-choice questions and two open questions in the style of a written exam. Answer before you reveal.</p>
+<div class="quiz" data-set="1"></div>
+
+<h2 id="cards">Flashcards</h2>
+<div class="flashcards"></div>
+
+<div class="box recap"><p>Describe data in three moves. Picture it first: stemplot or dot plot for small sets, histogram for large ones, bar graph for categories, time series when order in time matters, box plot to compare groups. Then find the center: the mean uses every value but is dragged toward a long tail or outlier; the median (position \((n+1)/2\)) resists them; the mode is the most frequent value. Then measure the spread: the range is crude, the IQR (Q3 − Q1, with quartiles as medians of the halves) covers the middle half and powers the 1.5 × IQR outlier fences, and the standard deviation (square root of the variance, divide by \(n-1\) for a sample) is the typical distance from the mean, which turns any value into a z-score.</p></div>
+
+<div class="box exam"><p>Questions a strict examiner might ask:</p>
+<ul>
+<li>Find the five-number summary and draw the box plot for this data set. Are there potential outliers?</li>
+<li>Why does the sample variance divide by \(n - 1\)?</li>
+<li>This distribution is skewed right. Which is larger, the mean or the median, and which would you report?</li>
+<li>Interpret "the 30th percentile is 7 hours" in context.</li>
+<li>Two values come from data sets with different means and standard deviations. Which is more unusual?</li>
+</ul></div>
+
+</article>
+<script>
+UI.ready(function () {
+  /* ---------- statistics helpers (textbook methods) ---------- */
+  var S = {
+    sort: function (a) { return a.slice().sort(function (x, y) { return x - y; }); },
+    sum: function (a) { var t = 0; for (var i = 0; i < a.length; i++) t += a[i]; return t; },
+    mean: function (a) { return a.length ? S.sum(a) / a.length : NaN; },
+    median: function (a) { var s = S.sort(a), n = s.length; if (!n) return NaN; return n % 2 ? s[(n - 1) / 2] : (s[n / 2 - 1] + s[n / 2]) / 2; },
+    /* Q1 and Q3 are the medians of the lower and upper halves; the median is left out of both halves when n is odd */
+    quartiles: function (a) {
+      var s = S.sort(a), n = s.length, h = Math.floor(n / 2);
+      if (n < 2) return { q1: s[0], m: s[0], q3: s[0] };
+      return { q1: S.median(s.slice(0, h)), m: S.median(s), q3: S.median(s.slice(n % 2 ? h + 1 : h)) };
+    },
+    /* kth percentile: i = (k/100)(n+1); whole number: that position; otherwise average the two neighbouring positions */
+    percentile: function (a, k) {
+      var s = S.sort(a), n = s.length, i = Math.round(k / 100 * (n + 1) * 1e9) / 1e9;
+      if (i < 1) return { i: i, lo: 1, hi: 1, value: s[0], clipped: true };
+      if (i > n) return { i: i, lo: n, hi: n, value: s[n - 1], clipped: true };
+      if (i === Math.floor(i)) return { i: i, lo: i, hi: i, value: s[i - 1] };
+      var lo = Math.floor(i), hi = Math.ceil(i);
+      return { i: i, lo: lo, hi: hi, value: (s[lo - 1] + s[hi - 1]) / 2 };
+    },
+    percentileOf: function (a, v) {
+      var x = 0, y = 0; a.forEach(function (t) { if (t < v) x++; else if (t === v) y++; });
+      return { x: x, y: y, n: a.length, raw: (x + 0.5 * y) / a.length * 100 };
+    },
+    modes: function (a) {
+      var c = {}, best = 0, out = [];
+      a.forEach(function (v) { c[v] = (c[v] || 0) + 1; if (c[v] > best) best = c[v]; });
+      if (best <= 1) return { values: [], count: 1 };
+      Object.keys(c).forEach(function (k) { if (c[k] === best) out.push(parseFloat(k)); });
+      return { values: out.sort(function (x, y) { return x - y; }), count: best };
+    },
+    ss: function (a) { var m = S.mean(a), t = 0; a.forEach(function (v) { t += (v - m) * (v - m); }); return t; },
+    sampleVar: function (a) { return a.length > 1 ? S.ss(a) / (a.length - 1) : NaN; },
+    popVar: function (a) { return a.length ? S.ss(a) / a.length : NaN; },
+    parse: function (txt) {
+      return String(txt).split(/[\s,;]+/).map(function (t) { return t.replace(/[^0-9.\-]/g, ''); })
+        .filter(function (t) { return t !== '' && t !== '-' && t !== '.'; }).map(parseFloat).filter(function (v) { return isFinite(v); });
+    },
+    r: function (x, d) { if (typeof x !== 'number' || !isFinite(x)) return 'n/a'; var p = Math.pow(10, d == null ? 2 : d); var v = Math.round(x * p) / p; if (v === 0) v = 0; return String(v); }
+  };
+  function fmtNum(x, d) {
+    var t = S.r(x, d); if (t === 'n/a') return t;
+    if (Math.abs(x) >= 10000) t = t.replace(/^(-?\d+)/, function (w) { return w.replace(/\B(?=(\d{3})+(?!\d))/g, ','); });
+    return t.charAt(0) === '-' ? '−' + t.slice(1) : t;
+  }
+  function ord(n) { var k = Math.abs(n) % 100, e = n % 10; return n + (k >= 11 && k <= 13 ? 'th' : e === 1 ? 'st' : e === 2 ? 'nd' : e === 3 ? 'rd' : 'th'); }
+  function niceStep(span, target) {
+    var raw = span / (target || 8), p = Math.pow(10, Math.floor(Math.log(raw) / Math.LN10)), m = raw / p;
+    return (m <= 1 ? 1 : m <= 2 ? 2 : m <= 5 ? 5 : 10) * p;
+  }
+  function makeSvg(W, H, label) { return UI.svg('svg', { viewBox: '0 0 ' + W + ' ' + H, width: '100%', role: 'img', 'aria-label': label || '' }); }
+  function put(el, svg) { el.innerHTML = ''; el.classList.add('chart'); el.appendChild(svg); }
+  function numberLine(s, sx, lo, hi, y, W) {
+    s.appendChild(UI.svg('line', { x1: sx(lo), y1: y, x2: sx(hi), y2: y, stroke: 'var(--border)' }));
+    var st = niceStep(hi - lo, 8), t = Math.ceil(lo / st) * st;
+    for (; t <= hi + 1e-9; t += st) {
+      var tv = Math.round(t * 1e6) / 1e6;
+      s.appendChild(UI.svg('line', { x1: sx(tv), y1: y, x2: sx(tv), y2: y + 5, stroke: 'var(--border)' }));
+      s.appendChild(UI.svg('text', { x: sx(tv), y: y + 18, 'font-size': 11, 'text-anchor': 'middle', class: 'muted', text: fmtNum(tv, 4) }));
+    }
+  }
+
+  /* dot plot: one dot per value, repeats stacked; marks = [{x, label, color}] */
+  function dotPlot(el, data, o) {
+    o = o || {};
+    var counts = {}, maxc = 1;
+    data.forEach(function (v) { counts[v] = (counts[v] || 0) + 1; if (counts[v] > maxc) maxc = counts[v]; });
+    var lo = o.lo != null ? o.lo : Math.min.apply(null, data), hi = o.hi != null ? o.hi : Math.max.apply(null, data);
+    if (hi === lo) { hi += 1; lo -= 1; }
+    var W = 640, r = 5, step = 12, top = (o.marks && o.marks.length) ? 34 : 12, H = top + maxc * step + 34;
+    var sx = function (v) { return 30 + (v - lo) / (hi - lo) * (W - 60); }, base = H - 30;
+    var s = makeSvg(W, H, o.label || 'Dot plot');
+    numberLine(s, sx, lo, hi, base, W);
+    Object.keys(counts).forEach(function (k) {
+      var v = parseFloat(k);
+      for (var j = 0; j < counts[k]; j++) {
+        var hl = o.highlight != null && v === o.highlight && j === counts[k] - 1;
+        s.appendChild(UI.svg('circle', { cx: sx(v), cy: base - 8 - j * step, r: r, fill: hl ? 'var(--c4)' : 'var(--c1)', opacity: 0.9 }));
+      }
+    });
+    (o.marks || []).forEach(function (mk, i) {
+      if (!isFinite(mk.x)) return;
+      s.appendChild(UI.svg('line', { x1: sx(mk.x), y1: 14 + i * 10, x2: sx(mk.x), y2: base, stroke: mk.color, 'stroke-width': 2, 'stroke-dasharray': mk.dash || '' }));
+      s.appendChild(UI.svg('text', { x: sx(mk.x) + (i % 2 ? -4 : 4), y: 12 + i * 10, 'font-size': 11.5, 'text-anchor': i % 2 ? 'end' : 'start', style: 'fill:' + mk.color, text: mk.label }));
+    });
+    put(el, s);
+  }
+
+  /* box plot (textbook style: whiskers to min and max, dashed median); potential outliers are ringed */
+  function boxPlot(el, rows, o) {
+    o = o || {};
+    var all = [].concat.apply([], rows.map(function (r) { return r.data; }));
+    var lo = o.lo != null ? o.lo : Math.min.apply(null, all), hi = o.hi != null ? o.hi : Math.max.apply(null, all);
+    if (hi === lo) { hi += 1; lo -= 1; }
+    var pad = (hi - lo) * 0.04; lo -= pad; hi += pad;
+    var lw = rows.length > 1 || rows[0].label ? 90 : 20, W = 640, rowH = 62, H = rows.length * rowH + 40;
+    var sx = function (v) { return lw + (v - lo) / (hi - lo) * (W - lw - 20); };
+    var s = makeSvg(W, H, o.label || 'Box plot');
+    rows.forEach(function (row, i) {
+      var d = S.sort(row.data), q = S.quartiles(d), mn = d[0], mx = d[d.length - 1], iqr = q.q3 - q.q1;
+      var y = 14 + i * rowH, h = 30, mid = y + h / 2, c = UI.color(i);
+      if (row.label) s.appendChild(UI.svg('text', { x: lw - 8, y: mid + 4, 'font-size': 12.5, 'text-anchor': 'end', text: row.label }));
+      s.appendChild(UI.svg('line', { x1: sx(mn), y1: mid, x2: sx(q.q1), y2: mid, stroke: 'var(--text)' }));
+      s.appendChild(UI.svg('line', { x1: sx(q.q3), y1: mid, x2: sx(mx), y2: mid, stroke: 'var(--text)' }));
+      [mn, mx].forEach(function (v) { s.appendChild(UI.svg('line', { x1: sx(v), y1: mid - 8, x2: sx(v), y2: mid + 8, stroke: 'var(--text)' })); });
+      s.appendChild(UI.svg('rect', { x: sx(q.q1), y: y, width: Math.max(1, sx(q.q3) - sx(q.q1)), height: h, fill: c, 'fill-opacity': 0.18, stroke: c, 'stroke-width': 2 }));
+      s.appendChild(UI.svg('line', { x1: sx(q.m), y1: y, x2: sx(q.m), y2: y + h, stroke: 'var(--text)', 'stroke-width': 2, 'stroke-dasharray': '4 3' }));
+      d.forEach(function (v) {
+        if (v < q.q1 - 1.5 * iqr || v > q.q3 + 1.5 * iqr) s.appendChild(UI.svg('circle', { cx: sx(v), cy: mid, r: 6, fill: 'none', stroke: 'var(--c2)', 'stroke-width': 2 }));
+      });
+      [[mn, 'min'], [q.q1, 'Q1'], [q.m, 'M'], [q.q3, 'Q3'], [mx, 'max']].forEach(function (p, j) {
+        s.appendChild(UI.svg('text', { x: sx(p[0]), y: j % 2 ? y - 3 : y + h + 13, 'font-size': 10.5, 'text-anchor': 'middle', class: 'muted', text: fmtNum(p[0], 2) }));
+      });
+    });
+    numberLine(s, sx, lo + pad, hi - pad, H - 26, W);
+    put(el, s);
+  }
+
+  /* histogram from edges and counts; o.rel: relative frequency axis; o.poly: frequency polygon through midpoints */
+  function histogram(el, edges, counts, o) {
+    o = o || {};
+    var n = S.sum(counts) || 1, vals = counts.map(function (c) { return o.rel ? c / n : c; });
+    var W = 640, H = 300, m = { l: 52, r: 16, t: 14, b: 46 };
+    var w = edges[1] - edges[0], x0 = o.poly ? edges[0] - w : edges[0], x1 = o.poly ? edges[edges.length - 1] + w : edges[edges.length - 1];
+    var ymax = Math.max.apply(null, vals.concat([o.rel ? 0.05 : 1]));
+    var yst = niceStep(ymax, 5); ymax = Math.ceil(ymax / yst) * yst;
+    var sx = function (v) { return m.l + (v - x0) / (x1 - x0) * (W - m.l - m.r); }, sy = function (v) { return H - m.b - v / ymax * (H - m.t - m.b); };
+    var s = makeSvg(W, H, 'Histogram');
+    for (var t = 0; t <= ymax + 1e-9; t += yst) {
+      s.appendChild(UI.svg('line', { x1: m.l, y1: sy(t), x2: W - m.r, y2: sy(t), stroke: 'var(--border)', 'stroke-opacity': 0.5 }));
+      s.appendChild(UI.svg('text', { x: m.l - 6, y: sy(t) + 4, 'font-size': 11, 'text-anchor': 'end', class: 'muted', text: fmtNum(t, 3) }));
+    }
+    vals.forEach(function (v, i) {
+      var r = UI.svg('rect', { x: sx(edges[i]), y: sy(v), width: Math.max(0, sx(edges[i + 1]) - sx(edges[i])), height: Math.max(0, sy(0) - sy(v)), fill: 'var(--c1)', 'fill-opacity': o.poly ? 0.35 : 0.75, stroke: 'var(--surface, #fff)', 'stroke-width': 1 });
+      r.appendChild(UI.svg('title', { text: fmtNum(edges[i], 3) + ' to ' + fmtNum(edges[i + 1], 3) + ': ' + counts[i] }));
+      s.appendChild(r);
+    });
+    var every = edges.length > 10 ? 2 : 1;
+    edges.forEach(function (e, i) { if (i % every === 0) s.appendChild(UI.svg('text', { x: sx(e), y: H - m.b + 16, 'font-size': 10.5, 'text-anchor': 'middle', class: 'muted', text: fmtNum(e, 3) })); });
+    s.appendChild(UI.svg('line', { x1: m.l, y1: sy(0), x2: W - m.r, y2: sy(0), stroke: 'var(--border)' }));
+    if (o.poly) {
+      var pts = [[edges[0] - w / 2, 0]];
+      vals.forEach(function (v, i) { pts.push([(edges[i] + edges[i + 1]) / 2, v]); });
+      pts.push([edges[edges.length - 1] + w / 2, 0]);
+      s.appendChild(UI.svg('path', { d: pts.map(function (p, k) { return (k ? 'L' : 'M') + sx(p[0]).toFixed(1) + ',' + sy(p[1]).toFixed(1); }).join(' '), fill: 'none', stroke: 'var(--c2)', 'stroke-width': 2.5 }));
+      pts.forEach(function (p) { s.appendChild(UI.svg('circle', { cx: sx(p[0]), cy: sy(p[1]), r: 3.5, fill: 'var(--c2)' })); });
+    }
+    if (o.xlab) s.appendChild(UI.svg('text', { x: (W + m.l) / 2, y: H - 6, 'font-size': 12.5, 'text-anchor': 'middle', text: o.xlab }));
+    s.appendChild(UI.svg('text', { x: 13, y: H / 2, 'font-size': 12.5, 'text-anchor': 'middle', transform: 'rotate(-90 13 ' + H / 2 + ')', text: o.rel ? 'Relative frequency' : 'Frequency' }));
+    put(el, s);
+  }
+  function binCounts(data, start, width, bars) {
+    var c = []; for (var i = 0; i < bars; i++) c.push(0);
+    data.forEach(function (x) {
+      var k = Math.floor((x - start) / width + 1e-9);
+      if (k === bars && Math.abs(x - (start + bars * width)) < 1e-9) k = bars - 1;
+      if (k >= 0 && k < bars) c[k]++;
+    });
+    return c;
+  }
+
+  /* ---------- data from the textbook ---------- */
+  var DEAN = [33, 42, 49, 49, 53, 55, 55, 61, 63, 67, 68, 68, 69, 69, 72, 73, 74, 78, 80, 83, 88, 88, 88, 90, 92, 94, 94, 94, 94, 96, 100];
+  var SOCCER = (function () {
+    var spec = [[60, 1], [60.5, 1], [61, 2], [61.5, 1], [63.5, 3], [64, 7], [64.5, 8], [66, 10], [66.5, 11], [67, 12], [67.5, 7], [68, 2], [69, 10], [69.5, 5], [70, 6], [70.5, 3], [71, 3], [72, 3], [72.5, 2], [73, 1], [73.5, 1], [74, 1]];
+    var out = []; spec.forEach(function (p) { for (var i = 0; i < p[1]; i++) out.push(p[0]); }); return out;
+  })();
+  var EXER = [0, 40, 60, 30, 60, 10, 45, 30, 300, 90, 30, 120, 60, 0, 20];
+
+  /* ---------- static figures ---------- */
+  dotPlot(UI.$('#fig-terry'), [7, 9, 3, 3, 3, 4, 1, 3, 2, 2], { lo: 1, hi: 10, label: 'Dot plot of Terry’s letter counts' });
+  UI.line(UI.$('#fig-chores'), [{ name: 'Frequency', points: [[0, 2], [1, 5], [2, 8], [3, 14], [4, 7], [5, 4]] }],
+    { dots: true, xlab: 'Number of times teenager is reminded', ylab: 'Frequency', ymin: 0, ymax: 16, xmin: 0, xmax: 5, height: 280 });
+  UI.bars(UI.$('#fig-bars'), [{ label: 'Ages 13 to 25', value: 45 }, { label: 'Ages 26 to 44', value: 36 }, { label: 'Ages 45 to 64', value: 19 }],
+    { max: 50, labelWidth: 120, fmt: function (v) { return v + '%'; } });
+  UI.line(UI.$('#fig-poly'), [
+    { name: 'Test scores', points: [[44.5, 0], [54.5, 5], [64.5, 10], [74.5, 30], [84.5, 40], [94.5, 15], [104.5, 0]] },
+    { name: 'Final grades', points: [[44.5, 0], [54.5, 10], [64.5, 10], [74.5, 30], [84.5, 45], [94.5, 5], [104.5, 0]], dash: '6 4' }
+  ], { dots: true, xlab: 'Interval midpoint', ylab: 'Frequency', ymin: 0, ymax: 50, xmin: 44.5, xmax: 104.5, height: 300 });
+  UI.line(UI.$('#fig-cpi'), [{ name: 'Annual CPI', points: [[2003, 184.0], [2004, 188.9], [2005, 195.3], [2006, 201.6], [2007, 207.342], [2008, 215.303], [2009, 214.537], [2010, 218.056], [2011, 224.939], [2012, 229.594]] }],
+    { dots: true, xlab: 'Year', ylab: 'Annual CPI', xmin: 2003, xmax: 2012, height: 280 });
+  boxPlot(UI.$('#fig-dean-box'), [{ data: DEAN }], { lo: 30, hi: 100, label: 'Box plot of Susan Dean’s exam scores' });
+  boxPlot(UI.$('#fig-two-box'), [
+    { label: 'Ramirez (day)', data: [99, 56, 78, 55.5, 32, 90, 80, 81, 56, 59, 45, 77, 84.5, 84, 70, 72, 68, 32, 79, 90] },
+    { label: 'Park (evening)', data: [98, 78, 68, 83, 81, 89, 88, 76, 65, 45, 98, 90, 80, 84.5, 85, 79, 78, 98, 90, 79, 81, 25.5] }
+  ], { lo: 20, hi: 100, label: 'Box plots of two classes on one number line' });
+  (function () {
+    var host = UI.$('#fig-skew'); host.style.display = 'grid'; host.style.gridTemplateColumns = 'repeat(auto-fit, minmax(190px, 1fr))'; host.style.gap = '8px';
+    [['Symmetrical', [4, 5, 6, 6, 6, 7, 7, 7, 7, 7, 7, 8, 8, 8, 9, 10]], ['Skewed left', [4, 5, 6, 6, 6, 7, 7, 7, 7, 8]], ['Skewed right', [6, 7, 7, 7, 7, 8, 8, 8, 9, 10]]].forEach(function (set) {
+      var d = set[1], lo = 3.5, hi = 10.5, W = 220, H = 170, m = { l: 14, r: 10, t: 22, b: 36 };
+      var c = {}, mx = 0; d.forEach(function (v) { c[v] = (c[v] || 0) + 1; if (c[v] > mx) mx = c[v]; });
+      var sx = function (v) { return m.l + (v - lo) / (hi - lo) * (W - m.l - m.r); }, sy = function (v) { return H - m.b - v / 6 * (H - m.t - m.b); };
+      var s = makeSvg(W, H, set[0] + ' histogram');
+      s.appendChild(UI.svg('text', { x: W / 2, y: 14, 'font-size': 13, 'text-anchor': 'middle', 'font-weight': 700, text: set[0] }));
+      for (var v = 4; v <= 10; v++) {
+        if (c[v]) s.appendChild(UI.svg('rect', { x: sx(v - 0.5), y: sy(c[v]), width: sx(v + 0.5) - sx(v - 0.5), height: sy(0) - sy(c[v]), fill: 'var(--c1)', 'fill-opacity': 0.7, stroke: 'var(--surface, #fff)' }));
+        s.appendChild(UI.svg('text', { x: sx(v), y: H - m.b + 14, 'font-size': 10.5, 'text-anchor': 'middle', class: 'muted', text: String(v) }));
+      }
+      var mean = S.mean(d), med = S.median(d);
+      s.appendChild(UI.svg('line', { x1: sx(mean), y1: m.t, x2: sx(mean), y2: sy(0), stroke: 'var(--c2)', 'stroke-width': 2 }));
+      s.appendChild(UI.svg('line', { x1: sx(med), y1: m.t, x2: sx(med), y2: sy(0), stroke: 'var(--c3)', 'stroke-width': 2, 'stroke-dasharray': '4 3' }));
+      s.appendChild(UI.svg('text', { x: W / 2, y: H - 6, 'font-size': 10.5, 'text-anchor': 'middle', class: 'muted', text: 'mean ' + fmtNum(mean, 2) + ', median ' + fmtNum(med, 2) }));
+      var cell = UI.el('div'); put(cell, s); host.appendChild(cell);
+    });
+  })();
+
+  /* ---------- widget: histogram builder ---------- */
+  (function () {
+    var body = UI.$('#w-hist .w-body');
+    var SETS = {
+      dean: { name: 'Susan Dean’s 31 exam scores (§2.1)', data: DEAN, start: 32.5, end: 100.5, bars: 5, unit: 'Exam score', note: 'scores are whole numbers, so start 0.5 below the smallest and end 0.5 above the largest' },
+      soccer: { name: '100 soccer players’ heights (§2.2)', data: SOCCER, start: 59.95, end: 74.05, bars: 8, unit: 'Height (inches)', note: 'heights are to the nearest half inch, so start 0.05 below the smallest and end 0.05 above the largest' }
+    };
+    var cur = 'dean', bars = 5, roundUp = false, rel = false, poly = false;
+    var row = UI.el('div', { class: 'row' });
+    var sel = UI.el('select', { 'aria-label': 'Data set' });
+    Object.keys(SETS).forEach(function (k) { sel.appendChild(UI.el('option', { value: k }, SETS[k].name)); });
+    row.appendChild(sel); body.appendChild(row);
+    var sliderRow = UI.el('div'); body.appendChild(sliderRow);
+    var opts = UI.el('div', { class: 'row' });
+    function check(label, fn) { var cb = UI.el('input', { type: 'checkbox' }); cb.addEventListener('change', function () { fn(cb.checked); draw(); }); opts.appendChild(UI.el('label', null, cb, ' ' + label)); return cb; }
+    check('Round the width up to a whole number', function (v) { roundUp = v; });
+    check('Relative frequency axis', function (v) { rel = v; });
+    check('Show frequency polygon', function (v) { poly = v; });
+    body.appendChild(opts);
+    var chart = UI.el('div'); body.appendChild(chart);
+    var out = UI.el('div', { class: 'out' }); body.appendChild(out);
+    var slider;
+    function makeSlider() {
+      sliderRow.innerHTML = '';
+      slider = UI.slider(sliderRow, { label: 'Desired number of bars', min: 3, max: 12, step: 1, value: bars, onInput: function (v) { bars = Math.max(1, Math.round(v) || 5); draw(); } });
+    }
+    function draw() {
+      var D = SETS[cur], span = Math.round((D.end - D.start) * 1e6) / 1e6, width = span / bars, used = bars;
+      var line = 'Range covered = ' + fmtNum(D.end, 2) + ' − ' + fmtNum(D.start, 2) + ' = ' + fmtNum(span, 2) + '. Width = ' + fmtNum(span, 2) + ' ÷ ' + bars + ' = ' + fmtNum(width, 4) + '.';
+      if (roundUp) {
+        var w2 = Math.ceil(width - 1e-9); if (w2 < 1) w2 = 1;
+        used = Math.ceil(span / w2 - 1e-9);
+        line += ' Rounded up to ' + w2 + ', which needs ' + used + ' bars to cover the data.';
+        width = w2;
+      }
+      var edges = []; for (var i = 0; i <= used; i++) edges.push(Math.round((D.start + i * width) * 1e6) / 1e6);
+      var counts = binCounts(D.data, D.start, width, used), n = D.data.length;
+      histogram(chart, edges, counts, { rel: rel, poly: poly, xlab: D.unit });
+      var rows = counts.map(function (c, i) { return [fmtNum(edges[i], 3) + ' to ' + fmtNum(edges[i + 1], 3), c, c + '/' + n + ' = ' + fmtNum(c / n, 3)]; });
+      rows.push(['<b>Total</b>', '<b>' + S.sum(counts) + '</b>', '<b>' + fmtNum(S.sum(counts) / n, 3) + '</b>']);
+      out.innerHTML = '';
+      out.appendChild(UI.el('p', { text: 'Start ' + fmtNum(D.start, 2) + ' and end ' + fmtNum(D.end, 2) + ' (' + D.note + '). ' + line }));
+      var tdiv = UI.el('div'); out.appendChild(tdiv);
+      UI.table(tdiv, ['Interval (left end included)', 'Frequency', 'Relative frequency'], rows);
+    }
+    sel.addEventListener('change', function () { cur = SETS[sel.value] ? sel.value : 'dean'; bars = SETS[cur].bars; makeSlider(); });
+    makeSlider();
+  })();
+
+  /* ---------- widget: data lab ---------- */
+  (function () {
+    var body = UI.$('#w-box .w-body');
+    var PRESETS = [
+      ['Susan Dean’s scores', DEAN.join(', ')],
+      ['14 values (§2.3)', '1, 11.5, 6, 7.2, 4, 8, 9, 10, 6.8, 8.3, 2, 2, 10, 1'],
+      ['Exercise minutes (§2.3)', EXER.join(', ')],
+      ['Real estate prices (§2.3)', '389950, 230500, 158000, 479000, 639000, 114950, 5500000, 387000, 659000, 529000, 575000, 488800, 1095000'],
+      ['Student heights (§2.4)', '59, 60, 61, 62, 62, 63, 63, 64, 64, 64, 65, 65, 65, 65, 65, 65, 65, 65, 65, 66, 66, 67, 67, 68, 68, 69, 70, 70, 70, 70, 70, 71, 71, 72, 72, 73, 74, 74, 75, 77']
+    ];
+    var ta = UI.el('textarea', { 'aria-label': 'Data values', rows: 3 }); ta.value = PRESETS[0][1];
+    body.appendChild(ta);
+    var pr = UI.el('div', { class: 'row' });
+    PRESETS.forEach(function (p) { pr.appendChild(UI.el('button', { class: 'btn small', type: 'button', onclick: function () { ta.value = p[1]; draw(); } }, p[0])); });
+    body.appendChild(pr);
+    var pctRow = UI.el('div', { class: 'row' });
+    var kIn = UI.el('input', { type: 'number', min: 1, max: 99, step: 1, value: 90, style: 'width:6em', 'aria-label': 'Percentile k' });
+    var vIn = UI.el('input', { type: 'number', step: 'any', value: 80, style: 'width:8em', 'aria-label': 'Data value' });
+    pctRow.appendChild(UI.el('label', null, 'kth percentile, k = ', kIn));
+    pctRow.appendChild(UI.el('label', null, 'Percentile of the value ', vIn));
+    body.appendChild(pctRow);
+    var boxEl = UI.el('div'), dotEl = UI.el('div'), out = UI.el('div', { class: 'out' });
+    body.appendChild(boxEl); body.appendChild(dotEl); body.appendChild(out);
+    function draw() {
+      var d = S.parse(ta.value);
+      out.innerHTML = ''; boxEl.innerHTML = ''; dotEl.innerHTML = '';
+      if (d.length < 3) { out.appendChild(UI.el('p', { text: 'Enter at least 3 numbers.' })); return; }
+      if (d.length > 500) { out.appendChild(UI.el('p', { text: 'Please use at most 500 numbers.' })); return; }
+      var s = S.sort(d), n = s.length, q = S.quartiles(s), iqr = q.q3 - q.q1, lf = q.q1 - 1.5 * iqr, uf = q.q3 + 1.5 * iqr;
+      var outl = s.filter(function (v) { return v < lf || v > uf; }), mo = S.modes(s), mean = S.mean(s);
+      var big = Math.max(Math.abs(s[0]), Math.abs(s[n - 1])) >= 10000, dp = big ? 0 : 2;
+      var f = function (x) { return fmtNum(x, dp); };
+      var pos = (n + 1) / 2;
+      boxPlot(boxEl, [{ data: s }], { label: 'Box plot of the data' });
+      if (n <= 80) dotPlot(dotEl, s, { marks: [{ x: mean, label: 'mean ' + f(mean), color: 'var(--c2)' }, { x: q.m, label: 'median ' + f(q.m), color: 'var(--c3)', dash: '4 3' }], label: 'Dot plot of the data' });
+      out.appendChild(UI.el('p', { html: '<b>Sorted (n = ' + n + '):</b> ' + s.map(f).join(', ') }));
+      var tdiv = UI.el('div'); out.appendChild(tdiv);
+      UI.table(tdiv, ['Measure', 'Value', 'How'], [
+        ['Mean x̄', f(mean), 'sum ' + f(S.sum(s)) + ' ÷ ' + n],
+        ['Median M', f(q.m), 'position (n + 1)/2 = ' + fmtNum(pos, 1) + (pos % 1 ? ': average of positions ' + Math.floor(pos) + ' and ' + Math.ceil(pos) : '')],
+        ['Mode', mo.values.length ? mo.values.map(f).join(' and ') : 'none', mo.values.length ? 'appears ' + mo.count + ' times' + (mo.values.length === 2 ? ' (bimodal)' : '') : 'every value appears once'],
+        ['Minimum, maximum', f(s[0]) + ', ' + f(s[n - 1]), 'ends of the sorted list'],
+        ['Range', f(s[n - 1] - s[0]), 'max − min'],
+        ['Q1, Q3', f(q.q1) + ', ' + f(q.q3), 'medians of the lower and upper ' + Math.floor(n / 2) + ' values' + (n % 2 ? ' (median left out)' : '')],
+        ['IQR', f(iqr), 'Q3 − Q1'],
+        ['Fences', f(lf) + ' and ' + f(uf), 'Q1 − 1.5 × IQR and Q3 + 1.5 × IQR'],
+        ['Potential outliers', outl.length ? outl.map(f).join(', ') : 'none', 'values beyond a fence'],
+        ['Sample variance s²', f(S.sampleVar(s)), 'sum of squared deviations ÷ (n − 1)'],
+        ['Sample std. dev. s', f(Math.sqrt(S.sampleVar(s))), 'square root of s²'],
+        ['Population std. dev. σ', f(Math.sqrt(S.popVar(s))), 'only if these values are the whole population (divide by N)']
+      ]);
+      var k = parseFloat(kIn.value), msg = '';
+      if (isFinite(k) && k > 0 && k < 100) {
+        var p = S.percentile(s, k);
+        msg = ord(k) + ' percentile: i = (' + k + '/100)(' + n + ' + 1) = ' + fmtNum(p.i, 3) + '. ';
+        if (p.clipped) msg += 'That position is outside the data, which the textbook formula does not cover; this lab uses the nearest end value, ' + f(p.value) + '.';
+        else if (p.lo === p.hi) msg += 'Whole number: the value in position ' + p.lo + ' is ' + f(p.value) + '.';
+        else msg += 'Not whole: average positions ' + p.lo + ' and ' + p.hi + ': (' + f(s[p.lo - 1]) + ' + ' + f(s[p.hi - 1]) + ')/2 = ' + f(p.value) + '.';
+        if ((k === 25 && p.value !== q.q1) || (k === 75 && p.value !== q.q3)) msg += ' Note: this differs from the quartile found by the halves method. The textbook uses both methods; see the box on the page.';
+      } else msg = 'Enter a whole number k between 1 and 99 for a percentile.';
+      out.appendChild(UI.el('p', { text: msg }));
+      var v = parseFloat(vIn.value);
+      if (isFinite(v)) {
+        var po = S.percentileOf(s, v);
+        out.appendChild(UI.el('p', { text: 'Percentile of ' + f(v) + ': x = ' + po.x + ' values below it, y = ' + po.y + ' equal to it, (' + po.x + ' + 0.5 × ' + po.y + ')/' + n + ' × 100 = ' + fmtNum(po.raw, 2) + ', so about the ' + ord(Math.round(po.raw)) + ' percentile.' + (po.y === 0 ? ' (This value is not in the data set.)' : '') }));
+      }
+    }
+    ta.addEventListener('input', draw); kIn.addEventListener('input', draw); vIn.addEventListener('input', draw);
+    draw();
+  })();
+
+  /* ---------- widget: drag one value into an outlier ---------- */
+  (function () {
+    var body = UI.$('#w-skew .w-body');
+    var others = EXER.filter(function (v, i) { return i !== 8; });
+    var plot = UI.el('div'), out = UI.el('div', { class: 'out' });
+    UI.slider(body, { label: 'Minutes reported by one student', min: 0, max: 600, step: 5, value: 300, fmt: function (v) { return v + ' min'; }, onInput: function (v) {
+      var d = others.concat([v]), q = S.quartiles(d), iqr = q.q3 - q.q1, mean = S.mean(d), uf = q.q3 + 1.5 * iqr, lf = q.q1 - 1.5 * iqr;
+      dotPlot(plot, d, { lo: 0, hi: 600, highlight: v, marks: [{ x: mean, label: 'mean ' + fmtNum(mean, 2), color: 'var(--c2)' }, { x: q.m, label: 'median ' + fmtNum(q.m, 2), color: 'var(--c3)', dash: '4 3' }], label: 'Dot plot of the exercise minutes' });
+      out.innerHTML = '';
+      var tdiv = UI.el('div'); out.appendChild(tdiv);
+      UI.table(tdiv, ['Measure', 'Now', 'With 300 (computed)'], [
+        ['Mean', fmtNum(mean, 2), '59.67'], ['Median', fmtNum(q.m, 2), '40'],
+        ['Sample standard deviation s', fmtNum(Math.sqrt(S.sampleVar(d)), 2), '74.03'], ['IQR', fmtNum(iqr, 2), '40'],
+        ['Upper fence Q3 + 1.5 × IQR', fmtNum(uf, 2), '120']
+      ]);
+      var flag = v > uf || v < lf;
+      out.appendChild(UI.el('p', { text: 'Mean minus median = ' + fmtNum(mean - q.m, 2) + ' minutes. The moving value (pink dot) ' + (flag ? 'is beyond a fence, so it is a potential outlier.' : 'is inside the fences, so it is not flagged.') }));
+    } });
+    body.appendChild(plot); body.appendChild(out);
+  })();
+
+  /* ---------- widget: deviation table ---------- */
+  (function () {
+    var body = UI.$('#w-dev .w-body');
+    var inp = UI.el('input', { type: 'text', 'aria-label': 'Data values' }); inp.value = '430, 430, 480, 480, 495';
+    body.appendChild(inp);
+    var row = UI.el('div', { class: 'row' }), mode = 'sample';
+    [['sample', 'Sample (divide by n − 1)'], ['pop', 'Population (divide by N)']].forEach(function (m, i) {
+      var r = UI.el('input', { type: 'radio', name: 'w-dev-mode', value: m[0] }); if (!i) r.checked = true;
+      r.addEventListener('change', function () { mode = m[0]; draw(); });
+      row.appendChild(UI.el('label', null, r, ' ' + m[1]));
+    });
+    row.appendChild(UI.el('button', { class: 'btn small', type: 'button', onclick: function () { inp.value = DEAN.join(', '); draw(); } }, 'Load Susan Dean’s scores'));
+    body.appendChild(row);
+    var out = UI.el('div', { class: 'out' }); body.appendChild(out);
+    function draw() {
+      var d = S.parse(inp.value); out.innerHTML = '';
+      if (d.length < 2) { out.appendChild(UI.el('p', { text: 'Enter at least 2 numbers.' })); return; }
+      if (d.length > 30) { out.appendChild(UI.el('p', { text: 'Use at most 30 numbers here so the table stays readable (you have ' + d.length + ').' })); return; }
+      var n = d.length, mean = S.mean(d), ss = S.ss(d), div = mode === 'sample' ? n - 1 : n, v = ss / div, sd = Math.sqrt(v);
+      var rows = d.map(function (x) { var dev = x - mean; return [fmtNum(x, 4), fmtNum(dev, 4), fmtNum(dev * dev, 4), fmtNum(sd ? dev / sd : NaN, 2)]; });
+      var sumDev = S.sum(d.map(function (x) { return x - mean; }));
+      rows.push(['<b>Sum ' + fmtNum(S.sum(d), 4) + '</b>', '<b>' + fmtNum(sumDev, 4) + '</b>', '<b>' + fmtNum(ss, 4) + '</b>', '']);
+      var sym = mode === 'sample' ? ['x̄', 's', 'n − 1'] : ['μ', 'σ', 'N'];
+      out.appendChild(UI.el('p', { text: 'Mean ' + sym[0] + ' = ' + fmtNum(S.sum(d), 4) + ' ÷ ' + n + ' = ' + fmtNum(mean, 4) + '.' }));
+      var tdiv = UI.el('div'); out.appendChild(tdiv);
+      UI.table(tdiv, ['x', 'x − ' + sym[0], '(x − ' + sym[0] + ')²', 'z = (x − ' + sym[0] + ')/' + sym[1]], rows);
+      out.appendChild(UI.el('p', { text: 'The deviations add to ' + fmtNum(sumDev, 4) + ' (always 0, apart from rounding). Variance ' + sym[1] + '² = ' + fmtNum(ss, 4) + ' ÷ ' + sym[2] + ' (' + div + ') = ' + fmtNum(v, 4) + '. Standard deviation ' + sym[1] + ' = √' + fmtNum(v, 4) + ' = ' + fmtNum(sd, 4) + '.' }));
+    }
+    inp.addEventListener('input', draw);
+    draw();
+  })();
+});
+</script>
+</body>
+</html>

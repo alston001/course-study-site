@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en" data-root="" data-page="roadmap">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Course Map</title>
+<link rel="stylesheet" href="assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="assets/style.css">
+<script src="assets/vendor/katex/katex.min.js" defer></script>
+<script src="assets/vendor/katex/contrib/auto-render.min.js" defer></script>
+<script src="assets/vendor/mermaid.min.js" defer></script>
+<script src="course.js"></script>
+<script src="assets/app.js"></script>
+</head>
+<body>
+<article id="page">
+<header class="module-hero">
+  <div class="kicker">ROADMAP</div>
+  <h1>How Everything Connects</h1>
+  <p class="lead">How do you get from a messy pile of observations to honest statements about chance?</p>
+</header>
+
+<h2 id="map">Concept Map</h2>
+<div class="mermaid">
+flowchart TD
+  A["Ch 1 Sampling and Data<br>population, sample, data types,<br>sampling methods, frequency tables"] --> B["Ch 2 Descriptive Statistics<br>graphs, center, spread, position"]
+  A --> C["Ch 3 Probability Topics<br>events, conditional probability,<br>independence, tables and trees"]
+  B -.->|"relative frequency"| C
+  A -.->|"random sampling,<br>with or without replacement"| C
+</div>
+
+<h2 id="chain">Why Each Step Exists</h2>
+<table>
+  <tr><th>Module</th><th>What it solves</th><th>What it leaves open → next step</th></tr>
+  <tr><td><a href="modules/ch1.html">Ch 1 Sampling and Data</a></td><td>How to collect data you can trust: who to measure (population vs sample), how to pick them, and what kind of data you get.</td><td>A sample is just a list of numbers. How do you summarise it? → Ch 2</td></tr>
+  <tr><td><a href="modules/ch2.html">Ch 2 Descriptive Statistics</a></td><td>How to describe a data set: graphs to see its shape, numbers for its center, spread and the position of one value.</td><td>Describing what happened is not the same as saying how likely something is. → Ch 3</td></tr>
+  <tr><td><a href="modules/ch3.html">Ch 3 Probability Topics</a></td><td>How to reason about chance: events, the addition and multiplication rules, conditional probability, independence, and tables and trees to organise it.</td><td>Probabilities of single events. The textbook continues with random variables and distributions (chapter 4 onward).</td></tr>
+</table>
+</article>
+</body>
+</html>

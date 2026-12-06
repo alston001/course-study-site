@@ -1,0 +1,28 @@
+{
+  "id": "oxstats",
+  "title": "Statistics",
+  "title_long": "Introductory Statistics: Chapters 1 to 3",
+  "tagline": "A demo study site built with the course-study-site skill from the free OpenStax Statistics textbook.",
+  "kicker": "Demo · OpenStax Statistics (CC BY 4.0)",
+  "lang": "en",
+  "moduleWord": "Chapter",
+  "moduleLabel": "Ch",
+  "modules": [
+    {"id": "ch1", "title": "Sampling and Data", "desc": "What data is, how samples are drawn, and why two samples never agree exactly."},
+    {"id": "ch2", "prereq": ["ch1"], "title": "Descriptive Statistics", "desc": "Graphs, center, spread and position: summarising a data set honestly."},
+    {"id": "ch3", "prereq": ["ch1"], "title": "Probability Topics", "desc": "Events, conditional probability, independence, and tables and trees to keep it straight."}
+  ],
+  "chat": {"sourcesDir": "../sources", "port": 8767},
+  "sources": {"dir": "../sources", "rules": [
+    {"match": "ch0?1", "pages": ["ch1"]},
+    {"match": "ch0?2", "pages": ["ch2"]},
+    {"match": "ch0?3", "pages": ["ch3"]}
+  ]},
+  "style": {"noDash": true},
+  "aiNotice": "This demo was written by AI from the OpenStax Statistics textbook (CC BY 4.0). It may contain mistakes; check against the cited sections.",
+  "chatPrompt": {
+    "learner": "- First-year undergraduate taking an introductory statistics course; comfortable with arithmetic, rusty on algebra.\n- Preparing for a midterm on chapters 1 to 3; learns best from worked examples and small numbers.",
+    "sources": "plain-text copies of OpenStax Statistics chapters 1 to 3 (ch01.md, ch02.md, ch03.md).",
+    "styleRules": ["Cite the textbook section number (for example 2.7) when you use it.", "Do not solve the textbook's homework problems outright; walk through a similar example instead."]
+  }
+}

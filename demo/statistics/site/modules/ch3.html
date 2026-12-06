@@ -1,0 +1,685 @@
+<!doctype html>
+<html lang="en" data-root="../" data-module="ch3">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Probability Topics</title>
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/style.css">
+<script src="../assets/vendor/katex/katex.min.js" defer></script>
+<script src="../assets/vendor/katex/contrib/auto-render.min.js" defer></script>
+<script src="../assets/vendor/mermaid.min.js" defer></script>
+<script src="../course.js"></script>
+<script src="../assets/app.js"></script>
+<script src="../data/ch3.js"></script>
+</head>
+<body>
+<style>
+  table.ct td, table.ct th { text-align: center; }
+  table.ct td.inA { box-shadow: inset 0 0 0 3px var(--c1); }
+  table.ct td.inB { box-shadow: inset 0 0 0 3px var(--c2); }
+  table.ct td.inA.inB { box-shadow: inset 0 0 0 3px var(--c1), inset 0 0 0 6px var(--c2); font-weight: 700; }
+  .w-legend { font-size: 0.9em; }
+  .w-legend b.a { color: var(--c1); } .w-legend b.b { color: var(--c2); }
+</style>
+<article id="page">
+
+<header class="module-hero">
+  <div class="kicker">CHAPTER 3</div>
+  <h1>Probability Topics</h1>
+  <p class="lead">How likely is an event, and does knowing one thing change the odds of another? This chapter gives you the vocabulary, two rules, and three pictures (tables, Venn diagrams, trees) to answer that without guessing.</p>
+  <div class="meta">
+    <span class="chip accent">⏱ about 90 min</span>
+    <span class="chip">Textbook §3.1 to §3.6</span>
+    <span class="chip">Running example: 755 drivers, cell phones and speeding</span>
+    <span class="chip">Calculator allowed</span>
+  </div>
+</header>
+
+<div class="objectives">
+  <h3>After this page you can…</h3>
+  <ul>
+    <li>Understand and use the terminology of probability: sample space, event, outcome, complement, AND, OR and conditional probability.</li>
+    <li>Decide whether two events are mutually exclusive and whether they are independent, and keep the two ideas apart.</li>
+    <li>Calculate probabilities with the addition rule and the multiplication rule.</li>
+    <li>Construct and interpret contingency tables, and read probabilities and conditional probabilities from them.</li>
+    <li>Construct and interpret Venn diagrams.</li>
+    <li>Construct and interpret tree diagrams, for sampling with and without replacement.</li>
+  </ul>
+</div>
+
+<p>Before you start, try these two questions. Getting them wrong is fine: they show you what this page will fix.</p>
+<div class="quiz" data-set="pre"></div>
+
+<h2 id="why">Why It Matters</h2>
+<p><b>Conclusion first:</b> <span class="term" data-en="Probability">probability</span> puts a number from 0 to 1 on how likely something is. Almost every probability question in this chapter is one of four kinds: the chance of A, the chance of A <b>AND</b> B, the chance of A <b>OR</b> B, and the chance of A <b>given</b> that B happened. Learn to spot which kind you are being asked, and the right formula follows.</p>
+<p>The textbook opens with everyday decisions made on likelihood: politicians reading polls, doctors choosing treatments, students choosing a course of study by the jobs it might lead to <span class="src">Statistics, Ch. 3 Introduction</span>.</p>
+<div class="box intuition"><p><b>Imagine</b> (an illustration, not from the textbook): you are deciding whether to bring an umbrella. "It rains on 3 of every 10 days here" is a probability. "It rains on 8 of every 10 days <i>when the sky is grey in the morning</i>" is a conditional probability: the extra information changes the number. Most of this chapter is about keeping those two kinds of number straight.</p></div>
+
+<p><b>The running example.</b> In §3.4 the textbook gives a (fictional) study of 755 drivers, sorted by whether they use a cell phone while driving and whether they had a speeding violation in the last year. We will come back to this one table in every section:</p>
+<div class="box example">
+<table>
+<tr><th></th><th>Speeding violation in the last year</th><th>No violation in the last year</th><th>Total</th></tr>
+<tr><th>Uses a cell phone while driving</th><td>25</td><td>280</td><td>305</td></tr>
+<tr><th>Does not use a cell phone while driving</th><td>45</td><td>405</td><td>450</td></tr>
+<tr><th>Total</th><td>70</td><td>685</td><td>755</td></tr>
+</table>
+<p>Check the totals: 25 + 280 = 305, 45 + 405 = 450, 305 + 450 = 755, and 70 + 685 = 755.</p>
+<p class="src">Statistics §3.4, Example 3.20 (Table 3.3)</p>
+</div>
+
+<p>Where this chapter sits in the course:</p>
+<div class="mermaid">flowchart LR
+  A["Ch 1: collect data<br>(samples, two-way tables)"] --> B["Ch 2: describe data<br>(graphs, center, spread)"]
+  B --> C["Ch 3: probability<br>(events, rules, tables, trees)"]
+</div>
+
+<h2 id="terms">The Language of Probability <span class="en">§3.1</span></h2>
+<p><b>Conclusion first:</b> list every possible result (the sample space), pick out the results you care about (the event), and divide. When outcomes are equally likely, \(P(A)\) is "outcomes in A over all outcomes". When you only have data, \(P(A)\) is "times A happened over number of trials", and with many trials the two numbers tend to agree.</p>
+
+<h3>The vocabulary</h3>
+<ul>
+<li>An <span class="term" data-en="Experiment">experiment</span> is a planned activity carried out under controlled conditions; it is a chance experiment if the result is not decided in advance. Each attempt is a <span class="term" data-en="Trial">trial</span>.</li>
+<li>An <span class="term" data-en="Outcome">outcome</span> is one result. The <span class="term" data-en="Sample space">sample space</span> \(S\) is the set of all possible outcomes. Flip two fair coins: \(S = \{HH, HT, TH, TT\}\). HT and TH are different outcomes (heads first then tails, or the other way round).</li>
+<li>An <span class="term" data-en="Event">event</span> is any collection of outcomes, a subset of \(S\), named with a capital letter. "At most one tail" with two coins is the event \(\{HH, HT, TH\}\).</li>
+<li>\(P(A)\) is always between 0 and 1: \(P(A) = 0\) means A never happens, \(P(A) = 1\) means it always happens, and \(P(A) = 0.5\) means it is as likely to happen as not.</li>
+</ul>
+<p class="src">Statistics §3.1, and Example 3.6 in §3.2</p>
+<p>The textbook names four ways to show a sample space: a systematic list, a tree diagram, a Venn diagram and set notation. Trees and Venn diagrams get their own sections below.</p>
+
+<h3>Theoretical probability</h3>
+<p>If all outcomes are <span class="term" data-en="Equally likely">equally likely</span>, the <span class="term" data-en="Theoretical probability">theoretical probability</span> of A is</p>
+$$P(A) = \frac{\text{number of outcomes in } A}{\text{total number of possible outcomes}}$$
+<div class="box example"><p>Toss a fair dime and a fair nickel: \(S = \{HH, TH, HT, TT\}\), four outcomes. Let A = getting exactly one head = \(\{HT, TH\}\). Then \(P(A) = 2/4 = 1/2 = 0.5\).</p>
+<p>Roll a fair die and let E = a number that is at least five = \(\{5, 6\}\). Then \(P(E) = 2/6\).</p>
+<p class="src">Statistics §3.1</p></div>
+
+<h3>Experimental probability and the law of large numbers</h3>
+<p>Sometimes there is no list of equally likely outcomes, for example the chance that a car runs a red light at one crossing. Then you count what actually happened. The <span class="term" data-en="Experimental probability">experimental (empirical) probability</span> is</p>
+$$P(A) = \frac{\text{number of times } A \text{ occurs}}{\text{total number of trials}}$$
+<p>This is just a <span class="term" data-en="Relative frequency">relative frequency</span>, as in Chapter 2. The running example works this way: the 755 drivers are data, so "305 of 755 use a cell phone" gives the empirical probability \(P(\text{phone}) = 305/755 \approx 0.4040\).</p>
+<p>The two kinds of probability are linked by the <span class="term" data-en="Law of large numbers">law of large numbers</span>: as an experiment is repeated more and more times, the relative frequency of an outcome tends to get closer to its theoretical probability. Probability does not predict short runs: 10 flips of a fair coin need not give 5 heads <span class="src">Statistics §3.1</span>.</p>
+<p>The textbook adds a real case: students testing the Belgian one euro coin got heads in 56 percent of 250 trials, which suggests the coin may not be fair, though more trials would make that conclusion more reliable <span class="src">Statistics §3.1</span>.</p>
+
+<div class="widget" id="w-lln">
+  <div class="w-title">🕹️ Law of large numbers simulator</div>
+  <p class="w-hint">Pick an experiment and add trials. The orange line is the running relative frequency; the dashed line is the theoretical probability. Watch how much the line jumps early on and how it settles as the number of trials grows. Each click gives new random results.</p>
+  <div class="w-body"></div>
+</div>
+<div class="box" data-title="🔍 Outside note: no evening out"><p>This note goes beyond the textbook's wording. The law of large numbers does not say the results "even out" in the short run. A fair coin that has just shown three heads is still 1/2 heads on the next flip. What shrinks with more trials is the relative frequency's distance from 1/2, not the gap in raw counts.</p></div>
+
+<h2 id="events">AND, OR, Complement and "Given" <span class="en">§3.1</span></h2>
+<p><b>Conclusion first:</b> <b>AND</b> means in both events, <b>OR</b> means in at least one of them (shared outcomes counted once), the <b>complement</b> \(A'\) is everything not in A, and <b>given B</b> means you throw away every outcome outside B and work inside B only.</p>
+<ul>
+<li><span class="term" data-en="AND event">AND event</span>: an outcome is in A AND B if it is in A and in B at the same time.</li>
+<li><span class="term" data-en="OR event">OR event</span>: an outcome is in A OR B if it is in A, or in B, or in both. With A = {1, 2, 3, 4, 5} and B = {4, 5, 6, 7, 8}: A OR B = {1, 2, 3, 4, 5, 6, 7, 8} (4 and 5 listed once) and A AND B = {4, 5}.</li>
+<li><span class="term" data-en="Complement">Complement</span>: \(A'\) ("A prime") holds the outcomes not in A, and \(P(A) + P(A') = 1\).</li>
+<li><span class="term" data-en="Conditional probability">Conditional probability</span>: \(P(A|B)\), read "the probability of A given B", is the probability of A when you know B has occurred.</li>
+</ul>
+$$P(A|B) = \frac{P(A \text{ AND } B)}{P(B)}, \qquad P(B) > 0$$
+<p class="src">Statistics §3.1</p>
+
+<p>Step through the textbook's die example. One fair die, \(S = \{1, 2, 3, 4, 5, 6\}\), A = an even number, B = a number less than four.</p>
+<div class="stepper">
+  <div class="step"><h4>Step 1: write the events</h4><p>A = {2, 4, 6}, so \(P(A) = 3/6 = 1/2\). B = {1, 2, 3}, so \(P(B) = 3/6 = 1/2\).</p></div>
+  <div class="step"><h4>Step 2: AND</h4><p>Only 2 is in both: A AND B = {2}, so \(P(A \text{ AND } B) = 1/6\).</p></div>
+  <div class="step"><h4>Step 3: OR</h4><p>Everything in either list, once: A OR B = {1, 2, 3, 4, 6}, so \(P(A \text{ OR } B) = 5/6\). Only 5 is missing.</p></div>
+  <div class="step try"><p class="try-prompt">Now you: find \(A'\) and \(P(A')\).</p><p>\(A' = \{1, 3, 5\}\), the odd numbers, so \(P(A') = 3/6 = 1/2\). Check: \(1/2 + 1/2 = 1\).</p></div>
+  <div class="step try"><p class="try-prompt">Find \(P(A|B)\), first by shrinking the sample space, then by the formula.</p><p>Given B, only {1, 2, 3} remain. One of those three is even, so \(P(A|B) = 1/3\). Formula: \(\frac{1/6}{3/6} = \frac{1}{3}\). Same answer.</p></div>
+</div>
+<p class="src">Statistics §3.1, Example 3.2</p>
+
+<p><b>The running example.</b> Pick one of the 755 drivers at random. Let A = uses a cell phone and V = had a violation.</p>
+<ul>
+<li>\(P(A \text{ AND } V) = 25/755 \approx 0.0331\): the one cell where the row and column meet.</li>
+<li>\(P(V') = 685/755 \approx 0.9073\): the "no violation" column, or \(1 - 70/755\).</li>
+<li>\(P(V|A) = 25/305 \approx 0.0820\): given a phone user, stay in that row of 305 drivers.</li>
+<li>\(P(A|V) = 25/70 \approx 0.3571\): given a violation, stay in that column of 70 drivers.</li>
+</ul>
+<div class="box warning"><p>\(P(A|B)\) and \(P(B|A)\) are usually different numbers. Above, 25/305 and 25/70 share the top but not the bottom, because the condition picks a different reduced sample space. The textbook makes the same point with S = the whole numbers 1 to 19, A = even, B = greater than 13: \(P(A|B) = 3/6\) but \(P(B|A) = 3/9\) <span class="src">Statistics §3.1, Example 3.1</span>.</p></div>
+<details><summary>Practice: one card from the box in Example 3.11 (answer inside)</summary><p>A box holds red cards 1, 2, 3 and blue cards 1, 2, 3, 4, 5, eight in all. E = an even number. What is \(P(E|\text{blue})\)? <br>Given blue, the sample space is B1 to B5, five cards; two are even (B2, B4). So \(P(E|\text{blue}) = 2/5\). (And \(P(\text{blue}|E) = 2/3\): of the three even cards R2, B2, B4, two are blue.) <span class="src">Statistics §3.2, Example 3.11</span></p></details>
+
+<h2 id="indep">Independent vs Mutually Exclusive <span class="en">§3.2</span></h2>
+<p><b>Conclusion first:</b> these are two different questions with two different tests. <b>Mutually exclusive</b> asks "can A and B happen together?" Test: is \(P(A \text{ AND } B) = 0\)? <b>Independent</b> asks "does knowing A happened change the chance of B?" Test: is \(P(A \text{ AND } B) = P(A)P(B)\) (or \(P(A|B) = P(A)\))? The textbook's first sentence on the topic: independent and mutually exclusive "do not mean the same thing" <span class="src">Statistics §3.2</span>.</p>
+
+<div class="compare">
+<div><h4>Mutually exclusive</h4>
+<p>A and B are <span class="term" data-en="Mutually exclusive">mutually exclusive</span> if they cannot occur at the same time: no shared outcomes.</p>
+<p>Test: \(P(A \text{ AND } B) = 0\).</p>
+<p>Picture: two circles that do not touch.</p>
+<p>If you do not know, assume they are <b>not</b> mutually exclusive until you can show otherwise.</p></div>
+<div><h4>Independent</h4>
+<p>A and B are <span class="term" data-en="Independent events">independent</span> if knowing one occurred does not change the chance of the other. Show <b>any one</b> of:</p>
+<p>\(P(A|B) = P(A)\), \(P(B|A) = P(B)\), \(P(A \text{ AND } B) = P(A)P(B)\).</p>
+<p>Events that are not independent are <span class="term" data-en="Dependent events">dependent</span>.</p>
+<p>If you do not know, assume they are <b>dependent</b> until you can show otherwise.</p></div>
+</div>
+<p class="src">Statistics §3.2</p>
+
+<div class="box intuition"><p><b>Imagine</b> (an illustration, not from the textbook): "this lecture is on Monday" and "this lecture is on Tuesday" cannot both be true of one lecture, so they are mutually exclusive. "Your roommate's phone is red" and "your exam score" have nothing to do with each other, so they are independent. Neither word implies the other.</p></div>
+
+<h3>Sampling with and without replacement</h3>
+<p>A bag holds 4 blue and 3 white marbles <span class="src">Statistics §3.2</span>.</p>
+<ul>
+<li><span class="term" data-en="Sampling with replacement">With replacement</span>: James draws a marble, notes its colour, and puts it back. P(blue) is 4/7 on the first draw and still 4/7 on the second. The draws are independent.</li>
+<li><span class="term" data-en="Sampling without replacement">Without replacement</span>: Maria draws a blue marble and sets it aside. Now the bag has 3 blue and 3 white, so P(blue on the second draw) = 3/6 = 1/2. The first draw changed the second: the draws are dependent.</li>
+</ul>
+<p>With cards: drawing three cards with replacement can give the queen of spades twice; without replacement it cannot <span class="src">Statistics §3.2, Example 3.4</span>.</p>
+
+<h3>Three textbook cases, each checked both ways</h3>
+<div class="stepper">
+  <div class="step"><h4>Case 1: independent, not mutually exclusive</h4><p>G = taking a math class, H = taking a science class, with \(P(G) = 0.6\), \(P(H) = 0.5\), \(P(G \text{ AND } H) = 0.3\).</p><p>Mutually exclusive? \(P(G \text{ AND } H) = 0.3\), not 0, so <b>no</b>.</p><p>Independent? \(P(G)P(H) = (0.6)(0.5) = 0.3 = P(G \text{ AND } H)\), so <b>yes</b>. Equivalently \(P(G|H) = 0.3/0.5 = 0.6 = P(G)\).</p><p class="src">Statistics §3.2, Example 3.9</p></div>
+  <div class="step"><h4>Case 2: mutually exclusive, and dependent</h4><p>Flip a coin, then roll a die: 2 × 6 = 12 equally likely outcomes, T1 to T6 and H1 to H6. A = heads then an even number = {H2, H4, H6}, \(P(A) = 3/12\). B = heads then a 3 = {H3}, \(P(B) = 1/12\).</p><p>Mutually exclusive? A AND B is empty, \(P(A \text{ AND } B) = 0\), so <b>yes</b>.</p><p>Independent? \(P(A)P(B) = (3/12)(1/12) = 3/144\), which is not 0, so <b>no</b>: they are dependent.</p><p class="src">Statistics §3.2, Example 3.13</p></div>
+  <div class="step try"><p class="try-prompt">Case 3, your turn: female hikers. P(F) = 45/100, P(C) = P(prefers the coastline) = 34/100, and 18 of the 100 hikers are female and prefer the coastline. Check both properties.</p><p>Mutually exclusive? \(P(F \text{ AND } C) = 18/100 = 0.18\), not 0, so no.</p><p>Independent? \(P(F)P(C) = (0.45)(0.34) = 0.153\), which is not 0.18, so no: F and C are dependent. Neither property holds.</p><p class="src">Statistics §3.4, Example 3.21</p></div>
+</div>
+
+<div class="box" data-title="🔍 Outside note: mutually exclusive events are dependent">
+<p>Case 2 is not a coincidence. This follows from the two definitions; the textbook shows it in Example 3.13 but does not state it as a general rule. If \(P(A) > 0\) and \(P(B) > 0\), then \(P(A)P(B) > 0\). Mutually exclusive means \(P(A \text{ AND } B) = 0\), so \(P(A \text{ AND } B) \ne P(A)P(B)\): the events are dependent. In words, if A happens, B becomes impossible, so knowing A certainly changes the chance of B.</p></div>
+<div class="box warning"><p>The most common mix-up: "they have nothing in common, so they are independent". Having nothing in common is <b>mutually exclusive</b>, which (with positive probabilities) makes the events <b>dependent</b>. Run the two tests separately every time.</p></div>
+
+<p>Quick check:</p>
+<div class="quiz" data-set="mid1"></div>
+
+<h2 id="rules">The Multiplication and Addition Rules <span class="en">§3.3</span></h2>
+<p><b>Conclusion first:</b> for <b>AND</b>, multiply, using a conditional probability for the second factor. For <b>OR</b>, add and subtract the overlap. Each rule has a shortcut, and each shortcut has a condition.</p>
+
+<div class="box definition">
+<p><b><span class="term" data-en="Multiplication rule">Multiplication rule</span>:</b> \(P(A \text{ AND } B) = P(A|B)\,P(B)\). If A and B are independent, \(P(A|B) = P(A)\) and this becomes \(P(A \text{ AND } B) = P(A)P(B)\).</p>
+<p><b><span class="term" data-en="Addition rule">Addition rule</span>:</b> \(P(A \text{ OR } B) = P(A) + P(B) - P(A \text{ AND } B)\). If A and B are mutually exclusive, \(P(A \text{ AND } B) = 0\) and this becomes \(P(A \text{ OR } B) = P(A) + P(B)\).</p>
+<p class="src">Statistics §3.3 and Formula Review</p></div>
+
+<div class="compare">
+<div><h4>Shortcut for AND</h4><p>\(P(A)P(B)\) works only when A and B are <b>independent</b>.</p></div>
+<div><h4>Shortcut for OR</h4><p>\(P(A) + P(B)\) works only when A and B are <b>mutually exclusive</b>.</p></div>
+</div>
+
+<div class="box example">
+<p><b>Multiplication, without replacement.</b> A bag holds 4 green, 3 red and 2 yellow marbles (9 in all). Mark draws two without replacement. P(yellow first and green second):</p>
+<p>\(P(\text{yellow}) \cdot P(\text{green}|\text{yellow}) = \frac{2}{9} \cdot \frac{4}{8} = \frac{8}{72} = \frac{1}{9}\).</p>
+<p>The second factor is 4/8 because after a yellow is removed, 4 green marbles remain among 8.</p>
+<p><b>Addition, overlapping events.</b> One card from a 52-card deck, H = heart, J = jack. The jack of hearts is in both:</p>
+<p>\(P(H \text{ OR } J) = \frac{13}{52} + \frac{4}{52} - \frac{1}{52} = \frac{16}{52} = \frac{4}{13} \approx 0.3077\).</p>
+<p><b>Addition, mutually exclusive.</b> H = heart, S = spade. No card is both: \(P(H \text{ OR } S) = \frac{13}{52} + \frac{13}{52} = \frac{26}{52} = 0.5\).</p>
+<p class="src">Statistics §3.3</p></div>
+
+<p><b>The running example.</b> Let A = uses a cell phone, N = no violation. Adding the totals, 305 + 685 = 990, is more than the 755 drivers: the 280 drivers who are in both were counted in both totals. Subtract them once:</p>
+$$P(A \text{ OR } N) = \frac{305}{755} + \frac{685}{755} - \frac{280}{755} = \frac{710}{755} \approx 0.9404$$
+<p>The textbook gets the same 710 by adding the three cells that qualify, 25 + 405 + 280 <span class="src">Statistics §3.4, Example 3.20</span>.</p>
+
+<p>Both rules in one problem, from the textbook. Carlos scores 65 percent of his shots. A = scores the first shot, B = scores the second, so \(P(A) = P(B) = 0.65\). Carlos tends to shoot in streaks: \(P(B|A) = 0.90\).</p>
+<div class="stepper">
+  <div class="step"><h4>Step 1: AND, with the multiplication rule</h4><p>\(P(A \text{ AND } B) = P(B|A)P(A) = (0.90)(0.65) = 0.585\).</p></div>
+  <div class="step"><h4>Step 2: OR, with the addition rule</h4><p>\(P(A \text{ OR } B) = 0.65 + 0.65 - 0.585 = 0.715\).</p></div>
+  <div class="step try"><p class="try-prompt">Are A and B independent?</p><p>No. \(P(A)P(B) = (0.65)(0.65) = 0.4225\) (the textbook rounds to 0.423), which is not 0.585. Or directly: \(P(B|A) = 0.90\) is not \(P(B) = 0.65\).</p></div>
+  <div class="step try"><p class="try-prompt">Are A and B mutually exclusive?</p><p>No. \(P(A \text{ AND } B) = 0.585\), not 0.</p></div>
+</div>
+<p class="src">Statistics §3.3, Example 3.15</p>
+<details><summary>Practice: Klaus's vacation (answer inside)</summary><p>Klaus can afford only one trip: New Zealand with probability 0.6 or Alaska with probability 0.35. What is the probability he chooses one of the two, and the probability he goes nowhere?<br>Only one trip, so the events are mutually exclusive: \(P(A \text{ OR } B) = 0.6 + 0.35 = 0.95\). Going nowhere is the complement: \(1 - 0.95 = 0.05\). <span class="src">Statistics §3.3, Example 3.14</span></p></details>
+<div class="box warning"><p>Before you multiply \(P(A)P(B)\), ask "are these independent?" Before you add \(P(A) + P(B)\), ask "are these mutually exclusive?" If you cannot show it, use the full rule.</p></div>
+
+<h2 id="tables">Contingency Tables <span class="en">§3.4</span></h2>
+<p><b>Conclusion first:</b> a <span class="term" data-en="Contingency table">contingency table</span> (two-way table) of counts turns probability into counting. Divide by the grand total for P(A), P(A AND B) and P(A OR B). For P(A|B), stay inside B's row or column and divide by B's total.</p>
+<div class="box intuition"><p><b>Imagine</b> (an illustration, not from the textbook): the class seating chart, rows by year of study and columns by major. "What share of the class is a second-year economics student?" uses the whole class as the bottom of the fraction. "What share of the <i>economics students</i> are second years?" uses only the economics column. Same top number, different bottom.</p></div>
+
+<p>The six questions the textbook asks about the running example. The first three are worked; do the rest yourself.</p>
+<div class="stepper">
+  <div class="step"><h4>a. P(uses a cell phone)</h4><p>Row total over grand total: \(305/755 \approx 0.4040\).</p></div>
+  <div class="step"><h4>b. P(no violation)</h4><p>Column total over grand total: \(685/755 \approx 0.9073\).</p></div>
+  <div class="step"><h4>c. P(no violation AND uses a cell phone)</h4><p>The cell where that row and column meet: \(280/755 \approx 0.3709\).</p></div>
+  <div class="step try"><p class="try-prompt">d. P(uses a cell phone OR no violation)</p><p>Cells in the phone row or the no violation column: 25 + 280 + 405 = 710. \(710/755 \approx 0.9404\). (The addition rule in the last section gave the same.)</p></div>
+  <div class="step try"><p class="try-prompt">e. P(uses a cell phone | had a violation)</p><p>Stay in the "violation" column, 70 drivers: \(25/70 \approx 0.3571\).</p></div>
+  <div class="step try"><p class="try-prompt">f. P(no violation | does not use a cell phone)</p><p>Stay in the "does not use" row, 450 drivers: \(405/450 = 0.9\).</p></div>
+</div>
+<p class="src">Statistics §3.4, Example 3.20</p>
+<p>A note on the textbook: in its solution to part e, the explanation says you are given that the person had <i>no</i> violation, but the calculation (25/70) and the question both use the "had a violation" column. Follow the calculation.</p>
+
+<p><b>Independence from a table.</b> Is using a phone independent of having a violation? \(P(A)P(V) = \frac{305}{755}\cdot\frac{70}{755} \approx 0.0375\), but \(P(A \text{ AND } V) = 25/755 \approx 0.0331\). Not equal, so these fictional events are dependent. In conditional form: \(P(V|A) = 25/305 \approx 0.082\) for phone users and \(P(V|A') = 45/450 = 0.1\) for the others.</p>
+
+<p><b>Completing a table.</b> The textbook's hiking table gives some counts and asks for the rest. Every row and column must add up, so each blank can be found by subtraction: 45 females, 18 prefer the coastline and 16 lakes and streams, so 45 − 18 − 16 = 11 prefer mountain peaks <span class="src">Statistics §3.4, Example 3.21</span>. The completed table is one of the data sets in the widget.</p>
+
+<div class="widget" id="w-table">
+  <div class="w-title">🕹️ Contingency table explorer</div>
+  <p class="w-hint">Pick a textbook table, then choose event A and event B (any row or column). Cells in A are outlined in blue, cells in B in orange. Every probability is computed from the counts. Try two rows (or two columns) to see mutually exclusive events, and compare P(A AND B) with P(A)P(B) to test independence.</p>
+  <div class="w-body"></div>
+</div>
+<p>Things to notice: for the speeding table, P(A|B) and P(B|A) differ whenever A and B overlap but have different totals. For the swim team table, "novice" and "practices four times a week" give P(A AND B) = 10/150 ≈ 0.0667 against P(A)P(B) ≈ 0.0996, the textbook's own numbers for Example 3.16. Pick two different rows and P(A AND B) is always 0: a person is in only one row.</p>
+
+<details><summary>Go deeper (optional): a table of probabilities instead of counts</summary>
+<p>A table can hold probabilities directly. In Example 3.22, Muddy Mouse picks one of three doors with probability 1/3 each, and the cat catches him with probability 1/5, 1/4 or 1/2 depending on the door. Each cell is a product: P(Door One AND Caught) = (1/5)(1/3) = 1/15, and in the same way 1/12 and 1/6 for the other doors. The "Caught" row adds to 1/15 + 1/12 + 1/6 = 4/60 + 5/60 + 10/60 = 19/60. Then</p>
+<p>\(P(\text{Door One OR Door Two}\,|\,\text{Caught}) = \frac{1/15 + 1/12}{19/60} = \frac{9/60}{19/60} = \frac{9}{19}\).</p>
+<p class="src">Statistics §3.4, Example 3.22</p></details>
+
+<h2 id="venn">Venn Diagrams <span class="en">§3.5</span></h2>
+<p><b>Conclusion first:</b> a <span class="term" data-en="Venn diagram">Venn diagram</span> is a rectangle for the sample space with a circle (or oval) for each event. The overlap is A AND B; everything inside either circle is A OR B; everything outside a circle is its complement. Fill in the overlap first, then the rest of each circle, then the outside, and check that the four pieces add to 1.</p>
+
+<p>The textbook's first example: outcomes 1 to 12, equally likely, A = {1, 2, 3, 4, 5, 6} and B = {6, 7, 8, 9}.</p>
+<div id="fig-venn12" class="chart" role="img" aria-label="Venn diagram of outcomes 1 to 12 with A = 1 to 6 and B = 6 to 9"></div>
+<p>A AND B = {6}, so \(P(A \text{ AND } B) = 1/12\). A OR B = {1, ..., 9}, so \(P(A \text{ OR } B) = 9/12\). The outcomes 10, 11, 12 are in the rectangle but outside both ovals <span class="src">Statistics §3.5, Example 3.27</span>.</p>
+
+<p>With probabilities instead of outcomes: 40 percent of the students at a college belong to a club (C), 50 percent work part time (PT), and 5 percent do both. The last two steps are yours.</p>
+<div class="stepper">
+  <div class="step"><h4>Step 1: the overlap first</h4><p>\(P(C \text{ AND } PT) = 0.05\) goes in the overlap.</p></div>
+  <div class="step"><h4>Step 2: the rest of each circle</h4><p>C only: 0.40 − 0.05 = 0.35. PT only: 0.50 − 0.05 = 0.45.</p></div>
+  <div class="step try"><p class="try-prompt">Find P(C OR PT) and the probability outside both circles.</p><p>\(P(C \text{ OR } PT) = 0.40 + 0.50 - 0.05 = 0.85\) (or 0.35 + 0.05 + 0.45). Outside: 1 − 0.85 = 0.15. Check: 0.35 + 0.05 + 0.45 + 0.15 = 1.</p></div>
+  <div class="step try"><p class="try-prompt">Find P(C|PT).</p><p>Given PT, look only inside the PT circle (0.50): \(P(C|PT) = 0.05/0.50 = 0.1\).</p></div>
+</div>
+<p class="src">Statistics §3.5, Example 3.29</p>
+
+<p><b>The running example as a Venn diagram.</b> With A = uses a cell phone and V = violation: overlap 25/755 ≈ 0.0331, A only 280/755 ≈ 0.3709, V only 45/755 ≈ 0.0596, outside both 405/755 ≈ 0.5364. The four cells of the table are the four regions of the Venn diagram.</p>
+
+<div class="widget" id="w-venn">
+  <div class="w-title">🕹️ Venn diagram calculator</div>
+  <p class="w-hint">Set P(A), P(B) and P(A AND B) with the sliders (or load a textbook case), then choose what to shade. Each region shows its probability, and the panel below checks "mutually exclusive?" and "independent?" separately. The circles are not drawn to scale.</p>
+  <div class="w-body"></div>
+</div>
+<p>Try the presets: the club example is neither independent nor mutually exclusive; the math and science example (Example 3.9) is independent but overlaps; Klaus's two trips are mutually exclusive (no overlap); the widget's check shows they are also dependent, since 0 ≠ (0.6)(0.35). Drag P(A AND B) to 0 with any positive P(A) and P(B), and watch the independence check fail.</p>
+
+<h2 id="trees">Tree Diagrams <span class="en">§3.5</span></h2>
+<p><b>Conclusion first:</b> a <span class="term" data-en="Tree diagram">tree diagram</span> has one set of branches per stage. The branches of the second stage carry <b>conditional</b> probabilities (what happens next, given the branch you are on). Multiply along a path for an AND; add whole paths for an OR.</p>
+
+<h3>With replacement: frequencies</h3>
+<p>An urn holds 3 red (R) and 8 blue (B) balls. Draw two, one at a time, with replacement. The first stage has 8 ways to get blue and 3 to get red, and so does the second. Multiplying along each path: BB 8 × 8 = 64, BR 8 × 3 = 24, RB 3 × 8 = 24, RR 3 × 3 = 9, total 64 + 24 + 24 + 9 = 121 = 11 × 11 outcomes.</p>
+<ul>
+<li>\(P(RR) = 9/121\), or by independence \((3/11)(3/11) = 9/121\).</li>
+<li>\(P(RB \text{ OR } BR) = (24 + 24)/121 = 48/121\); the two paths are mutually exclusive, so their probabilities add.</li>
+<li>\(P(R \text{ on 2nd} \,|\, B \text{ on 1st}) = 3/11\): with replacement, the second draw does not care about the first.</li>
+</ul>
+<p class="src">Statistics §3.5, Example 3.24</p>
+
+<h3>Without replacement: probabilities</h3>
+<p>Same urn, now without replacement. Step through it; the last steps are yours.</p>
+<div class="stepper">
+  <div class="step"><h4>Step 1: first stage</h4><p>B: 8/11, R: 3/11.</p></div>
+  <div class="step"><h4>Step 2: second stage, conditional on the first</h4><p>After a blue: 7 blue and 3 red remain out of 10, so B 7/10, R 3/10. After a red: 8 blue and 2 red remain, so B 8/10, R 2/10.</p></div>
+  <div class="step"><h4>Step 3: multiply along each path</h4><p>BB = (8/11)(7/10) = 56/110, BR = (8/11)(3/10) = 24/110, RB = (3/11)(8/10) = 24/110, RR = (3/11)(2/10) = 6/110. Total: (56 + 24 + 24 + 6)/110 = 110/110 = 1.</p></div>
+  <div class="step try"><p class="try-prompt">Find P(RB OR BR), one ball of each colour.</p><p>Add the two paths: 24/110 + 24/110 = 48/110 (about 0.4364). Compare 48/121 with replacement.</p></div>
+  <div class="step try"><p class="try-prompt">Find P(B on 2nd | R on 1st).</p><p>Read it straight off the second-stage branch after R: 8/10.</p></div>
+</div>
+<p class="src">Statistics §3.5, Example 3.25</p>
+<p>A note on the textbook: in part f of Example 3.25 it writes "P(B on 2nd|R on 1st) = P(R|B)", but by its own labelling the branch is P(B|R), "B on the 2nd given R on the 1st". The value 8/10 is right.</p>
+
+<p><b>The running example as a tree.</b> First stage: phone (305/755) or no phone (450/755). Second stage, given phone: violation 25/305, none 280/305; given no phone: violation 45/450, none 405/450. The path phone then violation is \(\frac{305}{755}\cdot\frac{25}{305} = \frac{25}{755}\), exactly the table's cell. The row total 305 cancels, which is why a tree built from a table multiplies back to the cell count over the grand total.</p>
+<details><summary>Practice: two kittens (answer inside)</summary><p>A litter has 4 tabby (T) and 5 black (B) kittens; a family picks two at random without replacement. What is the probability that both are the same colour?<br>\(P(TT) + P(BB) = \frac{4}{9}\cdot\frac{3}{8} + \frac{5}{9}\cdot\frac{4}{8} = \frac{12}{72} + \frac{20}{72} = \frac{32}{72}\) (= 4/9). <span class="src">Statistics §3.5, Example 3.26</span></p></details>
+
+<div class="widget" id="w-tree">
+  <div class="w-title">🕹️ Two draws from an urn: tree and simulation</div>
+  <p class="w-hint">Set the numbers of red and blue balls and choose with or without replacement. The tree shows every branch and path probability as a fraction. Then run the textbook's Stats Lab idea (§3.6): draw two balls many times and compare the relative frequencies with the tree's theoretical probabilities.</p>
+  <div class="w-body"></div>
+</div>
+<p>With 3 red and 8 blue, compare the two modes: only the second-stage branches change, and RR drops from 9/121 ≈ 0.0744 to 6/110 ≈ 0.0545. Run 50 draws a few times, then 5,000: the empirical numbers wander a lot at first and settle near the tree's values, the law of large numbers again.</p>
+<div class="box warning"><p>On a tree, the second-stage labels are <b>conditional</b> probabilities. A common slip is to label the second stage with the original 3/11 and 8/11 when the drawing is without replacement, which gives the with-replacement answer to a without-replacement question.</p></div>
+
+<h2 id="check">Check Yourself</h2>
+<p>Ten multiple-choice questions and two open questions in the style of a written exam. Answer before you reveal.</p>
+<div class="quiz" data-set="1"></div>
+
+<h2 id="cards">Flashcards</h2>
+<div class="flashcards"></div>
+
+<div class="box recap"><p>Probability is a number from 0 to 1: outcomes in the event over all outcomes when outcomes are equally likely, or times it happened over trials when you have data, and the two meet in the long run (law of large numbers). Read the question for its type: AND (both), OR (at least one, overlap counted once), complement (1 − P(A)) or "given" (shrink the sample space). Mutually exclusive means P(A AND B) = 0; independent means P(A AND B) = P(A)P(B); they are separate tests (and, as the outside note showed, mutually exclusive events with positive probabilities are dependent). The multiplication rule P(A AND B) = P(A|B)P(B) and the addition rule P(A OR B) = P(A) + P(B) − P(A AND B) do the calculations; tables, Venn diagrams and trees organise them.</p></div>
+
+<div class="box exam"><p>Questions a strict examiner might ask:</p>
+<ul>
+<li>From this contingency table, find P(A), P(A AND B), P(A OR B) and P(A|B). Are A and B independent? Justify with numbers.</li>
+<li>Can two events be both mutually exclusive and independent? Explain.</li>
+<li>Draw the tree diagram for two draws without replacement and find the probability of one of each kind.</li>
+<li>Given P(A), P(B) and P(A AND B), draw the Venn diagram and find the probability of neither event.</li>
+<li>Why is P(A|B) generally not equal to P(B|A)?</li>
+</ul></div>
+
+</article>
+<script>
+UI.ready(function () {
+  /* ---------- helpers ---------- */
+  function gcd(a, b) { a = Math.abs(a); b = Math.abs(b); while (b) { var t = a % b; a = b; b = t; } return a || 1; }
+  function dec(x, d) { if (!isFinite(x)) return 'n/a'; return x.toFixed(d == null ? 4 : d); }
+  function simp(n, d) { var g = gcd(n, d); return (n / g) + '/' + (d / g); }
+  /* "25/755 ≈ 0.0331", with the reduced fraction when it differs */
+  function fr(n, d) {
+    if (!d) return 'undefined (divide by 0)';
+    if (n === 0) return '0/' + d + ' = 0';
+    var s = n + '/' + d, g = gcd(n, d);
+    if (g > 1) s += ' = ' + simp(n, d);
+    if (n === d) return s;
+    return s + ' ≈ ' + dec(n / d);
+  }
+  function makeSvg(W, H, label) { return UI.svg('svg', { viewBox: '0 0 ' + W + ' ' + H, width: '100%', role: 'img', 'aria-label': label || '' }); }
+  function put(el, svg) { el.innerHTML = ''; el.classList.add('chart'); el.appendChild(svg); }
+  var uid = 0;
+
+  /* ---------- static figure: Venn diagram of outcomes 1 to 12 (Example 3.27) ---------- */
+  (function () {
+    var W = 520, H = 230, s = makeSvg(W, H, 'Venn diagram, outcomes 1 to 12');
+    s.appendChild(UI.svg('rect', { x: 10, y: 10, width: W - 20, height: H - 20, fill: 'none', stroke: 'var(--border)', 'stroke-width': 1.5 }));
+    s.appendChild(UI.svg('text', { x: 22, y: 30, 'font-size': 14, 'font-weight': 700, text: 'S' }));
+    s.appendChild(UI.svg('ellipse', { cx: 200, cy: 118, rx: 120, ry: 80, fill: 'var(--c1)', 'fill-opacity': 0.12, stroke: 'var(--c1)', 'stroke-width': 2 }));
+    s.appendChild(UI.svg('ellipse', { cx: 320, cy: 118, rx: 95, ry: 70, fill: 'var(--c2)', 'fill-opacity': 0.12, stroke: 'var(--c2)', 'stroke-width': 2 }));
+    s.appendChild(UI.svg('text', { x: 110, y: 52, 'font-size': 14, 'font-weight': 700, style: 'fill:var(--c1)', text: 'A' }));
+    s.appendChild(UI.svg('text', { x: 400, y: 60, 'font-size': 14, 'font-weight': 700, style: 'fill:var(--c2)', text: 'B' }));
+    [['1', 120, 100], ['2', 160, 85], ['3', 130, 140], ['4', 175, 125], ['5', 200, 165], ['6', 255, 120], ['7', 330, 95], ['8', 355, 135], ['9', 310, 160], ['10', 450, 170], ['11', 470, 110], ['12', 60, 190]].forEach(function (p) {
+      s.appendChild(UI.svg('text', { x: p[1], y: p[2], 'font-size': 14, 'text-anchor': 'middle', text: p[0] }));
+    });
+    s.appendChild(UI.svg('text', { x: 255, y: 205, 'font-size': 11.5, 'text-anchor': 'middle', class: 'muted', text: 'overlap: A AND B = {6}' }));
+    put(UI.$('#fig-venn12'), s);
+  })();
+
+  /* ---------- widget: law of large numbers ---------- */
+  (function () {
+    var body = UI.$('#w-lln .w-body');
+    var EXP = {
+      coin: { name: 'Flip a fair coin: event = heads', p: 1 / 2, pText: '1/2 = 0.5', hit: function () { return Math.random() < 0.5; } },
+      die: { name: 'Roll a fair die: event = at least five', p: 2 / 6, pText: '2/6 ≈ 0.3333', hit: function () { return Math.floor(Math.random() * 6) + 1 >= 5; } },
+      bag: { name: 'Draw from 4 blue and 3 white (with replacement): event = blue', p: 4 / 7, pText: '4/7 ≈ 0.5714', hit: function () { return Math.floor(Math.random() * 7) < 4; } }
+    };
+    var cur = 'coin', n = 0, k = 0, pts = [];
+    var row = UI.el('div', { class: 'row' });
+    var sel = UI.el('select', { 'aria-label': 'Experiment' });
+    Object.keys(EXP).forEach(function (key) { sel.appendChild(UI.el('option', { value: key }, EXP[key].name)); });
+    row.appendChild(sel); body.appendChild(row);
+    var btns = UI.el('div', { class: 'row' });
+    [1, 10, 100, 1000].forEach(function (m) { btns.appendChild(UI.el('button', { class: 'btn small', type: 'button', onclick: function () { run(m); } }, '+' + m + (m === 1 ? ' trial' : ' trials'))); });
+    btns.appendChild(UI.el('button', { class: 'btn small', type: 'button', onclick: function () { reset(); } }, 'Reset'));
+    body.appendChild(btns);
+    var chart = UI.el('div'); body.appendChild(chart);
+    var out = UI.el('div', { class: 'out' }); body.appendChild(out);
+    function run(m) {
+      if (n + m > 20000) m = Math.max(0, 20000 - n);
+      var E = EXP[cur];
+      for (var i = 0; i < m; i++) {
+        n++; if (E.hit()) k++;
+        /* keep the chart light: record every trial early on, then thin out */
+        if (n <= 100 || n % Math.ceil(n / 200) === 0 || i === m - 1) pts.push([n, k / n]);
+      }
+      draw();
+    }
+    function reset() { n = 0; k = 0; pts = []; draw(); }
+    function draw() {
+      var E = EXP[cur];
+      out.innerHTML = '';
+      if (!n) {
+        chart.innerHTML = '';
+        out.appendChild(UI.el('p', { text: 'No trials yet. Theoretical probability: ' + E.pText + '. Press a button to start.' }));
+        return;
+      }
+      var xmax = Math.max(10, n);
+      UI.line(chart, [
+        { name: 'relative frequency', points: pts, color: 'var(--c2)' },
+        { name: 'theoretical', points: [[1, E.p], [xmax, E.p]], color: 'var(--c1)', dash: '6 4' }
+      ], { xlab: 'Number of trials', ylab: 'Relative frequency', ymin: 0, ymax: 1, xmin: 1, xmax: xmax, height: 280 });
+      var rf = k / n;
+      out.appendChild(UI.el('p', { text: 'The event happened ' + k + ' times in ' + n + ' trials. Relative frequency (experimental probability) = ' + k + '/' + n + ' ≈ ' + dec(rf) + '. Theoretical probability = ' + E.pText + '. Distance between them: ' + dec(Math.abs(rf - E.p)) + '.' + (n >= 20000 ? ' (Limit of 20,000 trials reached; press Reset.)' : '') }));
+    }
+    sel.addEventListener('change', function () { cur = EXP[sel.value] ? sel.value : 'coin'; reset(); });
+    reset();
+  })();
+
+  /* ---------- widget: contingency table explorer ---------- */
+  (function () {
+    var body = UI.$('#w-table .w-body');
+    var SETS = {
+      speed: { name: 'Cell phones and speeding (§3.4, Example 3.20)', rows: ['Uses a cell phone', 'Does not use a cell phone'], cols: ['Violation', 'No violation'], cells: [[25, 280], [45, 405]], a: 'r0', b: 'c0' },
+      hike: { name: 'Hiking preferences (§3.4, Example 3.21)', rows: ['Female', 'Male'], cols: ['Coastline', 'Lakes and streams', 'Mountain peaks'], cells: [[18, 16, 11], [16, 25, 14]], a: 'r1', b: 'c1' },
+      hand: { name: 'Gender and handedness (§3.1, Example 3.3)', rows: ['Male', 'Female'], cols: ['Right-handed', 'Left-handed'], cells: [[43, 9], [44, 4]], a: 'r0', b: 'c0' },
+      swim: { name: 'Swim team (§3.3, Example 3.16)', rows: ['Advanced', 'Intermediate', 'Novice'], cols: ['Practices four times a week', 'Does not'], cells: [[40, 35], [30, 17], [10, 18]], a: 'r2', b: 'c0' }
+    };
+    var cur = 'speed';
+    var row1 = UI.el('div', { class: 'row' });
+    var sel = UI.el('select', { 'aria-label': 'Table' });
+    Object.keys(SETS).forEach(function (key) { sel.appendChild(UI.el('option', { value: key }, SETS[key].name)); });
+    row1.appendChild(sel); body.appendChild(row1);
+    var row2 = UI.el('div', { class: 'row' });
+    var selA = UI.el('select', { 'aria-label': 'Event A' }), selB = UI.el('select', { 'aria-label': 'Event B' });
+    row2.appendChild(UI.el('label', { class: 'w-legend', html: '<b class="a">Event A</b> ' }, selA));
+    row2.appendChild(UI.el('label', { class: 'w-legend', html: ' <b class="b">Event B</b> ' }, selB));
+    body.appendChild(row2);
+    var tdiv = UI.el('div'); body.appendChild(tdiv);
+    var out = UI.el('div', { class: 'out' }); body.appendChild(out);
+    function fillSelects() {
+      var D = SETS[cur];
+      [selA, selB].forEach(function (s) {
+        s.innerHTML = '';
+        D.rows.forEach(function (r, i) { s.appendChild(UI.el('option', { value: 'r' + i }, 'Row: ' + r)); });
+        D.cols.forEach(function (c, j) { s.appendChild(UI.el('option', { value: 'c' + j }, 'Column: ' + c)); });
+      });
+      selA.value = D.a; selB.value = D.b;
+    }
+    function label(D, code) { var i = parseInt(code.slice(1), 10); return code.charAt(0) === 'r' ? D.rows[i] : D.cols[i]; }
+    function inEv(code, i, j) { var x = parseInt(code.slice(1), 10); return code.charAt(0) === 'r' ? i === x : j === x; }
+    function draw() {
+      var D = SETS[cur], A = selA.value || 'r0', B = selB.value || 'c0';
+      var N = 0, nA = 0, nB = 0, nAB = 0, nAorB = 0, rowT = [], colT = [];
+      D.rows.forEach(function (r, i) { rowT[i] = 0; });
+      D.cols.forEach(function (c, j) { colT[j] = 0; });
+      D.cells.forEach(function (rw, i) { rw.forEach(function (v, j) {
+        N += v; rowT[i] += v; colT[j] += v;
+        var a = inEv(A, i, j), b = inEv(B, i, j);
+        if (a) nA += v; if (b) nB += v; if (a && b) nAB += v; if (a || b) nAorB += v;
+      }); });
+      /* table */
+      var t = UI.el('table', { class: 'ct' }), tr = UI.el('tr');
+      tr.appendChild(UI.el('th', { text: '' }));
+      D.cols.forEach(function (c) { tr.appendChild(UI.el('th', { text: c })); });
+      tr.appendChild(UI.el('th', { text: 'Total' })); t.appendChild(tr);
+      D.cells.forEach(function (rw, i) {
+        var r = UI.el('tr'); r.appendChild(UI.el('th', { text: D.rows[i] }));
+        rw.forEach(function (v, j) {
+          var cls = (inEv(A, i, j) ? 'inA ' : '') + (inEv(B, i, j) ? 'inB' : '');
+          r.appendChild(UI.el('td', { class: cls, text: String(v) }));
+        });
+        r.appendChild(UI.el('td', { text: String(rowT[i]) })); t.appendChild(r);
+      });
+      var lr = UI.el('tr'); lr.appendChild(UI.el('th', { text: 'Total' }));
+      colT.forEach(function (v) { lr.appendChild(UI.el('td', { text: String(v) })); });
+      lr.appendChild(UI.el('td', { html: '<b>' + N + '</b>' })); t.appendChild(lr);
+      tdiv.innerHTML = ''; tdiv.appendChild(t);
+      /* results */
+      var la = label(D, A), lb = label(D, B);
+      out.innerHTML = '';
+      out.appendChild(UI.el('p', { html: '<b>A</b> = ' + la + ', <b>B</b> = ' + lb + '. Grand total ' + N + '.' }));
+      var rows = [
+        ['P(A)', 'A total ÷ grand total', fr(nA, N)],
+        ['P(B)', 'B total ÷ grand total', fr(nB, N)],
+        ['P(A AND B)', 'cells in both ÷ grand total', fr(nAB, N)],
+        ['P(A OR B)', '(' + nA + ' + ' + nB + ' − ' + nAB + ') ÷ ' + N + ', the addition rule', fr(nAorB, N)],
+        ['P(A|B)', 'cells in both ÷ B total (stay inside B)', fr(nAB, nB)],
+        ['P(B|A)', 'cells in both ÷ A total (stay inside A)', fr(nAB, nA)]
+      ];
+      var t2 = UI.el('div'); out.appendChild(t2);
+      UI.table(t2, ['Probability', 'How', 'Value'], rows);
+      var me = nAB === 0;
+      var indep = nAB * N === nA * nB;
+      var prod = (nA / N) * (nB / N);
+      out.appendChild(UI.el('p', { html: '<b>Mutually exclusive?</b> ' + (me ? 'Yes: no cell is in both events, so P(A AND B) = 0.' : 'No: P(A AND B) = ' + fr(nAB, N) + ', not 0.') }));
+      out.appendChild(UI.el('p', { html: '<b>Independent?</b> P(A)P(B) = (' + nA + '/' + N + ')(' + nB + '/' + N + ') ≈ ' + dec(prod) + ' and P(A AND B) ≈ ' + dec(nAB / N) + '. ' +
+        (indep ? 'They are equal, so A and B are independent.' : 'They are not equal, so A and B are dependent' + (nB ? ': P(A|B) ≈ ' + dec(nAB / nB) + ' differs from P(A) ≈ ' + dec(nA / N) + '.' : '.')) +
+        (A === B ? ' (You picked the same event twice, so A AND B is just A.)' : '') }));
+    }
+    sel.addEventListener('change', function () { cur = SETS[sel.value] ? sel.value : 'speed'; fillSelects(); draw(); });
+    selA.addEventListener('change', draw); selB.addEventListener('change', draw);
+    fillSelects(); draw();
+  })();
+
+  /* ---------- widget: Venn diagram calculator ---------- */
+  (function () {
+    var body = UI.$('#w-venn .w-body');
+    var pA = 0.40, pB = 0.50, pAB = 0.05, shade = 'and';
+    var presets = UI.el('div', { class: 'row' });
+    [['Club and part time (Example 3.29)', 0.40, 0.50, 0.05], ['Math and science (Example 3.9)', 0.60, 0.50, 0.30], ['Klaus: two trips (Example 3.14)', 0.60, 0.35, 0]].forEach(function (p) {
+      presets.appendChild(UI.el('button', { class: 'btn small', type: 'button', onclick: function () { setAll(p[1], p[2], p[3]); } }, p[0]));
+    });
+    body.appendChild(presets);
+    var sA = UI.slider(body, { label: 'P(A)', min: 0, max: 1, step: 0.01, value: pA, fmt: function (v) { return v.toFixed(2); }, onInput: function (v) { pA = v; draw(); } });
+    var sB = UI.slider(body, { label: 'P(B)', min: 0, max: 1, step: 0.01, value: pB, fmt: function (v) { return v.toFixed(2); }, onInput: function (v) { pB = v; draw(); } });
+    var sAB = UI.slider(body, { label: 'P(A AND B)', min: 0, max: 1, step: 0.01, value: pAB, fmt: function (v) { return v.toFixed(2); }, onInput: function (v) { pAB = v; draw(); } });
+    var row = UI.el('div', { class: 'row' });
+    var sel = UI.el('select', { 'aria-label': 'Region to shade' });
+    [['and', 'Shade A AND B'], ['or', 'Shade A OR B'], ['notA', 'Shade A\' (not A)'], ['aonly', 'Shade A only (A AND B\')'], ['neither', 'Shade neither (outside both)'], ['given', 'Shade for P(A|B): A AND B inside B']].forEach(function (o) { sel.appendChild(UI.el('option', { value: o[0] }, o[1])); });
+    row.appendChild(sel); body.appendChild(row);
+    var fig = UI.el('div'); body.appendChild(fig);
+    var out = UI.el('div', { class: 'out' }); body.appendChild(out);
+    function setAll(a, b, ab) {
+      [[sA, a], [sB, b], [sAB, ab]].forEach(function (p) { p[0].value = p[1]; p[0].dispatchEvent(new Event('input')); });
+    }
+    function r2(x) { return Math.round(x * 10000) / 10000; }
+    function draw() {
+      var a = pA, b = pB, ab = pAB;
+      out.innerHTML = '';
+      var lo = Math.max(0, r2(a + b - 1)), hi = Math.min(a, b);
+      var ok = ab <= hi + 1e-9 && ab >= lo - 1e-9;
+      var aOnly = r2(a - ab), bOnly = r2(b - ab), nei = r2(1 - a - b + ab);
+      /* drawing */
+      var W = 520, H = 250, cxA = 205, cxB = 315, cy = 128, R = 92, id = 'v' + (++uid);
+      var s = makeSvg(W, H, 'Venn diagram with shaded region');
+      var defs = UI.svg('defs');
+      function mask(name, keepRect, cut) {
+        var m = UI.svg('mask', { id: id + name });
+        m.appendChild(UI.svg('rect', { x: 0, y: 0, width: W, height: H, fill: keepRect ? 'white' : 'black' }));
+        cut.forEach(function (c) { m.appendChild(UI.svg('circle', { cx: c[0], cy: cy, r: R, fill: c[1] })); });
+        defs.appendChild(m);
+      }
+      mask('nA', true, [[cxA, 'black']]);
+      mask('nB', true, [[cxB, 'black']]);
+      mask('nAB', true, [[cxA, 'black'], [cxB, 'black']]);
+      var clip = UI.svg('clipPath', { id: id + 'cA' }); clip.appendChild(UI.svg('circle', { cx: cxA, cy: cy, r: R })); defs.appendChild(clip);
+      s.appendChild(defs);
+      var F = 'var(--c3)', op = 0.45;
+      var reg = {
+        both: function () { return UI.svg('circle', { cx: cxB, cy: cy, r: R, fill: F, 'fill-opacity': op, 'clip-path': 'url(#' + id + 'cA)' }); },
+        aonly: function () { return UI.svg('circle', { cx: cxA, cy: cy, r: R, fill: F, 'fill-opacity': op, mask: 'url(#' + id + 'nB)' }); },
+        bonly: function () { return UI.svg('circle', { cx: cxB, cy: cy, r: R, fill: F, 'fill-opacity': op, mask: 'url(#' + id + 'nA)' }); },
+        neither: function () { return UI.svg('rect', { x: 10, y: 10, width: W - 20, height: H - 20, fill: F, 'fill-opacity': op, mask: 'url(#' + id + 'nAB)' }); }
+      };
+      var which = { and: ['both'], or: ['both', 'aonly', 'bonly'], notA: ['bonly', 'neither'], aonly: ['aonly'], neither: ['neither'], given: ['both'] }[shade] || ['both'];
+      if (ok) which.forEach(function (k) { s.appendChild(reg[k]()); });
+      if (shade === 'given' && ok) s.appendChild(UI.svg('circle', { cx: cxB, cy: cy, r: R, fill: 'var(--c2)', 'fill-opacity': 0.12 }));
+      s.appendChild(UI.svg('rect', { x: 10, y: 10, width: W - 20, height: H - 20, fill: 'none', stroke: 'var(--border)', 'stroke-width': 1.5 }));
+      s.appendChild(UI.svg('circle', { cx: cxA, cy: cy, r: R, fill: 'none', stroke: 'var(--c1)', 'stroke-width': 2.5 }));
+      s.appendChild(UI.svg('circle', { cx: cxB, cy: cy, r: R, fill: 'none', stroke: 'var(--c2)', 'stroke-width': 2.5, 'stroke-dasharray': shade === 'given' ? '' : '' }));
+      s.appendChild(UI.svg('text', { x: 22, y: 30, 'font-size': 14, 'font-weight': 700, text: 'S' }));
+      s.appendChild(UI.svg('text', { x: cxA - R + 4, y: cy - R + 14, 'font-size': 15, 'font-weight': 700, style: 'fill:var(--c1)', text: 'A' }));
+      s.appendChild(UI.svg('text', { x: cxB + R - 14, y: cy - R + 14, 'font-size': 15, 'font-weight': 700, style: 'fill:var(--c2)', text: 'B' }));
+      if (ok) {
+        [[aOnly, cxA - 50], [ab, (cxA + cxB) / 2], [bOnly, cxB + 50]].forEach(function (p) { s.appendChild(UI.svg('text', { x: p[1], y: cy + 5, 'font-size': 15, 'text-anchor': 'middle', 'font-weight': 700, text: p[0].toFixed(2) })); });
+        s.appendChild(UI.svg('text', { x: W - 24, y: H - 22, 'font-size': 15, 'text-anchor': 'end', 'font-weight': 700, text: nei.toFixed(2) }));
+      }
+      put(fig, s);
+      if (!ok) {
+        out.appendChild(UI.el('p', { html: '<b>These numbers are impossible.</b> P(A AND B) must be at most the smaller of P(A) and P(B) (' + hi.toFixed(2) + ') and at least P(A) + P(B) − 1 (' + lo.toFixed(2) + '), so that no region is negative. Move a slider.' }));
+        return;
+      }
+      var or = r2(a + b - ab);
+      var shadedVal = { and: ab, or: or, notA: r2(1 - a), aonly: aOnly, neither: nei }[shade];
+      var lines = [];
+      lines.push('Regions: A only = ' + a.toFixed(2) + ' − ' + ab.toFixed(2) + ' = ' + aOnly.toFixed(2) + '; overlap = ' + ab.toFixed(2) + '; B only = ' + b.toFixed(2) + ' − ' + ab.toFixed(2) + ' = ' + bOnly.toFixed(2) + '; neither = 1 − ' + or.toFixed(2) + ' = ' + nei.toFixed(2) + '. Sum = ' + r2(aOnly + ab + bOnly + nei).toFixed(2) + '.');
+      lines.push('P(A OR B) = ' + a.toFixed(2) + ' + ' + b.toFixed(2) + ' − ' + ab.toFixed(2) + ' = ' + or.toFixed(2) + '.');
+      if (shade === 'given') lines.push('Shaded for P(A|B): the overlap as a share of circle B, P(A|B) = ' + ab.toFixed(2) + ' ÷ ' + b.toFixed(2) + ' = ' + (b > 0 ? dec(ab / b) : 'undefined, because P(B) = 0') + '.');
+      else lines.push('Shaded probability: ' + shadedVal.toFixed(2) + '.');
+      lines.push('P(A|B) = ' + (b > 0 ? dec(ab / b) : 'undefined') + ', P(B|A) = ' + (a > 0 ? dec(ab / a) : 'undefined') + '.');
+      var me = ab === 0;
+      var prod = r2(a * b), indep = Math.abs(ab - a * b) < 1e-9;
+      lines.push('<b>Mutually exclusive?</b> ' + (me ? 'Yes, P(A AND B) = 0 (no overlap).' : 'No, P(A AND B) = ' + ab.toFixed(2) + ' is not 0.'));
+      lines.push('<b>Independent?</b> P(A)P(B) = ' + a.toFixed(2) + ' × ' + b.toFixed(2) + ' = ' + prod.toFixed(4) + (indep ? ', equal to P(A AND B): independent.' : ', not equal to P(A AND B) = ' + ab.toFixed(2) + ': dependent.') + (me && a > 0 && b > 0 ? ' (Outside note: mutually exclusive events with positive probabilities are always dependent.)' : ''));
+      lines.forEach(function (h) { out.appendChild(UI.el('p', { html: h })); });
+    }
+    sel.addEventListener('change', function () { shade = sel.value; draw(); });
+  })();
+
+  /* ---------- widget: urn tree and simulation ---------- */
+  (function () {
+    var body = UI.$('#w-tree .w-body');
+    var nR = 3, nB = 8, repl = false, sim = null;
+    UI.slider(body, { label: 'Red balls', min: 1, max: 10, step: 1, value: nR, onInput: function (v) { nR = Math.round(v) || 1; sim = null; draw(); } });
+    UI.slider(body, { label: 'Blue balls', min: 1, max: 10, step: 1, value: nB, onInput: function (v) { nB = Math.round(v) || 1; sim = null; draw(); } });
+    var row = UI.el('div', { class: 'row' });
+    [['without', 'Without replacement'], ['with', 'With replacement']].forEach(function (m, i) {
+      var r = UI.el('input', { type: 'radio', name: 'w-tree-mode', value: m[0] }); if (!i) r.checked = true;
+      r.addEventListener('change', function () { repl = m[0] === 'with'; sim = null; draw(); });
+      row.appendChild(UI.el('label', null, r, ' ' + m[1]));
+    });
+    body.appendChild(row);
+    var fig = UI.el('div'); body.appendChild(fig);
+    var out = UI.el('div', { class: 'out' }); body.appendChild(out);
+    var simRow = UI.el('div', { class: 'row' });
+    [50, 500, 5000].forEach(function (m) { simRow.appendChild(UI.el('button', { class: 'btn small', type: 'button', onclick: function () { simulate(m); } }, 'Draw two balls ' + m + ' times')); });
+    body.appendChild(simRow);
+    var simOut = UI.el('div', { class: 'out' }); body.appendChild(simOut);
+    function model() {
+      var T = nR + nB, T2 = repl ? T : T - 1;
+      /* numerators over a common denominator T * T2 */
+      var p = {
+        BB: nB * (repl ? nB : nB - 1), BR: nB * nR, RB: nR * nB, RR: nR * (repl ? nR : nR - 1)
+      };
+      return { T: T, T2: T2, den: T * T2, p: p,
+        br: { B: [nB, T], R: [nR, T], BB: [repl ? nB : nB - 1, T2], BR: [nR, T2], RB: [nB, T2], RR: [repl ? nR : nR - 1, T2] } };
+    }
+    function simulate(m) {
+      var c = { BB: 0, BR: 0, RB: 0, RR: 0 };
+      for (var i = 0; i < m; i++) {
+        var T = nR + nB, first = Math.random() * T < nR ? 'R' : 'B';
+        var r2 = nR, b2 = nB;
+        if (!repl) { if (first === 'R') r2--; else b2--; }
+        var second = Math.random() * (r2 + b2) < r2 ? 'R' : 'B';
+        c[first + second]++;
+      }
+      sim = { n: m, c: c };
+      drawSim();
+    }
+    function drawSim() {
+      simOut.innerHTML = '';
+      if (!sim) { simOut.appendChild(UI.el('p', { text: 'No simulation yet for these settings.' })); return; }
+      var M = model(), rows = [];
+      ['RR', 'RB', 'BR', 'BB'].forEach(function (k) {
+        rows.push([k, sim.c[k] + ' of ' + sim.n + ' ≈ ' + dec(sim.c[k] / sim.n), fr(M.p[k], M.den)]);
+      });
+      var mixE = (sim.c.RB + sim.c.BR) / sim.n;
+      rows.push(['One of each (RB OR BR)', (sim.c.RB + sim.c.BR) + ' of ' + sim.n + ' ≈ ' + dec(mixE), fr(M.p.RB + M.p.BR, M.den)]);
+      var t = UI.el('div'); simOut.appendChild(t);
+      UI.table(t, ['Result', 'Empirical (your draws)', 'Theoretical (tree)'], rows);
+      simOut.appendChild(UI.el('p', { text: 'Run the same number of draws again: the empirical column changes every time, the theoretical column never does. With more draws the two columns tend to agree more closely.' }));
+    }
+    function draw() {
+      var M = model(), b = M.br;
+      var W = 640, H = 260, s = makeSvg(W, H, 'Tree diagram for two draws');
+      var x0 = 30, x1 = 230, x2 = 430, yR = { B: 70, R: 190 }, y2 = { BB: 35, BR: 105, RB: 155, RR: 225 };
+      function line(xa, ya, xb, yb, col) { s.appendChild(UI.svg('line', { x1: xa, y1: ya, x2: xb, y2: yb, stroke: col, 'stroke-width': 2 })); }
+      function txt(x, y, t, o) { o = o || {}; var e = UI.svg('text', { x: x, y: y, 'font-size': o.size || 13, 'text-anchor': o.anchor || 'middle', 'font-weight': o.bold ? 700 : 400, text: t }); if (o.cls) e.setAttribute('class', o.cls); if (o.color) e.setAttribute('style', 'fill:' + o.color); s.appendChild(e); }
+      var col = { B: 'var(--c1)', R: 'var(--c4)' };
+      ['B', 'R'].forEach(function (f) {
+        line(x0, 130, x1, yR[f], col[f]);
+        txt((x0 + x1) / 2 - 10, (130 + yR[f]) / 2 + (f === 'B' ? -8 : 16), f + ' ' + b[f][0] + '/' + b[f][1], { color: col[f], bold: true });
+        txt(x1 + 8, yR[f] + 5, f, { anchor: 'start', bold: true, color: col[f] });
+        ['B', 'R'].forEach(function (g) {
+          var k = f + g;
+          line(x1 + 24, yR[f], x2, y2[k], col[g]);
+          txt((x1 + 24 + x2) / 2, (yR[f] + y2[k]) / 2 + (g === 'B' ? -6 : 14), g + ' ' + b[k][0] + '/' + b[k][1], { color: col[g] });
+          var num = M.p[k];
+          txt(x2 + 8, y2[k] + 5, k + ': (' + b[f][0] + '/' + b[f][1] + ')(' + b[k][0] + '/' + b[k][1] + ') = ' + num + '/' + M.den, { anchor: 'start', size: 12.5 });
+        });
+      });
+      txt(x1 - 10, 18, '1st draw', { cls: 'muted', size: 11.5 });
+      txt(x2 - 30, 18, '2nd draw', { cls: 'muted', size: 11.5 });
+      put(fig, s);
+      out.innerHTML = '';
+      var p = M.p, d = M.den;
+      var rows = [
+        ['P(RR)', 'one path', fr(p.RR, d)],
+        ['P(RB OR BR), one of each', 'add two paths: ' + p.RB + '/' + d + ' + ' + p.BR + '/' + d, fr(p.RB + p.BR, d)],
+        ['P(same colour)', 'P(RR) + P(BB): ' + p.RR + '/' + d + ' + ' + p.BB + '/' + d, fr(p.RR + p.BB, d)],
+        ['P(at least one red)', '1 − P(BB) = 1 − ' + p.BB + '/' + d, fr(d - p.BB, d)],
+        ['P(R on 2nd | B on 1st)', 'second-stage branch after B', fr(b.BR[0], b.BR[1])],
+        ['P(R on 2nd)', 'P(BR) + P(RR) = ' + p.BR + '/' + d + ' + ' + p.RR + '/' + d, fr(p.BR + p.RR, d)]
+      ];
+      var t = UI.el('div'); out.appendChild(t);
+      UI.table(t, ['Probability', 'From the tree', 'Value'], rows);
+      var total = p.BB + p.BR + p.RB + p.RR;
+      out.appendChild(UI.el('p', { text: 'The four paths add to ' + total + '/' + d + ' = 1. ' + (repl
+        ? 'With replacement the second stage repeats the first (' + nR + '/' + M.T + ' red), so the draws are independent: P(R on 2nd | B on 1st) equals P(R on 1st).'
+        : 'Without replacement the second-stage branches depend on the first draw (' + nR + '/' + M.T2 + ' red after a blue, ' + (nR - 1) + '/' + M.T2 + ' after a red), so the draws are dependent.') }));
+      drawSim();
+    }
+    setTimeout(draw, 0);
+  })();
+});
+</script>
+</body>
+</html>

@@ -55,6 +55,7 @@ A JSON file you write after the interview and source mapping. Most of it is copi
 | `afterLast` | no | Where the "next" button on the last module points. Default: the review page. |
 | `roadmap` | no | `false` to drop the roadmap page. |
 | `chat` | no | `sourcesDir`: folder Claude may read, relative to the site folder. `port`: default 8765 (use different ports for different sites). `model`: `sonnet` (default), `opus` or `haiku`. `phone`: `true` to also listen on Tailscale (default off). `replyLang`: a language tag when the tutor should answer in a language other than `lang`. Keep `sourcesDir` to the course folder: the scaffold refuses a home folder, Desktop, Documents, Downloads or a drive root. Set `"chat": false` to remove the panel entirely. |
+| `moduleWordPlural` | no | Plural of `moduleWord` for the home page ("3 chapters", "All Chapters"). Default: `moduleWord` + "s" in English, `moduleWord` unchanged in other languages, "Modules" when `moduleWord` contains `{n}`. Not copied to `course.js`. |
 | `sources` | no | For `tools/check_sources.py`: `dir` to watch, folder names to `skip`, and regex `rules` mapping file paths to page ids (first match wins, case-insensitive). |
 | `style.noDash` | no | Validator warns about em/en dashes in visible text (for learners who asked for none). |
 | `shuffleQuiz` | no | `false` turns off runtime option shuffling (not recommended). |
