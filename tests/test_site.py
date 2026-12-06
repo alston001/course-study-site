@@ -1,0 +1,281 @@
+"""End-to-end checks for the skill's scaffold, validator and local chat server.
+
+    python -m unittest discover -s tests -v
+
+Needs Python 3.9+ and Node.js. Builds sites in a temporary folder (no network: vendor libraries are
+skipped) and starts the chat server on a free port. The Claude CLI is not needed.
+"""
+from __future__ import annotations
+
+import http.client
+import json
+import os
+import shutil
+import socket
+import subprocess
+import sys
+import tempfile
+import time
+import unittest
+from pathlib import Path
+
+REPO = Path(__file__).resolve().parent.parent
+SKILL = REPO / "skills" / "course-study-site"
+SCAFFOLD = SKILL / "scripts" / "scaffold.py"
+EXAMPLES = SKILL / "examples"
+NODE = shutil.which("node")
+
+
+def run(*args, cwd=None, check=True):
+    r = subprocess.run(list(args), cwd=cwd, capture_output=True, text=True, encoding="utf-8")
+    if check and r.returncode != 0:
+        raise AssertionError(f"{args} failed ({r.returncode}):\n{r.stdout}\n{r.stderr}")
+    return r
+
+
+def build(tmp: Path, spec: dict, name: str) -> Path:
+    course = tmp / name
+    course.mkdir()
+    spec_file = tmp / f"{name}.json"
+    spec_file.write_text(json.dumps(spec, ensure_ascii=False), encoding="utf-8")
+    run(sys.executable, str(SCAFFOLD), "init", str(course / "site"), "--spec", str(spec_file), "--no-vendor")
+    return course / "site"
+
+
+def example_spec() -> dict:
+    return json.loads((EXAMPLES / "spec_hist.json").read_text(encoding="utf-8"))
+
+
+class ScaffoldAndValidator(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.tmp = Path(tempfile.mkdtemp(prefix="css-test-"))
+
+    @classmethod
+    def tearDownClass(cls):
+        shutil.rmtree(cls.tmp, ignore_errors=True)
+
+    @unittest.skipUnless(NODE, "node not installed")
+    def test_example_site_validates(self):
+        site = build(self.tmp, example_spec(), "hist")
+        shutil.copy(EXAMPLES / "history-w01" / "w01.html", site / "modules" / "w01.html")
+        shutil.copy(EXAMPLES / "history-w01" / "w01.js", site / "data" / "w01.js")
+        r = run(NODE, str(site / "tools" / "validate.js"), check=False)
+        self.assertEqual(r.returncode, 0, r.stdout)
+        self.assertIn("0 error(s)", r.stdout)
+        w02 = (site / "modules" / "w02.html").read_text(encoding="utf-8")
+        self.assertIn('lang="en"', w02)
+        self.assertNotIn(b"\r", (site / "modules" / "w02.html").read_bytes())  # LF on every OS
+
+    @unittest.skipUnless(NODE, "node not installed")
+    def test_validator_rejects_unsafe_data(self):
+        site = build(self.tmp, example_spec(), "unsafe")
+        bad = "COURSE.register({ id: 'w01', quiz: [ { q: '<img src=x onerror=alert(1)>', options: ['a', 'b'], answer: 0, src: 's' } ] });"
+        (site / "data" / "w01.js").write_text(bad, encoding="utf-8")
+        r = run(NODE, str(site / "tools" / "validate.js"), check=False)
+        self.assertEqual(r.returncode, 1)
+        self.assertIn("event-handler", r.stdout)
+
+    @unittest.skipUnless(NODE, "node not installed")
+    def test_validator_checks_objectives_and_prereq(self):
+        spec = example_spec()
+        spec["modules"][2]["prereq"] = ["nope"]
+        site = build(self.tmp, spec, "objs")
+        data = ("COURSE.register({ id: 'w01', objectives: [ { id: 'o1', text: 't' } ],"
+                " quiz: [ { q: 'x', obj: 'o9', options: ['a', 'b'], answer: 0 } ] });")
+        (site / "data" / "w01.js").write_text(data, encoding="utf-8")
+        r = run(NODE, str(site / "tools" / "validate.js"), check=False)
+        self.assertIn('obj "o9" is not in', r.stdout)
+        self.assertIn('prereq "nope"', r.stdout)
+        self.assertIn("have no src", r.stdout)
+
+    def test_rtl_and_content_language(self):
+        spec = dict(example_spec(), id="ar", lang="ar", contentLang="en")
+        site = build(self.tmp, spec, "ar")
+        w02 = (site / "modules" / "w02.html").read_text(encoding="utf-8")
+        self.assertIn('<html lang="ar" dir="rtl"', w02)
+        self.assertIn('<article id="page" lang="en" dir="ltr"', w02)
+        review = (site / "review.html").read_text(encoding="utf-8")
+        self.assertNotIn('<article id="page" lang=', review)  # UI pages stay in the learner's language
+
+    def test_strings_for_other_languages(self):
+        site = build(self.tmp, dict(example_spec(), id="ja", lang="ja"), "ja")
+        run(sys.executable, str(SCAFFOLD), "strings", str(site), "--write")
+        text = (site / "course.js").read_text(encoding="utf-8")
+        cfg = json.loads(text.split("=", 1)[1].strip().rstrip(";"))
+        self.assertGreater(len(cfg["strings"]), 100)
+        self.assertIn("Not quite. The answer is {x}", cfg["strings"])
+        self.assertTrue(all(v == "" for v in cfg["strings"].values()))
+
+    def test_sync_with_spec_keeps_course_js_additions(self):
+        spec = dict(example_spec(), id="keep", lang="ja", aiNotice="AI notice text")
+        site = build(self.tmp, spec, "keep")
+        run(sys.executable, str(SCAFFOLD), "strings", str(site), "--write")
+        text = (site / "course.js").read_text(encoding="utf-8")
+        cfg = json.loads(text.split("=", 1)[1].strip().rstrip(";"))
+        cfg["strings"]["Glossary"] = "用語集"
+        (site / "course.js").write_text("window.COURSE_CONFIG = " + json.dumps(cfg, ensure_ascii=False) + ";\n", encoding="utf-8")
+        spec_file = self.tmp / "keep.json"
+        run(sys.executable, str(SCAFFOLD), "sync", str(site), "--spec", str(spec_file))
+        after = json.loads((site / "course.js").read_text(encoding="utf-8").split("=", 1)[1].strip().rstrip(";"))
+        self.assertEqual(after["strings"]["Glossary"], "用語集")
+        self.assertEqual(after["aiNotice"], "AI notice text")
+        self.assertTrue(list((site / "_backup").glob("*/course.js")))
+
+    @unittest.skipUnless(NODE, "node not installed")
+    def test_open_question_with_obj_needs_rubric(self):
+        site = build(self.tmp, example_spec(), "rubric")
+        data = ("COURSE.register({ id: 'w01', objectives: [ { id: 'o1', text: 't' } ],"
+                " quiz: [ { q: 'x', obj: 'o1', answer: 'y', src: 's' }, { q: 'old', retired: true, options: ['a', 'b'], answer: 0, src: 's', obj: 'o1' } ] });")
+        (site / "data" / "w01.js").write_text(data, encoding="utf-8")
+        r = run(NODE, str(site / "tools" / "validate.js"), check=False)
+        self.assertIn("cannot be scored", r.stdout)
+
+    def test_bad_language_tag_is_refused(self):
+        spec_file = self.tmp / "badlang.json"
+        spec_file.write_text(json.dumps(dict(example_spec(), lang="<script>")), encoding="utf-8")
+        r = run(sys.executable, str(SCAFFOLD), "init", str(self.tmp / "badlang"), "--spec", str(spec_file), "--no-vendor", check=False)
+        self.assertNotEqual(r.returncode, 0)
+
+    def test_broad_sources_dir_is_refused(self):
+        spec = dict(example_spec(), chat={"sourcesDir": str(Path.home())})
+        spec_file = self.tmp / "broad.json"
+        spec_file.write_text(json.dumps(spec), encoding="utf-8")
+        r = run(sys.executable, str(SCAFFOLD), "init", str(self.tmp / "broad" / "site"), "--spec", str(spec_file), "--no-vendor", check=False)
+        self.assertNotEqual(r.returncode, 0)
+        self.assertIn("sourcesDir", r.stdout)
+
+    def test_upgrade_keeps_content_and_backs_up(self):
+        site = build(self.tmp, example_spec(), "up")
+        app = site / "assets" / "app.js"
+        app.write_text("// old runtime\n", encoding="utf-8")
+        page = site / "modules" / "w01.html"
+        page.write_text("<p>my page</p>", encoding="utf-8")
+        r = run(sys.executable, str(SCAFFOLD), "upgrade", str(site))
+        self.assertIn("assets/app.js", r.stdout)
+        self.assertNotEqual(app.read_text(encoding="utf-8"), "// old runtime\n")
+        self.assertEqual(page.read_text(encoding="utf-8"), "<p>my page</p>")
+        backups = list((site / "_backup").glob("*/assets/app.js"))
+        self.assertEqual(len(backups), 1)
+        self.assertIn("already up to date", run(sys.executable, str(SCAFFOLD), "upgrade", str(site)).stdout)
+
+
+def free_port() -> int:
+    with socket.socket() as s:
+        s.bind(("127.0.0.1", 0))
+        return s.getsockname()[1]
+
+
+class ChatServer(unittest.TestCase):
+    """The server must only hand out site files, and only to the learner's own browser."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.tmp = Path(tempfile.mkdtemp(prefix="css-srv-"))
+        cls.site = build(cls.tmp, example_spec(), "srv")
+        (cls.site / "_notes").mkdir(exist_ok=True)
+        (cls.site / "_notes" / "brief.md").write_text("private", encoding="utf-8")
+        (cls.site / "secret.env").write_text("KEY=1", encoding="utf-8")
+        (cls.site.parent / "outside.txt").write_text("course file", encoding="utf-8")
+        cls.port = free_port()
+        env = dict(os.environ, STUDY_PORT=str(cls.port), CLAUDE_BIN=str(cls.tmp / "no-such-cli"))
+        cls.proc = subprocess.Popen([sys.executable, str(cls.site / "tools" / "chat_server.py"), "--no-browser"],
+                                    env=env, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        deadline = time.time() + 15
+        while time.time() < deadline:
+            try:
+                socket.create_connection(("127.0.0.1", cls.port), timeout=0.5).close()
+                break
+            except OSError:
+                time.sleep(0.2)
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.proc.terminate()
+        cls.proc.wait(timeout=10)
+        shutil.rmtree(cls.tmp, ignore_errors=True)
+
+    def req(self, method, path, headers=None, body=None):
+        c = http.client.HTTPConnection("127.0.0.1", self.port, timeout=10)
+        h = {"Host": f"localhost:{self.port}"}
+        h.update(headers or {})
+        c.putrequest(method, path, skip_host=True, skip_accept_encoding=True)
+        for k, v in h.items():
+            c.putheader(k, v)
+        c.endheaders(body)
+        r = c.getresponse()
+        data = r.read()
+        c.close()
+        return r.status, dict(r.getheaders()), data
+
+    def test_pages_are_served_with_csp(self):
+        status, headers, _ = self.req("GET", "/index.html")
+        self.assertEqual(status, 200)
+        self.assertIn("script-src 'self'", headers.get("Content-Security-Policy", ""))
+        self.assertEqual(headers.get("X-Content-Type-Options"), "nosniff")
+
+    def test_private_paths_are_hidden(self):
+        for path in ["/tools/chat_server.py", "/%74ools/chat_server.py", "/x/../tools/validate.js", "/Tools/validate.js",
+                     "/tools./validate.js", "/_notes/brief.md", "/%5Fnotes/brief.md", "/secret.env", "/assets/",
+                     "/../outside.txt", "/..%2foutside.txt", "/%2e%2e/outside.txt"]:
+            with self.subTest(path=path):
+                self.assertEqual(self.req("GET", path)[0], 404, path)
+
+    def test_other_sites_cannot_read_or_post(self):
+        status, _, _ = self.req("GET", "/course.js", {"Sec-Fetch-Site": "cross-site", "Sec-Fetch-Mode": "no-cors", "Sec-Fetch-Dest": "script"})
+        self.assertEqual(status, 403)
+        status, _, _ = self.req("GET", "/index.html", {"Sec-Fetch-Site": "cross-site", "Sec-Fetch-Mode": "navigate", "Sec-Fetch-Dest": "document"})
+        self.assertEqual(status, 200)
+        body = b'{"question":"hi"}'
+        status, _, _ = self.req("POST", "/api/chat", {"Sec-Fetch-Site": "cross-site", "Content-Type": "application/json",
+                                                      "X-Study-Chat": "1", "Content-Length": str(len(body))}, body)
+        self.assertEqual(status, 403)
+
+    def test_csp_hash_matches_crlf_pages(self):
+        # Pages saved with Windows line ends: browsers hash the script after turning CRLF into LF.
+        import base64, hashlib
+        script = "UI.ready(function () {\r\n  var x = 1;\r\n});\r\n"
+        html = '<!doctype html>\r\n<html><head></head><body><article id="page"></article>\r\n<script>' + script + '</script>\r\n</body></html>'
+        (self.site / "crlf.html").write_bytes(html.encode("utf-8"))
+        want = base64.b64encode(hashlib.sha256(script.replace("\r\n", "\n").encode()).digest()).decode()
+        _, headers, _ = self.req("GET", "/crlf.html")
+        self.assertIn(want, headers.get("Content-Security-Policy", ""))
+
+    def test_dns_rebinding_host_is_refused(self):
+        c = http.client.HTTPConnection("127.0.0.1", self.port, timeout=10)
+        c.putrequest("GET", "/index.html", skip_host=True)
+        c.putheader("Host", "evil.example")
+        c.endheaders()
+        self.assertEqual(c.getresponse().status, 403)
+        c.close()
+
+    def test_bad_content_length(self):
+        status, _, _ = self.req("POST", "/api/chat", {"Origin": f"http://localhost:{self.port}", "Content-Type": "application/json",
+                                                      "X-Study-Chat": "1", "Content-Length": "-1"})
+        self.assertEqual(status, 400)
+
+    def test_reply_language(self):
+        import importlib.util
+        spec = importlib.util.spec_from_file_location("cs_test", self.site / "tools" / "chat_server.py")
+        old = sys.argv
+        sys.argv = ["chat_server.py"]
+        try:
+            m = importlib.util.module_from_spec(spec)
+            spec.loader.exec_module(m)
+        finally:
+            sys.argv = old
+        self.assertTrue(m.reply_language("zh-Hans-CN").startswith("Simplified Chinese"))
+        self.assertTrue(m.reply_language("zh-Hant").startswith("Traditional Chinese"))
+        self.assertTrue(m.reply_language("ja").startswith("Japanese"))
+        self.assertEqual(m.reply_language("<b>"), "English (en)")
+
+    def test_health(self):
+        status, _, data = self.req("GET", "/api/health")
+        self.assertEqual(status, 200)
+        h = json.loads(data)
+        self.assertIn("cli", h)
+        self.assertIn("logged_in", h)
+
+
+if __name__ == "__main__":
+    unittest.main()

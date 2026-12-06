@@ -1,0 +1,8 @@
+__pycache__/
+*.pyc
+.DS_Store
+Thumbs.db
+_test/
+.claude/
+# vendor libraries are downloaded by scaffold.py, never committed
+**/assets/vendor/

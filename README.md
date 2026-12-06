@@ -1,0 +1,116 @@
+# course-study-site
+
+A Claude Code skill that turns your own course materials (slides, PDFs, readings, notebooks,
+lecture transcripts, notes) into an **offline interactive study website**, for courses in any
+field: STEM, computing, sciences, social sciences, humanities, languages, business, law,
+medicine, arts.
+
+Each module page goes from intuition to detail and includes:
+
+- worked examples with every step shown, then practice where the help fades step by step
+- interactive widgets that compute real results (sliders, simulations, sorters, timelines)
+- quizzes that explain why each option is right or wrong, scored on your first try, with the
+  source of every answer; missed questions come back for review on a spaced schedule
+- learning objectives that show what you have mastered and what to review again
+- spaced-repetition flashcards (Leitner boxes) and a merged glossary with hover definitions
+- a review page, a course map, and optional exam or oral-defense packs
+- a ⚑ button on every question, card and page to report mistakes, collected into one message
+  for Claude Code to check against your materials and fix
+- an optional **"Ask Claude" panel** that answers questions about the page you are reading,
+  using your own signed-in Claude Code with read-only access to your course folder
+
+The site is plain HTML. Double-click `index.html`; no build step, no internet needed after setup.
+
+**Any language.** The interface, the explanations and the tutor use the learner's language.
+English and Traditional Chinese are built in; for other languages Claude translates the interface
+text once while building the site. Right-to-left scripts (Arabic, Hebrew, Persian, Urdu) get a
+mirrored layout. The course itself can be in a different language from the learner's.
+
+**Accessible.** Keyboard navigation, screen-reader labels and live feedback, visible focus, and
+reduced motion when the system asks for it.
+
+## Install
+
+```sh
+npx skills add <owner>/course-study-site -g -a claude-code --copy
+```
+
+Or copy `skills/course-study-site/` into `~/.claude/skills/`. The skill adds **no hooks**.
+
+## Use
+
+In Claude Code, open your course folder and ask, for example:
+
+> Make a study site from this course. I have the final exam in three weeks.
+
+Claude interviews you briefly (background, goal, language, style), maps the sources, builds one
+pilot module for your feedback, then writes the rest and checks every page.
+
+## Requirements and cost
+
+| Need | Cost |
+|---|---|
+| Claude Code | Uses your Claude plan's usage (or API billing if you use an API key). Building a full course is a large job: expect a lot of usage. |
+| Python 3 | Free. Used by the scaffold script and the chat server. |
+| Node.js | Free. Used by the page validator. |
+| KaTeX 0.16.11, Mermaid 10.9.1 | Free (MIT). Downloaded once at setup and checked against pinned SHA-256 hashes. |
+| Tailscale (optional, phone access to the chat panel) | Free for personal use. |
+
+Video-only courses are not supported yet; use transcripts or subtitle files if you have them.
+
+## Keeping a site up to date
+
+Progress stays in your browser; export it to a file from the review page before switching browsers
+or computers. When the skill gets a new version, update an existing site's runtime without touching
+your pages:
+
+```sh
+python ~/.claude/skills/course-study-site/scripts/scaffold.py upgrade path/to/site
+```
+
+## Privacy and academic integrity
+
+- The site and your progress stay on your computer. The chat server only accepts your own
+  browser (phone access through Tailscale is opt-in), and Claude runs in Claude Code's restricted
+  mode: it can only read files inside your course folder. Questions you ask, and the files Claude
+  reads to answer them, are sent to Anthropic like any Claude conversation.
+- Generated sites contain your course content. Keep them private; do not publish them.
+- A site folder from someone else is code. Only run sites you built or trust.
+- The skill explains and quizzes; it does not write answers to graded work.
+- The content is written by AI and every page says so. Claude cites where each answer comes from
+  and a separate checking pass compares facts with your materials, but mistakes can remain: check
+  what matters against the sources, and report problems with ⚑.
+
+## Layout
+
+```
+skills/course-study-site/
+  SKILL.md        workflow Claude follows
+  references/     detailed guides (spec, sources, page recipes by field, components, quizzes, chat)
+  scripts/        scaffold.py (create / sync a site, fetch vendor libraries)
+  template/       the finished runtime: assets, tools (validator, chat server), page templates
+  examples/       a short sample module and the spec that built it
+tests/            end-to-end checks (python -m unittest discover -s tests), run by GitHub Actions
+```
+
+## License
+
+MIT. See [LICENSE](LICENSE).
+
+---
+
+## 中文說明
+
+這是一個 Claude Code 技能（skill），能把你自己的課程資料（投影片、PDF、閱讀材料、notebook、上課逐字稿、筆記）做成**可離線使用的互動學習網站**，適用各種領域的課程。
+
+- 每個單元：先講直覺再講細節，有完整步驟的例題（之後逐步放手讓你自己做）、會真的計算的互動元件、解釋每個選項的測驗、間隔重複記憶卡（spaced repetition）和術語表。
+- 測驗只算第一次作答，每題標示答案出自哪份教材；答錯的題目會按間隔排回複習。學習目標會顯示哪些已經掌握、哪些要再複習。
+- 每題、每張卡和每一頁都有 ⚑ 回報按鈕，回報會整理成一段訊息，貼給 Claude Code 對照教材修正。
+- 支援任何語言：介面、解說和聊天都用學習者的語言（英文和繁體中文內建，其他語言建站時翻譯一次），阿拉伯文等從右到左的文字會自動鏡像排版。也支援鍵盤操作和螢幕閱讀器。
+- 可選的「問 Claude」側欄：用你自己登入的 Claude Code，唯讀地查你的課程資料回答問題。
+- 安裝：`npx skills add <owner>/course-study-site -g -a claude-code --copy`，或把 `skills/course-study-site/` 複製到 `~/.claude/skills/`。不會加入任何 hook。
+- 費用：Claude Code 會用掉你方案的額度（做整門課用量不小）；Python、Node.js、KaTeX、Mermaid、Tailscale 個人版都免費。
+- 目前不支援純影片課程（有逐字稿或字幕檔就可以）。
+- 不會替你寫要交的作業答案。
+- 內容是 AI 寫的，每頁都會註明；重要的內容請對照出處。學習進度可以在複習頁匯出成檔案備份；技能更新後用 `scaffold.py upgrade` 更新舊網站，不會動到你的內容。
+- 隱私與安全：網站和學習進度只存在你的電腦。聊天只接受你自己的瀏覽器（手機連線要自己開啟），Claude 只能讀課程資料夾裡的檔案；你的問題和它讀到的檔案會傳給 Anthropic。生成的網站含課程內容，請勿公開；別人給的網站資料夾等於程式，只執行你信任的。

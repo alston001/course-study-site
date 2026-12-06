@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en" data-root="../" data-module="w01">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Age of Revolutions</title>
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/style.css">
+<script src="../assets/vendor/katex/katex.min.js" defer></script>
+<script src="../assets/vendor/katex/contrib/auto-render.min.js" defer></script>
+<script src="../assets/vendor/mermaid.min.js" defer></script>
+<script src="../course.js"></script>
+<script src="../assets/app.js"></script>
+<script src="../data/w01.js"></script>
+</head>
+<body>
+<article id="page">
+
+<header class="module-hero">
+  <div class="kicker">WEEK 1</div>
+  <h1>The Age of Revolutions</h1>
+  <p class="lead">Why, between 1775 and 1830, people on both sides of the Atlantic stopped accepting that kings ruled by right.</p>
+  <div class="meta"><span class="chip accent">⏱ about 50 min</span><span class="chip">Before this: none</span></div>
+</header>
+
+<div class="objectives"><h3>After this page you can…</h3>
+<ul><li>Put the American, French and Haitian revolutions in order and say what linked them.</li><li>Explain <span class="term" data-en="Popular sovereignty">popular sovereignty</span> in one sentence.</li></ul></div>
+
+<h2 id="why">Why It Matters</h2>
+<p>Almost every constitution today begins by saying where power comes from. Before this period, the usual answer was God or inheritance; after it, the answer became "the people".</p>
+<div class="box intuition"><p>Think of a club whose president says the job is his because his father had it. One day the members vote him out. The rules did not change much; the idea of who owns the club did.</p></div>
+
+<h2 id="timeline">Three Revolutions in Order</h2>
+<ol class="timeline">
+  <li><b>1776</b> American colonies declare independence from Britain.</li>
+  <li><b>1789</b> The French Revolution begins; the Declaration of the Rights of Man follows in August.</li>
+  <li><b>1791</b> Enslaved people in Saint-Domingue rise up, leading to Haitian independence in 1804.</li>
+</ol>
+<div class="box source"><p>"Men are born and remain free and equal in rights."</p><p class="src">Declaration of the Rights of Man, 1789, Article 1</p></div>
+<div class="box warning"><p>The French Revolution did not start in 1793. That is the Terror, a later and more violent phase.</p></div>
+
+<div class="widget" id="w-order">
+  <div class="w-title">🕹️ Put the events in order</div>
+  <p class="w-hint">Click the events from earliest to latest.</p>
+  <div class="w-body"></div>
+</div>
+
+<h2 id="check">Check Yourself</h2>
+<div class="quiz" data-set="1"></div>
+
+<h2 id="cards">Flashcards</h2>
+<div class="flashcards"></div>
+
+<div class="box recap"><p>Three revolutions in fifteen years spread one idea: power belongs to the people, not to a crown.</p></div>
+</article>
+<script>
+UI.ready(function () {
+  var w = UI.$('#w-order .w-body');
+  var events = [['Declaration of Independence', 1776], ['Storming of the Bastille', 1789], ['Saint-Domingue uprising', 1791], ['Haitian independence', 1804]];
+  var picked = [];
+  var out = UI.el('p', { class: 'w-hint' });
+  function draw() {
+    w.innerHTML = '';
+    var row = UI.el('div', { style: 'display:flex;flex-wrap:wrap;gap:6px' });
+    events.slice().sort(function (a, b) { return a[0].localeCompare(b[0]); }).forEach(function (e) {
+      var used = picked.indexOf(e) >= 0;
+      row.appendChild(UI.el('button', { class: 'btn small' + (used ? ' primary' : ''), disabled: used ? '' : null, onclick: function () { picked.push(e); check(); draw(); } }, e[0]));
+    });
+    w.appendChild(row); w.appendChild(out);
+    w.appendChild(UI.el('button', { class: 'btn small', onclick: function () { picked = []; out.textContent = ''; draw(); } }, 'Reset'));
+  }
+  function check() {
+    var ok = picked.every(function (e, i) { return i === 0 || picked[i - 1][1] <= e[1]; });
+    out.textContent = picked.map(function (e) { return e[0] + ' (' + e[1] + ')'; }).join(' → ') + (ok ? (picked.length === events.length ? '  ✓ all in order' : '') : '  ✗ out of order, press Reset');
+  }
+  draw();
+});
+</script>
+</body>
+</html>

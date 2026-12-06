@@ -1,0 +1,19 @@
+{
+  "id": "hist101",
+  "title": "HIST 101",
+  "title_long": "Modern World History",
+  "tagline": "From the age of revolutions to the Cold War, one module per week.",
+  "kicker": "HIST 101 · Modern World History",
+  "lang": "en",
+  "moduleWord": "Week",
+  "moduleLabel": "W",
+  "modules": [
+    {"id": "w01", "title": "The Age of Revolutions", "desc": "1776, 1789 and the idea that people can remake a state."},
+    {"id": "w02", "prereq": ["w01"], "title": "Industrialization", "desc": "Steam, factories and who paid the price."},
+    {"id": "w03", "title": "Empire and Resistance", "desc": "Why Europe expanded, and how the colonized pushed back."}
+  ],
+  "chat": {"sourcesDir": "..", "port": 8766},
+  "sources": {"dir": "..", "rules": [{"match": "week0?1", "pages": ["w01"]}]},
+  "style": {"noDash": false},
+  "chatPrompt": {"learner": "- First-year undergraduate, no history background.", "sources": "lecture slides (PDF) and weekly readings.", "styleRules": ["Quote primary sources sparingly and name them."]}
+}
