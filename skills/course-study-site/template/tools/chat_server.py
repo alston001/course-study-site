@@ -464,6 +464,10 @@ def main():
             print(say("signed in" if ok else "not signed in", "已登入" if ok else "尚未登入"), "\n" + text)
         return 0
     servers = [ThreadingHTTPServer(("127.0.0.1", PORT), Handler)]
+    # Answer requests at once: the checks below can take seconds (Tailscale, the Claude Code version),
+    # and the browser may already be asking for the page.
+    main_thread = threading.Thread(target=servers[0].serve_forever, daemon=True)
+    main_thread.start()
     url = f"http://localhost:{PORT}/index.html"
     print(say("Study site running at:", "學習網站已啟動："), url)
     phone = (args.phone or CHAT.get("phone") is True) and not args.local_only
@@ -499,7 +503,8 @@ def main():
     for extra in servers[1:]:
         threading.Thread(target=extra.serve_forever, daemon=True).start()
     try:
-        servers[0].serve_forever()
+        while main_thread.is_alive():
+            main_thread.join(0.5)  # a timed join keeps Ctrl+C working on Windows
     except KeyboardInterrupt:
         pass
     return 0

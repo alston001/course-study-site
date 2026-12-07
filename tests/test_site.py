@@ -238,10 +238,14 @@ class ChatServer(unittest.TestCase):
         env = dict(os.environ, STUDY_PORT=str(cls.port), CLAUDE_BIN=str(cls.tmp / "no-such-cli"))
         cls.proc = subprocess.Popen([sys.executable, str(cls.site / "tools" / "chat_server.py"), "--no-browser"],
                                     env=env, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-        deadline = time.time() + 15
+        # Wait for an HTTP answer, not just an open port.
+        deadline = time.time() + 30
         while time.time() < deadline:
             try:
-                socket.create_connection(("127.0.0.1", cls.port), timeout=0.5).close()
+                c = http.client.HTTPConnection("127.0.0.1", cls.port, timeout=2)
+                c.request("GET", "/index.html", headers={"Host": f"localhost:{cls.port}"})
+                c.getresponse().read()
+                c.close()
                 break
             except OSError:
                 time.sleep(0.2)
