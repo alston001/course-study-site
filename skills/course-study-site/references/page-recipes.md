@@ -31,7 +31,8 @@ Section shape: **intuition → worked example with small real numbers → formul
 - Fade the help: one fully worked example, then a second where the learner does the last step
   (`.step.try`), then a practice problem with only the answer in a `<details>`.
 - Derivations: one step per line, each with a short reason ("divide both sides by n").
-- Widgets: sliders that change parameters and redraw a plot (`UI.line`, `UI.scatter`), calculators
+- Widgets: sliders that change parameters and redraw a plot (`UI.line`, `UI.scatter`; for data
+  summaries `UI.histogram`, `UI.boxplot`, `UI.dotplot`), calculators
   that recompute a result, sampling/simulation buttons (draw 100 samples, show the histogram).
 - Quiz: compute-a-value items (numeric options built from typical mistakes), "which formula applies",
   interpret-a-graph items, plus open "explain why" questions.

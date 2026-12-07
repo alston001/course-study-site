@@ -66,6 +66,9 @@ class ScaffoldAndValidator(unittest.TestCase):
         w02 = (site / "modules" / "w02.html").read_text(encoding="utf-8")
         self.assertIn('lang="en"', w02)
         self.assertNotIn(b"\r", (site / "modules" / "w02.html").read_bytes())  # LF on every OS
+        self.assertNotIn(b"\r", (site / "course.js").read_bytes())
+        run(sys.executable, str(site / "tools" / "check_sources.py"), "--accept")
+        self.assertNotIn(b"\r", (site / "tools" / "sources_manifest.json").read_bytes())
 
     @unittest.skipUnless(NODE, "node not installed")
     def test_validator_rejects_unsafe_data(self):
@@ -171,6 +174,19 @@ class ScaffoldAndValidator(unittest.TestCase):
         text = (site / "tools" / "chat_system_prompt.md").read_text(encoding="utf-8")
         self.assertIn("`../site/modules/*.html`", text)
         self.assertNotIn(str(self.tmp), text)
+
+    def test_demo_uses_current_runtime(self):
+        # After changing template/, refresh the demo: scaffold.py upgrade demo/statistics/site
+        demo = REPO / "demo" / "statistics" / "site"
+        if not demo.exists():
+            self.skipTest("no demo")
+        tpl = SKILL / "template"
+        for rel in ("assets/app.js", "assets/chat.js", "assets/style.css", "assets/chat.css",
+                    "tools/validate.js", "tools/chat_server.py", "tools/check_sources.py"):
+            self.assertEqual((tpl / rel).read_bytes(), (demo / rel).read_bytes(), rel)
+        if NODE:
+            r = run(NODE, str(demo / "tools" / "validate.js"), check=False)
+            self.assertIn("0 error(s), 0 warning(s)", r.stdout)
 
     def test_bad_language_tag_is_refused(self):
         spec_file = self.tmp / "badlang.json"

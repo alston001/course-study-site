@@ -126,7 +126,7 @@ def save_config(site: Path, cfg: dict) -> None:
     (site / "course.js").write_text(
         "// Course settings, read by assets/app.js, assets/chat.js and tools/*.\n"
         "// Keep the object valid JSON (double quotes, no trailing commas): the Python tools parse it.\n"
-        "window.COURSE_CONFIG = " + body + ";\n", encoding="utf-8")
+        "window.COURSE_CONFIG = " + body + ";\n", encoding="utf-8", newline="\n")
 
 
 def read_config(site: Path) -> dict:

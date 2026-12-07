@@ -79,7 +79,7 @@ def main() -> None:
         pass
     current = scan()
     if "--accept" in sys.argv or not MANIFEST.exists():
-        MANIFEST.write_text(json.dumps(current, ensure_ascii=False, indent=1), encoding="utf-8")
+        MANIFEST.write_text(json.dumps(current, ensure_ascii=False, indent=1) + "\n", encoding="utf-8", newline="\n")
         print(say(f"Recorded {len(current)} source files as the new baseline.", f"已記錄 {len(current)} 個來源檔案為新基準。"))
         return
     old = json.loads(MANIFEST.read_text(encoding="utf-8"))

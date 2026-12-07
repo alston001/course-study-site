@@ -253,6 +253,126 @@
     return s;
   };
 
+  /* ---------- statistics charts. They only draw: compute bins, quartiles and fences yourself with the
+   * course's own method (methods differ between textbooks and software) and pass the numbers in. ---------- */
+  function niceTicks(lo, hi, want) {
+    if (!(hi > lo)) { hi = lo + 1; }
+    var raw = (hi - lo) / (want || 5), mag = Math.pow(10, Math.floor(Math.log(raw) / Math.LN10)), r = raw / mag;
+    var step = (r < 1.5 ? 1 : r < 3 ? 2 : r < 7 ? 5 : 10) * mag;
+    var out = [], start = Math.ceil(lo / step - 1e-9) * step;
+    for (var v = start; v <= hi + step * 1e-9; v += step) out.push(Math.round(v / step) * step);
+    return out;
+  }
+  function xAxis(s, sx, ticks, y, W, m, o) {
+    s.appendChild(UI.svg('line', { class: 'axis', x1: m.l, y1: y, x2: W - m.r, y2: y, stroke: 'var(--border)' }));
+    ticks.forEach(function (t) {
+      s.appendChild(UI.svg('line', { x1: sx(t), y1: y, x2: sx(t), y2: y + 4, stroke: 'var(--border)' }));
+      s.appendChild(UI.svg('text', { x: sx(t), y: y + 16, 'font-size': 11, 'text-anchor': 'middle', class: 'muted', text: o.fmt ? o.fmt(t) : UI.fmt(t, 2) }));
+    });
+    if (o.xlab) s.appendChild(UI.svg('text', { x: (W + m.l - m.r) / 2, y: y + 34, 'font-size': 13, 'text-anchor': 'middle', text: o.xlab }));
+  }
+  function marksAt(s, sx, marks, top, bottom) {
+    (marks || []).forEach(function (mk) {
+      s.appendChild(UI.svg('line', { x1: sx(mk.x), y1: top, x2: sx(mk.x), y2: bottom, stroke: mk.color || 'var(--muted)', 'stroke-dasharray': '4 3' }));
+      if (mk.label) s.appendChild(UI.svg('text', { x: sx(mk.x) + 4, y: top + 11, 'font-size': 11.5, style: 'fill:' + (mk.color || 'var(--muted)'), text: mk.label }));
+    });
+  }
+
+  /* histogram. bins: [{from, to, count}] in order (touching bars); o.relative: heights as count/n;
+   * o.polygon: frequency polygon through the midpoints, closed at zero one bin width beyond each end. */
+  UI.histogram = function (container, bins, o) {
+    container = typeof container === 'string' ? UI.$(container) : container; o = o || {};
+    var W = o.width || 640, H = o.height || 300, m = { l: 52, r: 16, t: 14, b: o.xlab ? 50 : 32 };
+    var n = UI.sum(bins.map(function (b) { return b.count; })) || 1;
+    var val = function (b) { return o.relative ? b.count / n : b.count; };
+    var x0 = bins[0].from, x1 = bins[bins.length - 1].to, w = bins[0].to - bins[0].from;
+    if (o.polygon) { x0 -= w; x1 += w; }
+    var top = Math.max.apply(null, bins.map(val).concat([o.relative ? 0.01 : 1])) * 1.1;
+    var sx = function (x) { return m.l + (x - x0) / (x1 - x0) * (W - m.l - m.r); };
+    var sy = function (y) { return H - m.b - y / top * (H - m.t - m.b); };
+    var s = UI.svg('svg', { viewBox: '0 0 ' + W + ' ' + H, width: '100%', role: 'img' });
+    niceTicks(0, top, 4).forEach(function (t) {
+      s.appendChild(UI.svg('line', { x1: m.l, y1: sy(t), x2: W - m.r, y2: sy(t), stroke: 'var(--border)', opacity: 0.4 }));
+      s.appendChild(UI.svg('text', { x: m.l - 6, y: sy(t) + 4, 'font-size': 11, 'text-anchor': 'end', class: 'muted', text: UI.fmt(t, 3) }));
+    });
+    bins.forEach(function (b, i) {
+      var r = UI.svg('rect', { x: sx(b.from), y: sy(val(b)), width: Math.max(0, sx(b.to) - sx(b.from)), height: Math.max(0, sy(0) - sy(val(b))), fill: b.color || o.color || 'var(--c1)', 'fill-opacity': 0.75, stroke: 'var(--surface)', 'stroke-width': 1 });
+      r.appendChild(UI.svg('title', { text: UI.fmt(b.from, 3) + ' to ' + UI.fmt(b.to, 3) + ': ' + (o.relative ? UI.fmt(val(b), 3) : b.count) }));
+      s.appendChild(r);
+      if (o.showValues !== false && b.count) s.appendChild(UI.svg('text', { x: (sx(b.from) + sx(b.to)) / 2, y: sy(val(b)) - 4, 'font-size': 11, 'text-anchor': 'middle', class: 'muted', text: o.relative ? UI.fmt(val(b), 2) : String(b.count) }));
+    });
+    if (o.polygon) {
+      var pts = [[bins[0].from - w / 2, 0]].concat(bins.map(function (b) { return [(b.from + b.to) / 2, val(b)]; }), [[bins[bins.length - 1].to + w / 2, 0]]);
+      s.appendChild(UI.svg('path', { d: pts.map(function (p, k) { return (k ? 'L' : 'M') + sx(p[0]).toFixed(1) + ',' + sy(p[1]).toFixed(1); }).join(' '), fill: 'none', stroke: o.polygonColor || 'var(--c2)', 'stroke-width': 2.5 }));
+      pts.forEach(function (p) { s.appendChild(UI.svg('circle', { cx: sx(p[0]), cy: sy(p[1]), r: 3, fill: o.polygonColor || 'var(--c2)' })); });
+    }
+    var edges = o.ticks || bins.map(function (b) { return b.from; }).concat([bins[bins.length - 1].to]);
+    xAxis(s, sx, edges, sy(0), W, m, o);
+    marksAt(s, sx, o.marks, m.t, sy(0));
+    if (o.ylab) s.appendChild(UI.svg('text', { x: 14, y: (H - m.b + m.t) / 2, 'font-size': 13, 'text-anchor': 'middle', transform: 'rotate(-90 14 ' + (H - m.b + m.t) / 2 + ')', text: o.ylab }));
+    container.innerHTML = ''; container.classList.add('chart'); container.appendChild(s);
+    return s;
+  };
+
+  /* box plots on one shared axis. rows: [{label, min, q1, median, q3, max, outliers?: [..], color?}].
+   * Whiskers go to min and max as given: pass the most extreme non-outlier values there if the course
+   * draws outliers separately. o.marks: [{x, label}] for fences or a mean. */
+  UI.boxplot = function (container, rows, o) {
+    container = typeof container === 'string' ? UI.$(container) : container; o = o || {};
+    var lw = rows.some(function (r) { return r.label; }) ? (o.labelWidth || 90) : 16;
+    var rowH = o.rowH || 54, W = o.width || 640, m = { l: lw, r: 18, t: 12, b: o.xlab ? 50 : 32 };
+    var H = m.t + rows.length * rowH + m.b;
+    var all = [].concat.apply([], rows.map(function (r) { return [r.min, r.max].concat(r.outliers || []); })).concat((o.marks || []).map(function (k) { return k.x; }));
+    var lo = o.xmin != null ? o.xmin : Math.min.apply(null, all), hi = o.xmax != null ? o.xmax : Math.max.apply(null, all);
+    var ticks = niceTicks(lo, hi, 6); lo = Math.min(lo, ticks[0]); hi = Math.max(hi, ticks[ticks.length - 1]);
+    var sx = function (x) { return m.l + (x - lo) / ((hi - lo) || 1) * (W - m.l - m.r); };
+    var s = UI.svg('svg', { viewBox: '0 0 ' + W + ' ' + H, width: '100%', role: 'img' });
+    rows.forEach(function (r, i) {
+      var cy = m.t + i * rowH + rowH / 2, h = Math.min(30, rowH * 0.55), c = r.color || UI.color(i);
+      if (r.label) s.appendChild(UI.svg('text', { x: lw - 8, y: cy + 4, 'font-size': 13, 'text-anchor': 'end', text: r.label }));
+      s.appendChild(UI.svg('line', { x1: sx(r.min), y1: cy, x2: sx(r.q1), y2: cy, stroke: c, 'stroke-width': 2 }));
+      s.appendChild(UI.svg('line', { x1: sx(r.q3), y1: cy, x2: sx(r.max), y2: cy, stroke: c, 'stroke-width': 2 }));
+      [r.min, r.max].forEach(function (v) { s.appendChild(UI.svg('line', { x1: sx(v), y1: cy - h / 4, x2: sx(v), y2: cy + h / 4, stroke: c, 'stroke-width': 2 })); });
+      var box = UI.svg('rect', { x: sx(r.q1), y: cy - h / 2, width: Math.max(1, sx(r.q3) - sx(r.q1)), height: h, fill: c, 'fill-opacity': 0.18, stroke: c, 'stroke-width': 2, rx: 2 });
+      box.appendChild(UI.svg('title', { text: 'min ' + UI.fmt(r.min) + ', Q1 ' + UI.fmt(r.q1) + ', median ' + UI.fmt(r.median) + ', Q3 ' + UI.fmt(r.q3) + ', max ' + UI.fmt(r.max) }));
+      s.appendChild(box);
+      s.appendChild(UI.svg('line', { x1: sx(r.median), y1: cy - h / 2, x2: sx(r.median), y2: cy + h / 2, stroke: c, 'stroke-width': 3 }));
+      (r.outliers || []).forEach(function (v) { s.appendChild(UI.svg('circle', { cx: sx(v), cy: cy, r: 4, fill: 'none', stroke: c, 'stroke-width': 2 })); });
+    });
+    xAxis(s, sx, ticks, H - m.b + 6, W, m, o);
+    marksAt(s, sx, o.marks, m.t, H - m.b + 6);
+    container.innerHTML = ''; container.classList.add('chart'); container.appendChild(s);
+    return s;
+  };
+
+  /* dot plot: one dot per value, equal values stacked. values: numbers; o.step: round values to this
+   * before stacking (default: exact values); o.highlight(v, i) -> true draws that dot in o.highlightColor. */
+  UI.dotplot = function (container, values, o) {
+    container = typeof container === 'string' ? UI.$(container) : container; o = o || {};
+    var W = o.width || 640, r = o.r || 5, m = { l: 20, r: 20, t: 12, b: o.xlab ? 50 : 32 };
+    var key = function (v) { return o.step ? Math.round(v / o.step) * o.step : v; };
+    var stacks = {}, maxStack = 1;
+    values.forEach(function (v) { var k = key(v); stacks[k] = (stacks[k] || 0) + 1; if (stacks[k] > maxStack) maxStack = stacks[k]; });
+    var H = Math.max(o.height || 0, m.t + maxStack * (2 * r + 2) + 14 + m.b);
+    var all = values.concat((o.marks || []).map(function (k) { return k.x; }));
+    var lo = o.xmin != null ? o.xmin : Math.min.apply(null, all), hi = o.xmax != null ? o.xmax : Math.max.apply(null, all);
+    var ticks = niceTicks(lo, hi, 6); lo = Math.min(lo, ticks[0]); hi = Math.max(hi, ticks[ticks.length - 1]);
+    var sx = function (x) { return m.l + (x - lo) / ((hi - lo) || 1) * (W - m.l - m.r); };
+    var base = H - m.b, s = UI.svg('svg', { viewBox: '0 0 ' + W + ' ' + H, width: '100%', role: 'img' });
+    var seen = {};
+    values.forEach(function (v, i) {
+      var k = key(v); seen[k] = (seen[k] || 0) + 1;
+      var hit = o.highlight && o.highlight(v, i);
+      var dot = UI.svg('circle', { cx: sx(k), cy: base - 4 - r - (seen[k] - 1) * (2 * r + 2), r: r, fill: hit ? (o.highlightColor || 'var(--c2)') : (o.color || 'var(--c1)'), opacity: 0.9 });
+      dot.appendChild(UI.svg('title', { text: UI.fmt(v, 4) }));
+      s.appendChild(dot);
+    });
+    xAxis(s, sx, ticks, base, W, m, o);
+    marksAt(s, sx, o.marks, m.t, base);
+    container.innerHTML = ''; container.classList.add('chart'); container.appendChild(s);
+    return s;
+  };
+
   /* simple HTML table */
   UI.table = function (container, header, rows) {
     container = typeof container === 'string' ? UI.$(container) : container;

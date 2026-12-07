@@ -70,7 +70,8 @@ Only `python` gets highlighting; other languages show plain text.
 
 **Diagrams**: `<div class="mermaid">flowchart LR …</div>` (quote labels: `A["text"]`), or inline SVG
 using CSS variables (`var(--c1)`…`var(--c6)`, `var(--text)`, `var(--border)`) so dark mode works.
-Put hand-built SVG charts (histograms, box plots, dot plots) inside `<div class="chart">`: it gives
+The statistics charts only draw: compute bins, quartiles, fences and outliers yourself with the
+course's method and pass the numbers in. Put any hand-built SVG chart inside `<div class="chart">`: it gives
 `<text>` the page's text colour and font, `.axis` lines the border colour, and `.muted` the muted
 colour, in both themes.
 
@@ -110,6 +111,9 @@ and make sure it cannot throw (test the logic with node if unsure).
 | `UI.line(el, [{name, points:[[x,y]...], dash?}], {xlab, ylab, dots, marks:[{x,label}], xmin…})` | Line chart. |
 | `UI.scatter(el, [{x, y, label, group}], {origin, arrows:[[i,j]], xlab, ylab})` | Scatter / vectors. |
 | `UI.heatmap(el, matrix, {rows, cols, min, max, fmt})` | Heatmap (confusion matrix, attention, correlation). |
+| `UI.histogram(el, [{from, to, count}], {relative, polygon, xlab, ylab, marks:[{x,label}], ticks})` | Histogram with touching bars; `relative` plots count/n, `polygon` adds a frequency polygon through the midpoints. |
+| `UI.boxplot(el, [{label, min, q1, median, q3, max, outliers?}], {xlab, xmin, xmax, marks})` | One or more box plots on a shared axis (compare groups). Whiskers go to `min`/`max` as given. |
+| `UI.dotplot(el, values, {step, xlab, highlight(v,i), marks})` | Dot plot; equal values stack (`step` rounds first). |
 | `UI.table(el, header, rows)` | HTML table (cells may contain HTML). |
 | `UI.tokens(el, items, {colorBy})` | Coloured chips (tokens, categories, sorted items). |
 | `UI.fmt(x, digits)`, `UI.sum`, `UI.mean`, `UI.softmax(arr, T)`, `UI.dot`, `UI.cosine` | Small math helpers. |

@@ -6,3 +6,5 @@ _test/
 .claude/
 # vendor libraries are downloaded by scaffold.py, never committed
 **/assets/vendor/
+# scaffold.py upgrade keeps old runtime files here
+**/_backup/
