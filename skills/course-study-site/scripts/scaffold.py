@@ -131,10 +131,11 @@ def write_config(site: Path, spec: dict) -> None:
 
 def save_config(site: Path, cfg: dict) -> None:
     body = json.dumps(cfg, ensure_ascii=False, indent=2)
-    (site / "course.js").write_text(
+    # write_bytes, not write_text(newline=): that argument needs Python 3.10, and macOS ships 3.9
+    (site / "course.js").write_bytes((
         "// Course settings, read by assets/app.js, assets/chat.js and tools/*.\n"
         "// Keep the object valid JSON (double quotes, no trailing commas): the Python tools parse it.\n"
-        "window.COURSE_CONFIG = " + body + ";\n", encoding="utf-8", newline="\n")
+        "window.COURSE_CONFIG = " + body + ";\n").encode("utf-8"))
 
 
 def read_config(site: Path) -> dict:
@@ -300,7 +301,7 @@ def fill_prompt(site: Path, spec: dict) -> None:
                 .replace("{{SOURCES_SUMMARY}}", cp.get("sources", "lecture files, readings and notes in this folder."))
                 .replace("{{SITE_REL}}", site_rel)
                 .replace("{{STYLE_RULES}}", "\n".join(f"- {r}" for r in rules)))
-    p.write_text(text, encoding="utf-8", newline="\n")
+    p.write_bytes(text.encode("utf-8"))
 
 
 def fetch(url: str) -> bytes:
