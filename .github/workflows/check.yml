@@ -13,21 +13,37 @@ jobs:
       fail-fast: false
       matrix:
         os: [ubuntu-latest, windows-latest, macos-latest]
-        # 3.9: the oldest supported, and what macOS ships as /usr/bin/python3
-        python: ["3.9", "3.13"]
+        python: ["3.13"]
+        include:
+          # The oldest supported Python. setup-python has no 3.9 for the newest Ubuntu or for
+          # Apple-silicon macOS, so Linux uses 24.04 and macOS uses its own /usr/bin/python3
+          # (3.9, the one Mac users have without installing anything).
+          - os: ubuntu-24.04
+            python: "3.9"
+          - os: windows-latest
+            python: "3.9"
+          - os: macos-latest
+            python: system
     runs-on: ${{ matrix.os }}
+    env:
+      PY: ${{ matrix.python == 'system' && '/usr/bin/python3' || 'python' }}
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-python@v7
+        if: matrix.python != 'system'
         with:
           python-version: ${{ matrix.python }}
       - uses: actions/setup-node@v7
         with:
           node-version: "24"
+      - name: Python version
+        shell: bash
+        run: $PY --version
       - name: Syntax
         shell: bash
         run: |
-          python -m py_compile skills/course-study-site/scripts/scaffold.py skills/course-study-site/template/tools/*.py
+          $PY -m py_compile skills/course-study-site/scripts/scaffold.py skills/course-study-site/template/tools/*.py
           for f in skills/course-study-site/template/assets/*.js skills/course-study-site/template/tools/validate.js skills/course-study-site/examples/history-w01/w01.js; do node --check "$f"; done
       - name: Tests (scaffold, validator, chat server)
-        run: python -m unittest discover -s tests -v
+        shell: bash
+        run: $PY -m unittest discover -s tests -v
