@@ -1,0 +1,50 @@
+# Roadmap
+
+What is planned, what is waiting on a decision, and what was decided against. Suggestions are
+welcome as issues.
+
+## Waiting on a decision
+- **Lite mode.** A smaller setup for learners who want less. It is not yet decided whether this
+  means quizzes and flashcards only, no chat panel and no Python, or something else.
+- **Tutoring ideas to try first.** These are candidates only, to be tried on a real course before
+  any of them become part of the skill:
+  - a Socratic tutor mode for the chat panel;
+  - a per-concept error log that feeds review;
+  - a learning graph of concepts with quiz targets by Bloom level.
+
+## Later, if there is demand
+- **Video-only courses.** The free route would be ffmpeg, yt-dlp and faster-whisper (captions
+  first, transcription when there are none). It is deferred because CPU transcription takes about
+  three times the video's length.
+- **A second demo in a non-STEM field.** For example OpenStax *Introduction to Intellectual
+  Property*, which is CC BY.
+- **Screenshots in the README and a first tagged release.**
+
+## Decided against
+- **A separate Gemini CLI (now Antigravity CLI) connector.** Google replaced Gemini CLI with
+  Antigravity CLI in June 2026; free sign-in no longer works and it needs a paid key, and its
+  read-only limits are unverified. Gemini works through the OpenAI-compatible mode instead
+  (`https://generativelanguage.googleapis.com/v1beta/openai` with a Google AI Studio key).
+- **Porting the validator from Node.js to Python.** The validator also syntax-checks every page's
+  inline JavaScript, which needs a JavaScript engine, so learners would still need Node.js.
+- **Dependencies that upload course material or install global hooks.** The skill adds no hooks
+  and keeps the site on the learner's computer.
+
+## Done recently
+- **Other AI providers for the chat panel.** `chat.provider: "openai"` works with any
+  OpenAI-compatible API (OpenAI, Google Gemini, OpenRouter, Groq) and free local models (Ollama,
+  LM Studio). These cannot read files, so the server searches the course folder and sends the
+  best-matching passages with each question. The key stays in an environment variable.
+- Demo site from OpenStax *Statistics*, chapters 1 to 3, online at
+  https://alston001.github.io/course-study-site/
+- Chart helpers for statistics courses (histogram, box plot, dot plot).
+- Validator checks found while building the demo: dashes in data files, leftover placeholders,
+  terms defined only in another module, and objectives with too few questions.
+
+---
+
+## 中文摘要
+- **已完成**：聊天框支援其他 AI。任何 OpenAI 相容 API（OpenAI、Gemini、OpenRouter、Groq）和免費的本機模型（Ollama、LM Studio），由伺服器搜尋教材、挑出相關段落一起送出；API key 放在環境變數。
+- **待決定**：精簡模式的範圍；三個教學點子（引導式提問的 tutor、各觀念錯誤紀錄、學習地圖與認知層次），要先在真實課程試用。
+- **之後再說**：純影片課程、非 STEM 的第二個示範站、README 截圖與第一個正式版本。
+- **決定不做**：另做 Gemini CLI（已改名 Antigravity CLI，免費登入失效、需付費金鑰）的連接，改用 OpenAI 相容模式接 Gemini；把驗證工具改寫成 Python（檢查頁面裡的 JavaScript 還是需要 Node）；會上傳教材或安裝全域 hook 的套件。

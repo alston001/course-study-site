@@ -1,8 +1,10 @@
-# The "ask Claude" chat panel (optional)
+# The "ask AI" chat panel (optional)
 
 Every page can show a chat panel that answers questions about the page and the course materials.
-It runs the learner's own Claude Code CLI on their computer through a small local server. The site
-works fully without it: opened from `file://`, the panel shows how to start the server.
+By default it runs the learner's own Claude Code CLI on their computer through a small local server;
+learners who use another AI can switch to any OpenAI-compatible API, including free local models
+(see "Using another AI" below). The site works fully without it: opened from `file://`, the panel
+shows how to start the server.
 
 ## Requirements and cost
 - **Python 3** (free) and **Claude Code** (the desktop app or the CLI), signed in, recent enough to
@@ -22,6 +24,50 @@ works fully without it: opened from `file://`, the panel shows how to start the 
 3. If the CLI is not found, set the `CLAUDE_BIN` environment variable to its full path.
 Different sites need different ports (`chat.port`, or the `STUDY_PORT` environment variable).
 
+## Using another AI (`chat.provider: "openai"`)
+Not everyone uses Claude. Any service that speaks the OpenAI chat-completions API works:
+
+```json
+"chat": {
+  "sourcesDir": "..",
+  "provider": "openai",
+  "openai": { "baseUrl": "https://api.openai.com/v1", "model": "<model name>",
+              "keyEnv": "OPENAI_API_KEY", "label": "GPT" }
+}
+```
+
+| Service | `baseUrl` | Key | Cost |
+|---|---|---|---|
+| Ollama (local) | `http://localhost:11434/v1` | none | Free; runs on the learner's computer, nothing leaves it. Needs a decent computer. |
+| LM Studio (local) | `http://localhost:1234/v1` | none | Free; same as above. |
+| OpenAI | `https://api.openai.com/v1` | yes | Pay per use (API billing, separate from a ChatGPT subscription). |
+| Google Gemini | `https://generativelanguage.googleapis.com/v1beta/openai` | yes | Google AI Studio key; check its current free tier and prices. |
+| OpenRouter | `https://openrouter.ai/api/v1` | yes | Pay per use; some models are free with rate limits. |
+| Groq | `https://api.groq.com/openai/v1` | yes | Free tier with rate limits, then pay per use. |
+
+Check each provider's own pricing page before relying on it; prices and free tiers change.
+
+- **The key never goes in `course.js`.** The server reads it from the environment variable named by
+  `keyEnv` (default `OPENAI_API_KEY`) and sends it only to `baseUrl`. `/api/health` and the browser
+  never see it. On Windows: `setx OPENAI_API_KEY "<key>"`, then open a new window before
+  `start-site`. On macOS: add `export OPENAI_API_KEY=<key>` to `~/.zshrc`.
+- **`baseUrl` must be https**, except for this computer (`localhost`, `127.0.0.1`, `::1`). The panel
+  says what is wrong if the key, model or address is missing; `sign-in` prints the same status.
+- **The AI cannot open files.** The server searches `sourcesDir` (`tools/course_search.py`, a
+  keyword index of text, Markdown, HTML, notebooks, Word, PowerPoint and, if `pypdf` is installed,
+  PDF files) and sends the best-matching passages with each question, marked as data rather than
+  instructions. Answers cite those file names. The study site's own `assets/`, `tools/` and
+  `_notes/` are never searched, nor are links (shortcuts) or files whose names look like secrets
+  (`token`, `secret`, `password`, `credential`, `.env`…). The server never follows a redirect from
+  the API, so the key cannot be passed on to another address. Answers are only as good as the passages found: Claude Code, which
+  searches the folder itself, usually does better on broad questions.
+- The last few turns of each conversation are kept in the server's memory (not on disk) so
+  follow-up questions work; restarting the server clears them.
+- `label` is the name shown in the panel ("Ask GPT"); the model picker is hidden because the model
+  comes from `chat.openai.model`.
+- **Privacy:** with a hosted service, the question, the page text and the matching passages go to
+  that company under its terms. With Ollama or LM Studio nothing leaves the computer.
+
 ## Phone access (optional, off by default)
 Install **Tailscale** (free for personal use) on the computer and the phone, signed in to the same
 account, then set `"phone": true` in the `chat` block of `course.js` (or run
@@ -32,7 +78,7 @@ the learner's Claude usage while the site runs, so leave it off unless the tailn
 own.
 
 ## Privacy (tell the learner)
-- The question, the page text sent as context, and the content of any course file Claude opens are
+- With Claude (the default): the question, the page text sent as context, and the content of any course file Claude opens are
   sent to Anthropic to produce the answer, under the learner's Claude account terms.
 - Course materials may have licence or privacy limits (for example other students' names or work).
   Keep those files out of `sourcesDir` if they should not be sent.

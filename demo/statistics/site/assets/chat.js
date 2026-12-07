@@ -1,9 +1,13 @@
-/* Chat panel: ask Claude about the current page. Talks to tools/chat_server.py on this computer. */
+/* Chat panel: ask an AI (Claude Code by default, or an OpenAI-compatible API) about the current page.
+ * Talks to tools/chat_server.py on this computer. */
 (function () {
   'use strict';
   var CFG = window.COURSE_CONFIG || {};
   var KEY = (CFG.id || 'study-site') + '.chat';
   var LANG_TAG = document.documentElement.getAttribute('lang') || CFG.lang || 'en';
+  var CHAT = CFG.chat || {};
+  var PROVIDER = CHAT.provider === 'openai' ? 'openai' : 'claude';
+  var AI = String(CHAT.label || (CHAT.openai && CHAT.openai.label) || (PROVIDER === 'openai' ? 'AI' : 'Claude')).slice(0, 40);
   // app.js loads first and knows the UI language and any translated strings.
   var T = (window.COURSE && COURSE.T) || function (zh, en, v) {
     return String(en).replace(/\{(\w+)\}/g, function (m, k) { return v && v[k] != null ? v[k] : m; });
@@ -101,12 +105,13 @@
   var panel, list, input, sendBtn, statusEl, modelSel, pageChk, quoteBox, quote = '';
 
   function build() {
-    var fab = el('button', { class: 'chat-fab', title: T('問 Claude（Ctrl+/）', 'Ask Claude (Ctrl+/)'), onclick: toggle }, [T('💬 問 Claude', '💬 Ask Claude')]);
+    var fab = el('button', { class: 'chat-fab', title: T('問 {ai}（Ctrl+/）', 'Ask {ai} (Ctrl+/)', { ai: AI }), onclick: toggle }, [T('💬 問 {ai}', '💬 Ask {ai}', { ai: AI })]);
     modelSel = el('select', { class: 'chat-model', title: T('模型', 'Model'), onchange: function () { state.model = modelSel.value; save(); } }, [
       el('option', { value: 'sonnet', text: T('Sonnet（快）', 'Sonnet (fast)') }),
       el('option', { value: 'opus', text: T('Opus（深入）', 'Opus (deep)') })
     ]);
     modelSel.value = state.model || 'sonnet';
+    if (PROVIDER !== 'claude') { modelSel.hidden = true; modelSel.value = 'sonnet'; }  // the server's config picks the model
     pageChk = el('input', { type: 'checkbox', id: 'chatPage' });
     pageChk.checked = state.withPage !== false;
     pageChk.addEventListener('change', function () { state.withPage = pageChk.checked; save(); });
@@ -118,9 +123,9 @@
       if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); send(); }
     });
     sendBtn = el('button', { class: 'chat-send', onclick: function () { controller ? controller.abort() : send(); } }, [T('送出', 'Send')]);
-    panel = el('aside', { class: 'chat-panel', 'aria-label': T('問 Claude', 'Ask Claude') }, [
+    panel = el('aside', { class: 'chat-panel', 'aria-label': T('問 {ai}', 'Ask {ai}', { ai: AI }) }, [
       el('div', { class: 'chat-head' }, [
-        el('b', { text: T('問 Claude', 'Ask Claude') }), modelSel,
+        el('b', { text: T('問 {ai}', 'Ask {ai}', { ai: AI }) }), modelSel,
         el('button', { class: 'chat-mini', title: T('清除對話，重新開始', 'Clear and start over'), onclick: reset }, [T('新對話', 'New chat')]),
         el('button', { class: 'chat-mini', title: T('關閉', 'Close'), onclick: toggle }, ['✕'])
       ]),
@@ -193,13 +198,21 @@
   function check() {
     intro();
     if (location.protocol === 'file:') {
-      lock(T('現在是直接開啟檔案，聊天框連不到 Claude。請改用網站資料夾裡的「start-site」啟動檔開啟（進度和直接開檔是分開記錄的）。', 'This page was opened as a file, so the chat cannot reach Claude. Open the site with the start-site launcher in the site folder instead (progress is stored separately for files opened directly).'));
+      lock(T('現在是直接開啟檔案，聊天框連不到 {ai}。請改用網站資料夾裡的「start-site」啟動檔開啟（進度和直接開檔是分開記錄的）。', 'This page was opened as a file, so the chat cannot reach {ai}. Open the site with the start-site launcher in the site folder instead (progress is stored separately for files opened directly).', { ai: AI }));
       return;
     }
-    if (health && health.logged_in) return;
+    if (health && (health.ready || (health.ready == null && health.logged_in))) return;
     status(T('檢查連線中…', 'Checking connection…'));
     fetch(root + 'api/health', { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (h) {
       health = h;
+      if (h.provider === 'openai') {
+        if (h.problem === 'no_key') lock(T('沒有 API key。請設定環境變數 {env}（存放你的 API key），再重新啟動網站。', 'No API key. Set the environment variable {env} to your API key, then restart the site.', { env: h.key_env || 'OPENAI_API_KEY' }));
+        else if (h.problem === 'no_model') lock(T('還沒選模型。請在 course.js 的 chat.openai.model 填入模型名稱。', 'No model chosen. Put the model name in chat.openai.model in course.js.'));
+        else if (h.problem) lock(T('course.js 的 chat.openai.baseUrl 設定有誤（必須是 https，連到這台電腦時才可用 http）。', 'chat.openai.baseUrl in course.js is not usable (it must be https, or http only for this computer).'));
+        else if (h.sources_ok === false) lock(T('聊天可讀取的資料夾範圍太大（整個使用者資料夾、桌面或磁碟）。請把 course.js 的 chat.sourcesDir 改成課程資料夾。', 'The folder the chat may read is too broad (a whole home folder, Desktop or drive). Set chat.sourcesDir in course.js to the course folder.'));
+        else unlock();
+        return;
+      }
       if (!h.cli) lock(T('找不到 Claude Code。請安裝 Claude Code 或 Claude 桌面版，或設定 CLAUDE_BIN 環境變數。', 'Claude Code was not found. Install Claude Code or the Claude desktop app, or set the CLAUDE_BIN environment variable.'));
       else if (!h.logged_in) lock(T('Claude 還沒登入。請執行網站資料夾裡的「sign-in」登入檔，登入後重新整理這一頁。', 'Claude is not signed in. Run the sign-in launcher in the site folder, then reload this page.'));
       else if (h.cli_current === false) lock(T('這個 Claude Code 版本太舊，不支援安全的唯讀模式。請更新 Claude Code 後重新啟動網站。', 'This Claude Code version is too old for the safe read-only mode. Update Claude Code, then restart the site.'));
@@ -227,8 +240,8 @@
     var tick = setInterval(function () {
       var secs = Math.round((Date.now() - t0) / 1000);
       status(tools.length
-        ? T('Claude 回答中… {s} 秒（查過：{files}）', 'Claude is answering… {s} s (looked at: {files})', { s: secs, files: tools.slice(-3).join(T('、', ', ')) })
-        : T('Claude 回答中… {s} 秒', 'Claude is answering… {s} s', { s: secs }));
+        ? T('{ai} 回答中… {s} 秒（查過：{files}）', '{ai} is answering… {s} s (looked at: {files})', { ai: AI, s: secs, files: tools.slice(-3).join(T('、', ', ')) })
+        : T('{ai} 回答中… {s} 秒', '{ai} is answering… {s} s', { ai: AI, s: secs }));
     }, 500);
     controller = new AbortController();
     sendBtn.textContent = T('停止', 'Stop');
@@ -259,6 +272,7 @@
       return pump();
     }).then(function (errMsg) {
       if (errMsg && !text) throw new Error(errMsg);
+      if (errMsg) text += '\n\n' + T('（回答中斷：', '(The answer stopped early: ') + errMsg + T('）', ')');
       finish(bot, text || T('（沒有收到回答）', '(no answer received)'), false);
     }).catch(function (e) {
       if (e.name === 'AbortError') finish(bot, (text ? text + '\n\n' : '') + T('（已停止）', '(stopped)'), !text);

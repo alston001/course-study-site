@@ -1,12 +1,12 @@
 ---
 name: course-study-site
-description: Turn a course's materials (slides, PDFs, readings, notebooks, lecture transcripts, notes) into an offline interactive study website for one learner, in any field (STEM, humanities, social science, languages, business, law, medicine, arts). Each module page teaches from intuition to detail with worked examples, real interactive widgets, quizzes that explain every option, spaced-repetition flashcards and a glossary; an optional local chat panel lets the learner ask Claude about the page they are reading. Use when someone wants to actually learn or review a course, prepare for an exam or oral defense from their own course files, or says things like "make a study site from my course", "I organised my notes but never really learned it", "build me an interactive review for this class".
+description: Turn a course's materials (slides, PDFs, readings, notebooks, lecture transcripts, notes) into an offline interactive study website for one learner, in any field (STEM, humanities, social science, languages, business, law, medicine, arts). Each module page teaches from intuition to detail with worked examples, real interactive widgets, quizzes that explain every option, spaced-repetition flashcards and a glossary; an optional local chat panel lets the learner ask Claude (or another AI through any OpenAI-compatible API, including free local models) about the page they are reading. Use when someone wants to actually learn or review a course, prepare for an exam or oral defense from their own course files, or says things like "make a study site from my course", "I organised my notes but never really learned it", "build me an interactive review for this class".
 ---
 
 # Course study site
 
 Build a static, offline study website from a learner's own course materials. The site works by
-double-clicking `index.html`; the optional chat panel needs Python and a signed-in Claude Code.
+double-clicking `index.html`; the optional chat panel needs Python and a signed-in Claude Code, or an OpenAI-compatible API (a key, or a free local model such as Ollama).
 
 The runtime (layout, quizzes, flashcards, glossary, chat, validators) is finished and lives in
 `template/`. Your job is the content: understand the learner and the sources, then write module
@@ -27,7 +27,8 @@ Ask only what you cannot find in the files. Use `references/learner-profile.md` 
 list and the default style rules. You need at least: who the learner is (background, what they
 struggle with), the goal and deadline (exam, project defense, long-term notes), the learner's
 language (any language; it becomes the UI, the explanations and the tutor's language) and the
-language the course is taught in, where the materials are, and whether they want the chat panel.
+language the course is taught in, where the materials are, and whether they want the chat panel (and with which AI: Claude Code by
+default, or an OpenAI-compatible API or local model if they do not use Claude).
 Record answers in `<site>/_notes/brief.md`.
 
 ### 2. Map the sources before writing anything
@@ -87,7 +88,9 @@ module and apply its fixes before the next batch. Keep the reports in `_notes/ve
 Tell the learner, in their language:
 - Open `index.html` directly, or run `start-site` (`.bat` on Windows, `.command` on macOS/Linux)
   for the chat panel. First time only: run `sign-in`. See `references/chat.md` for cost and safety
-  wording; the chat uses their Claude account's usage, not a separate bill.
+  wording; with Claude the chat uses their Claude account's usage, not a separate bill. With
+  `provider: "openai"`, tell them which environment variable holds the key and what the service
+  charges (local models are free).
 - Progress lives in their browser (localStorage), per browser and per way of opening the site.
 - When materials change: `python tools/check_sources.py` lists what changed and which pages to
   update; ask Claude to update them, then run it with `--accept`.

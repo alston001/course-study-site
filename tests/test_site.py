@@ -8,6 +8,7 @@ skipped) and starts the chat server on a free port. The Claude CLI is not needed
 from __future__ import annotations
 
 import http.client
+import http.server
 import json
 import os
 import shutil
@@ -15,6 +16,7 @@ import socket
 import subprocess
 import sys
 import tempfile
+import threading
 import time
 import unittest
 from pathlib import Path
@@ -182,7 +184,7 @@ class ScaffoldAndValidator(unittest.TestCase):
             self.skipTest("no demo")
         tpl = SKILL / "template"
         for rel in ("assets/app.js", "assets/chat.js", "assets/style.css", "assets/chat.css",
-                    "tools/validate.js", "tools/chat_server.py", "tools/check_sources.py"):
+                    "tools/validate.js", "tools/chat_server.py", "tools/check_sources.py", "tools/course_search.py"):
             self.assertEqual((tpl / rel).read_bytes(), (demo / rel).read_bytes(), rel)
         if NODE:
             r = run(NODE, str(demo / "tools" / "validate.js"), check=False)
@@ -336,6 +338,178 @@ class ChatServer(unittest.TestCase):
         h = json.loads(data)
         self.assertIn("cli", h)
         self.assertIn("logged_in", h)
+
+
+class FakeOpenAI(http.server.BaseHTTPRequestHandler):
+    """Stands in for an OpenAI-compatible API: records each request, streams a fixed answer."""
+    seen = []
+    redirect = False
+
+    def do_GET(self):  # only reached if the chat server followed a redirect
+        FakeOpenAI.seen.append({"path": self.path, "auth": self.headers.get("Authorization"), "body": None})
+        self.send_response(404)
+        self.end_headers()
+
+    def log_message(self, *a):
+        pass
+
+    def do_POST(self):
+        body = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
+        FakeOpenAI.seen.append({"path": self.path, "auth": self.headers.get("Authorization"), "body": body})
+        if FakeOpenAI.redirect:
+            self.send_response(302)
+            self.send_header("Location", "/stolen")
+            self.end_headers()
+            return
+        self.send_response(200)
+        self.send_header("Content-Type", "text/event-stream")
+        self.end_headers()
+        for piece in ("Hello", " world"):
+            self.wfile.write(("data: " + json.dumps({"choices": [{"delta": {"content": piece}}]}) + "\n\n").encode())
+        self.wfile.write(b"data: [DONE]\n\n")
+
+
+class ChatOpenAICompatible(unittest.TestCase):
+    """chat.provider "openai": passages from the course folder go to the API, the key never reaches the browser."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.tmp = Path(tempfile.mkdtemp(prefix="css-oai-"))
+        cls.fake = http.server.ThreadingHTTPServer(("127.0.0.1", 0), FakeOpenAI)
+        threading.Thread(target=cls.fake.serve_forever, daemon=True).start()
+        spec = dict(example_spec(), id="oai", chat={
+            "sourcesDir": "..", "provider": "openai",
+            "openai": {"baseUrl": f"http://127.0.0.1:{cls.fake.server_address[1]}/v1", "model": "test-model",
+                       "keyEnv": "TEST_AI_KEY", "label": "TestAI"}})
+        cls.site = build(cls.tmp, spec, "oai")
+        (cls.site.parent / "lecture01.md").write_text(
+            "# Lecture 1\n\nThe Tennis Court Oath was sworn on 20 June 1789 by the Third Estate.\n\n"
+            "Unrelated paragraph about something else entirely.", encoding="utf-8")
+        cls.port = free_port()
+        env = dict(os.environ, STUDY_PORT=str(cls.port), TEST_AI_KEY="sk-test-secret-123")
+        cls.proc = subprocess.Popen([sys.executable, str(cls.site / "tools" / "chat_server.py"), "--no-browser"],
+                                    env=env, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        deadline = time.time() + 30
+        while time.time() < deadline:
+            try:
+                c = http.client.HTTPConnection("127.0.0.1", cls.port, timeout=2)
+                c.request("GET", "/index.html", headers={"Host": f"localhost:{cls.port}"})
+                c.getresponse().read()
+                c.close()
+                break
+            except OSError:
+                time.sleep(0.2)
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.proc.terminate()
+        cls.proc.wait(timeout=10)
+        cls.fake.shutdown()
+        shutil.rmtree(cls.tmp, ignore_errors=True)
+
+    def call(self, method, path, body=None):
+        c = http.client.HTTPConnection("127.0.0.1", self.port, timeout=30)
+        h = {"Host": f"localhost:{self.port}"}
+        if body is not None:
+            h.update({"Content-Type": "application/json", "X-Study-Chat": "1"})
+            body = json.dumps(body).encode()
+        c.request(method, path, body=body, headers=h)
+        r = c.getresponse()
+        data = r.read().decode("utf-8")
+        c.close()
+        return r.status, data
+
+    def test_health_names_provider_without_key(self):
+        status, data = self.call("GET", "/api/health")
+        self.assertEqual(status, 200)
+        h = json.loads(data)
+        self.assertEqual((h["provider"], h["ready"], h["name"], h["model"]), ("openai", True, "TestAI", "test-model"))
+        self.assertNotIn("sk-test-secret-123", data)
+
+    def test_question_sends_passages_and_remembers_turns(self):
+        FakeOpenAI.seen.clear()
+        status, data = self.call("POST", "/api/chat", {"question": "When was the Tennis Court Oath sworn?",
+                                                         "context": "Section: The Estates-General", "lang": "en"})
+        self.assertEqual(status, 200)
+        events = [json.loads(line) for line in data.splitlines() if line.strip()]
+        text = "".join(e["v"] for e in events if e["t"] == "text")
+        self.assertEqual(text, "Hello world")
+        self.assertIn("lecture01.md", [e.get("v") for e in events if e["t"] == "tool_detail"])
+        done = [e for e in events if e["t"] == "done"][-1]
+        self.assertIsNone(done["error"])
+        sent = FakeOpenAI.seen[-1]
+        self.assertEqual(sent["path"], "/v1/chat/completions")
+        self.assertEqual(sent["auth"], "Bearer sk-test-secret-123")
+        self.assertEqual(sent["body"]["model"], "test-model")
+        user = sent["body"]["messages"][-1]["content"]
+        self.assertIn("20 June 1789", user)
+        self.assertIn('file="lecture01.md"', user)
+        self.assertIn("You cannot open files", sent["body"]["messages"][0]["content"])
+        # second turn: the first question and answer are sent back
+        self.call("POST", "/api/chat", {"question": "And who swore it?", "context": "", "session": done["session"]})
+        roles = [m["role"] for m in FakeOpenAI.seen[-1]["body"]["messages"]]
+        self.assertEqual(roles, ["system", "user", "assistant", "user"])
+        self.assertEqual(FakeOpenAI.seen[-1]["body"]["messages"][2]["content"], "Hello world")
+
+    def test_redirect_is_not_followed_with_the_key(self):
+        FakeOpenAI.seen.clear()
+        FakeOpenAI.redirect = True
+        try:
+            status, data = self.call("POST", "/api/chat", {"question": "Tennis Court Oath?", "context": ""})
+        finally:
+            FakeOpenAI.redirect = False
+        done = [json.loads(line) for line in data.splitlines() if line.strip()][-1]
+        self.assertIn("HTTP 302", done["error"])
+        self.assertEqual([x["path"] for x in FakeOpenAI.seen], ["/v1/chat/completions"])
+
+    def test_settings_refuse_plain_http_and_missing_key(self):
+        import importlib.util
+        spec = importlib.util.spec_from_file_location("cs_oai", self.site / "tools" / "chat_server.py")
+        old = sys.argv
+        sys.argv = ["chat_server.py"]
+        try:
+            m = importlib.util.module_from_spec(spec)
+            spec.loader.exec_module(m)
+        finally:
+            sys.argv = old
+        m.CHAT["openai"] = {"baseUrl": "http://example.com/v1", "model": "x"}
+        self.assertEqual(m.openai_settings()["problem"], "not_https")
+        m.CHAT["openai"] = {"baseUrl": "https://example.com/v1", "model": "x", "keyEnv": "CSS_NO_SUCH_KEY_ENV"}
+        self.assertEqual(m.openai_settings()["problem"], "no_key")
+        m.CHAT["openai"] = {"baseUrl": "http://localhost:11434/v1", "model": "llama3", "keyEnv": "CSS_NO_SUCH_KEY_ENV"}
+        self.assertIsNone(m.openai_settings()["problem"])  # a local model needs no key
+        m.CHAT["openai"] = {"baseUrl": "https://example.com/v1", "model": "x", "keyEnv": "bad name; rm"}
+        self.assertEqual(m.openai_settings()["key_env"], "OPENAI_API_KEY")
+
+
+class CourseSearch(unittest.TestCase):
+    """tools/course_search.py: finds the right passage, reads Chinese, skips runtime code and private notes."""
+
+    def test_ranking_and_skips(self):
+        import importlib.util
+        tools = SKILL / "template" / "tools"
+        spec = importlib.util.spec_from_file_location("course_search_t", tools / "course_search.py")
+        cs = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(cs)
+        tmp = Path(tempfile.mkdtemp(prefix="css-search-"))
+        try:
+            (tmp / "week1.md").write_text("Photosynthesis turns light into chemical energy in the chloroplast.", encoding="utf-8")
+            (tmp / "week2.txt").write_text("Mitosis splits one cell into two identical daughter cells.", encoding="utf-8")
+            (tmp / "mitosis_api_token.txt").write_text("mitosis sk-live-123", encoding="utf-8")
+            (tmp / "第三週.md").write_text("光合作用在葉綠體中進行，把光能轉成化學能。", encoding="utf-8")
+            site = tmp / "site"
+            for d in ("_notes", "tools", "node_modules"):
+                (site / d).mkdir(parents=True)
+                (site / d / "x.md").write_text("mitosis secret note", encoding="utf-8")
+            idx = cs.CourseIndex(tmp, site)
+            hits = idx.search("What does mitosis do to a cell?")
+            self.assertEqual(hits[0][0], "week2.txt")
+            self.assertTrue(all("secret" not in h[2] and "sk-live" not in h[2] for h in hits))
+            zh = idx.search("葉綠體是什麼")
+            self.assertEqual(zh[0][0], "第三週.md")
+            self.assertEqual(idx.search("zzqx nothing matches"), [])
+        finally:
+            shutil.rmtree(tmp, ignore_errors=True)
 
 
 if __name__ == "__main__":
