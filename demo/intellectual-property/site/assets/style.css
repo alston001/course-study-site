@@ -191,7 +191,7 @@ details { border: 1px solid var(--border); border-radius: var(--radius); padding
 details summary { cursor: pointer; font-weight: 600; color: var(--accent); }
 details[open] summary { margin-bottom: .5em; }
 
-.src { font-size: 12px; color: var(--muted); border: 1px solid var(--border); border-radius: 4px; padding: 0 5px; white-space: nowrap; margin-inline-start: 4px; vertical-align: 1px; }
+.src { font-size: 12px; color: var(--muted); border: 1px solid var(--border); border-radius: 4px; padding: 0 5px; overflow-wrap: anywhere; max-width: 100%; margin-inline-start: 4px; vertical-align: 1px; }
 p.src, div.src { display: block; white-space: normal; overflow-wrap: anywhere; line-height: 1.7; padding: 6px 10px; margin: 10px 0; }
 
 /* ---------- glossary terms ---------- */

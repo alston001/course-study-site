@@ -110,6 +110,20 @@ class ScaffoldAndValidator(unittest.TestCase):
         self.assertNotIn('"o1" is not', r.stdout)
         self.assertIn("apply", r.stdout)
 
+    def test_stub_check_counts_chinese_fairly(self):
+        # A Chinese page of about 900 characters is a short page, not an unwritten stub
+        if not NODE:
+            self.skipTest("no node")
+        site = build(self.tmp, example_spec(), "zhstub")
+        validate = lambda: run(NODE, str(site / "tools" / "validate.js"), check=False).stdout
+        self.assertIn("w02.html: looks like an unwritten stub", validate())
+        page = site / "modules" / "w02.html"
+        html = page.read_text(encoding="utf-8")
+        body = "".join(f"<p>{'學習目標說明這一段的重點與例子。' * 6}</p>\n" for _ in range(10))
+        start, end = html.index('<article id="page">'), html.index("</article>")
+        page.write_text(html[:start] + '<article id="page">\n' + body + html[end:], encoding="utf-8")
+        self.assertNotIn("w02.html: looks like an unwritten stub", validate())
+
     def test_rtl_and_content_language(self):
         spec = dict(example_spec(), id="ar", lang="ar", contentLang="en")
         site = build(self.tmp, spec, "ar")

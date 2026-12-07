@@ -83,7 +83,8 @@ Online: https://alston001.github.io/course-study-site/ip/
 
 **Try it online: https://alston001.github.io/course-study-site/** (the chat panel needs the
 local server, so it is off there). To run it locally, clone the repository and open
-`demo/statistics/site/index.html`; for math and diagrams, run once:
+`demo/statistics/site/index.html`; for math and diagrams, run once (on macOS and Linux, type
+`python3` instead of `python` in the commands below):
 
 ```sh
 python skills/course-study-site/scripts/scaffold.py vendor demo/statistics/site
@@ -95,7 +96,7 @@ python skills/course-study-site/scripts/scaffold.py vendor demo/statistics/site
 |---|---|
 | Claude Code | Uses your Claude plan's usage (or API billing if you use an API key). Building a full course is a large job: expect a lot of usage. |
 | Chat panel with another AI (optional) | Local models (Ollama, LM Studio): free. Hosted APIs: billed per use to your own API key, some with a free tier; check the provider's pricing. Setup in `skills/course-study-site/references/chat.md`. |
-| Python 3 (optional) | Free. Needed for the chat panel. When building, Claude uses it for the scaffold script if it is there, and does those steps itself if not. |
+| Python 3.9 or newer (optional) | Free. Needed for the chat panel. macOS already has 3.9 as `python3`; on macOS and Linux the command is `python3`, on Windows `python`. When building, Claude uses it for the scaffold script if it is there, and does those steps itself if not. |
 | Node.js (optional) | Free. Runs the automatic page check while building; without it, the checking agent does those checks. |
 | KaTeX 0.16.11, Mermaid 10.9.1 | Free (MIT). Downloaded once at setup and checked against pinned SHA-256 hashes. |
 | Tailscale (optional, phone access to the chat panel) | Free for personal use. |
@@ -158,6 +159,7 @@ MIT. See [LICENSE](LICENSE). The demo's course content is adapted from OpenStax 
 - 支援任何語言：介面、解說和聊天都用學習者的語言（英文和繁體中文內建，其他語言建站時翻譯一次），阿拉伯文等從右到左的文字會自動鏡像排版。也支援鍵盤操作和螢幕閱讀器。
 - 可選的「問 AI」側欄：預設用你自己登入的 Claude Code，唯讀地查你的課程資料回答問題；不用 Claude 的人可改接任何 OpenAI 相容 API（OpenAI、Google Gemini、OpenRouter、Groq）或免費的本機模型（Ollama、LM Studio）。
 - 學習者什麼都不用裝：雙擊 `index.html` 就能用，只有聊天側欄需要 Python。Windows、macOS、Linux 都能用（Windows 用 `.bat` 啟動檔，macOS 和 Linux 用 `.command`）。可要求「精簡模式」（lite mode）：保留章節頁、測驗、閃卡、詞彙表、複習頁、課程地圖、數學公式與流程圖，拿掉互動元件和聊天側欄，建站更快、更省額度。
+- Python 需要 3.9 以上；macOS 內建 3.9，指令是 `python3`（Linux 也是），Windows 是 `python`。
 - 建站時 Python 和 Node.js 都不是必要：沒有 Python，Claude 會自己完成建站腳本的步驟；沒有 Node，改由查核 agent 檢查頁面。
 - 安裝：`npx skills add alston001/course-study-site -g -a claude-code --copy`，或把 `skills/course-study-site/` 複製到 `~/.claude/skills/`。不會加入任何 hook。
 - 費用：Claude Code 會用掉你方案的額度（做整門課用量不小）；聊天側欄改用其他 AI 時，本機模型免費，雲端 API 按用量算在你自己的 API key（部分有免費額度，以各家價目為準）；Python、Node.js（兩者都可不裝）、KaTeX、Mermaid、Tailscale 個人版都免費。

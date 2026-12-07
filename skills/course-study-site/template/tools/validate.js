@@ -153,8 +153,15 @@ function checkHtml(rel, opts) {
   // Comments are dropped first; a dash left anywhere else is almost always in a displayed string.
   const noComments = (sc) => sc.replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:\\])\/\/.*$/gm, '$1');
   if (STYLE.noDash && scripts.some((sc) => /[\u2014\u2013]/.test(noComments(sc)))) warn(rel, 'an inline script contains an em or en dash outside comments (style.noDash is on); widget output shows it');
+  // How much the learner reads: visible text without comments and tags. A CJK character carries
+  // about as much as two Latin letters, so it counts twice (counting string length made a full
+  // Chinese page look like a stub).
+  const shown = markup.replace(/<!--[\s\S]*?-->/g, '').replace(/<style[\s\S]*?<\/style>/gi, '')
+    .replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ');
+  const cjk = (shown.match(/[　-鿿가-힯＀-￯]/g) || []).length;
   return {
-    kb: Math.round(html.length / 1024),
+    kb: Math.round(Buffer.byteLength(html, 'utf8') / 1024),
+    weight: shown.length + cjk,
     h2: (html.match(/<h2[\s>]/g) || []).length,
     widgets: (html.match(/class="widget"/g) || []).length,
     diagrams: (html.match(/class="mermaid"|<svg/g) || []).length,
@@ -169,7 +176,7 @@ console.log('PAGES');
   const r = checkHtml('modules/' + m.id + '.html', { module: m.id });
   if (r) {
     console.log(`  ${m.id.padEnd(8)} ${String(r.kb).padStart(4)}KB h2=${r.h2} widgets=${r.widgets} diagrams=${r.diagrams}${r.quiz ? '' : ' (no quiz block)'}`);
-    if (r.kb < 8) warn('modules/' + m.id + '.html', 'looks like an unwritten stub');
+    if (r.weight < 1500) warn('modules/' + m.id + '.html', 'looks like an unwritten stub');
   }
 });
 

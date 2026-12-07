@@ -53,7 +53,8 @@ Write a spec file (format: `references/course-spec.md`), then run:
 
     python <skill>/scripts/scaffold.py init <site_dir> --spec <spec.json>
 
-(No Python: follow "init by hand" in `references/no-python.md` instead.)
+Use `python3` on macOS and Linux (`python` there is often missing) and `python` on Windows; check
+`--version` is 3.9 or newer. (No Python: follow "init by hand" in `references/no-python.md` instead.)
 
 This copies the runtime, writes `course.js`, renders home / glossary / review / roadmap, creates a
 stub page and data file per module, fills `tools/chat_system_prompt.md`, and downloads KaTeX and
