@@ -32,7 +32,7 @@ reduced motion when the system asks for it.
 ## Install
 
 ```sh
-npx skills add <owner>/course-study-site -g -a claude-code --copy
+npx skills add alston001/course-study-site -g -a claude-code --copy
 ```
 
 Or copy `skills/course-study-site/` into `~/.claude/skills/`. The skill adds **no hooks**.
@@ -122,7 +122,7 @@ MIT. See [LICENSE](LICENSE). The demo's course content is adapted from OpenStax 
 - 每題、每張卡和每一頁都有 ⚑ 回報按鈕，回報會整理成一段訊息，貼給 Claude Code 對照教材修正。
 - 支援任何語言：介面、解說和聊天都用學習者的語言（英文和繁體中文內建，其他語言建站時翻譯一次），阿拉伯文等從右到左的文字會自動鏡像排版。也支援鍵盤操作和螢幕閱讀器。
 - 可選的「問 Claude」側欄：用你自己登入的 Claude Code，唯讀地查你的課程資料回答問題。
-- 安裝：`npx skills add <owner>/course-study-site -g -a claude-code --copy`，或把 `skills/course-study-site/` 複製到 `~/.claude/skills/`。不會加入任何 hook。
+- 安裝：`npx skills add alston001/course-study-site -g -a claude-code --copy`，或把 `skills/course-study-site/` 複製到 `~/.claude/skills/`。不會加入任何 hook。
 - 費用：Claude Code 會用掉你方案的額度（做整門課用量不小）；Python、Node.js、KaTeX、Mermaid、Tailscale 個人版都免費。
 - 示範網站：`demo/statistics/` 是用這個技能從 OpenStax 免費教科書 *Statistics*（CC BY 4.0）前三章做出的完整網站，每章都經另一個 agent 對照課本查核。
 - 目前不支援純影片課程（有逐字稿或字幕檔就可以）。
