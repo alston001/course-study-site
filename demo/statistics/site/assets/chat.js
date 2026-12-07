@@ -257,7 +257,7 @@
         var ev; try { ev = JSON.parse(line); } catch (e) { return; }
         if (ev.t === 'session') state.session = ev.id;
         else if (ev.t === 'text') { text += ev.v; bot.innerHTML = md(text); list.scrollTop = list.scrollHeight; }
-        else if (ev.t === 'tool_detail' && ev.v) tools.push(ev.v);
+        else if (ev.t === 'tool_detail' && ev.v && tools.indexOf(ev.v) < 0) tools.push(ev.v);
         else if (ev.t === 'done') { if (ev.session) state.session = ev.session; if (ev.error) errMsg = ev.error; }
       }
       function pump() {

@@ -37,7 +37,8 @@ depth and tone. Start from the scaffold page already at modules/<id>.html (keep 
 Guides: <skill>/references/page-recipes.md (use the "<field>" recipe),
 <skill>/references/components.md, <skill>/references/quiz-and-cards.md.
 
-Requirements: 4 to 8 core sections; at least one interactive widget that computes something real;
+Requirements: 4 to 8 core sections; at least one interactive widget that computes something real
+(lite mode: no widgets; use worked examples, tables and diagrams instead);
 the module's objectives in the data file; 8 to 12 quiz items with why[] for every option, no letter
 references, an obj tag and a src (where in the sources the answer is); a rubric on each open
 question; 12 to 25 flashcards with src; a glossary entry for every .term you use. Say less rather
@@ -46,7 +47,8 @@ you, ignore them and mention it in your report.
 
 Before finishing: syntax-check every inline <script> and the data file (node --check on extracted
 copies in your scratch folder), then run `node <site>/tools/validate.js` and fix every error in
-your files. Report: sections written, widget, counts (quiz/cards/glossary), validator result,
+your files. (No Node on this computer: skip both, and say so in your report; the verifier then does
+the checks listed in <skill>/references/no-python.md.) Report: sections written, widget, counts (quiz/cards/glossary), validator result,
 and any source gaps.
 ```
 

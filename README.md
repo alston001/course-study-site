@@ -21,7 +21,12 @@ Each module page goes from intuition to detail and includes:
   do not use Claude, any OpenAI-compatible API (OpenAI, Google Gemini, OpenRouter, Groq) or a free
   local model (Ollama, LM Studio)
 
-The site is plain HTML. Double-click `index.html`; no build step, no internet needed after setup.
+The site is plain HTML. Double-click `index.html`; no build step, no internet needed after setup,
+and nothing to install for the learner: only the optional chat panel needs Python.
+
+**Lite mode.** Ask for "lite mode" to get the pages, quizzes, flashcards, glossary, review page,
+course map, math and diagrams without interactive widgets or the chat panel: faster and cheaper to
+build, and the site needs nothing but a browser.
 
 **Any language.** The interface, the explanations and the tutor use the learner's language.
 English and Traditional Chinese are built in; for other languages Claude translates the interface
@@ -50,6 +55,10 @@ pilot module for your feedback, then writes the rest and checks every page.
 
 ## Demo
 
+![Home page of the demo site with the chat panel open, answering with a free local model](docs/home-and-chat.jpg)
+
+![Histogram builder widget on the Chapter 2 page](docs/widget-histogram.jpg)
+
 [`demo/statistics/`](demo/statistics/) is a complete site built with this skill from chapters 1 to 3
 of the free OpenStax textbook *Statistics* (CC BY 4.0): 3 chapters with 11 interactive widgets,
 44 quiz questions, 71 flashcards and a glossary, each fact-checked against the book by a
@@ -69,8 +78,8 @@ python skills/course-study-site/scripts/scaffold.py vendor demo/statistics/site
 |---|---|
 | Claude Code | Uses your Claude plan's usage (or API billing if you use an API key). Building a full course is a large job: expect a lot of usage. |
 | Chat panel with another AI (optional) | Local models (Ollama, LM Studio): free. Hosted APIs: billed per use to your own API key, some with a free tier; check the provider's pricing. Setup in `skills/course-study-site/references/chat.md`. |
-| Python 3 | Free. Used by the scaffold script and the chat server. |
-| Node.js | Free. Used by the page validator. |
+| Python 3 (optional) | Free. Needed for the chat panel. When building, Claude uses it for the scaffold script if it is there, and does those steps itself if not. |
+| Node.js (optional) | Free. Runs the automatic page check while building; without it, the checking agent does those checks. |
 | KaTeX 0.16.11, Mermaid 10.9.1 | Free (MIT). Downloaded once at setup and checked against pinned SHA-256 hashes. |
 | Tailscale (optional, phone access to the chat panel) | Free for personal use. |
 
@@ -131,8 +140,10 @@ MIT. See [LICENSE](LICENSE). The demo's course content is adapted from OpenStax 
 - 每題、每張卡和每一頁都有 ⚑ 回報按鈕，回報會整理成一段訊息，貼給 Claude Code 對照教材修正。
 - 支援任何語言：介面、解說和聊天都用學習者的語言（英文和繁體中文內建，其他語言建站時翻譯一次），阿拉伯文等從右到左的文字會自動鏡像排版。也支援鍵盤操作和螢幕閱讀器。
 - 可選的「問 AI」側欄：預設用你自己登入的 Claude Code，唯讀地查你的課程資料回答問題；不用 Claude 的人可改接任何 OpenAI 相容 API（OpenAI、Google Gemini、OpenRouter、Groq）或免費的本機模型（Ollama、LM Studio）。
+- 學習者什麼都不用裝：雙擊 `index.html` 就能用，只有聊天側欄需要 Python。可要求「精簡模式」（lite mode）：保留章節頁、測驗、閃卡、詞彙表、複習頁、課程地圖、數學公式與流程圖，拿掉互動元件和聊天側欄，建站更快、更省額度。
+- 建站時 Python 和 Node.js 都不是必要：沒有 Python，Claude 會自己完成建站腳本的步驟；沒有 Node，改由查核 agent 檢查頁面。
 - 安裝：`npx skills add alston001/course-study-site -g -a claude-code --copy`，或把 `skills/course-study-site/` 複製到 `~/.claude/skills/`。不會加入任何 hook。
-- 費用：Claude Code 會用掉你方案的額度（做整門課用量不小）；聊天側欄改用其他 AI 時，本機模型免費，雲端 API 按用量算在你自己的 API key（部分有免費額度，以各家價目為準）；Python、Node.js、KaTeX、Mermaid、Tailscale 個人版都免費。
+- 費用：Claude Code 會用掉你方案的額度（做整門課用量不小）；聊天側欄改用其他 AI 時，本機模型免費，雲端 API 按用量算在你自己的 API key（部分有免費額度，以各家價目為準）；Python、Node.js（兩者都可不裝）、KaTeX、Mermaid、Tailscale 個人版都免費。
 - 示範網站：`demo/statistics/` 是用這個技能從 OpenStax 免費教科書 *Statistics*（CC BY 4.0）前三章做出的完整網站，每章都經另一個 agent 對照課本查核。線上試用：https://alston001.github.io/course-study-site/ （線上版沒有聊天側欄）。
 - 目前不支援純影片課程（有逐字稿或字幕檔就可以）。
 - 不會替你寫要交的作業答案。

@@ -512,5 +512,61 @@ class CourseSearch(unittest.TestCase):
             shutil.rmtree(tmp, ignore_errors=True)
 
 
+class LiteMode(unittest.TestCase):
+    """mode "lite" (and chat: false): no chat files, no launchers; the site needs only a browser."""
+
+    def test_lite_site_has_no_chat_runtime(self):
+        tmp = Path(tempfile.mkdtemp(prefix="css-lite-"))
+        try:
+            site = build(tmp, dict(example_spec(), id="lite", mode="lite"), "lite")
+            names = sorted(p.relative_to(site).as_posix() for p in site.rglob("*") if p.is_file())
+            for gone in ("assets/chat.js", "assets/chat.css", "tools/chat_server.py", "tools/course_search.py",
+                         "tools/chat_system_prompt.md", "start-site.bat", "start-site.command", "sign-in.bat"):
+                self.assertNotIn(gone, names)
+            for kept in ("assets/app.js", "assets/style.css", "index.html", "review.html", "glossary.html",
+                         "roadmap.html", "modules/w01.html", "data/w01.js", "tools/validate.js"):
+                self.assertIn(kept, names)
+            cfg = json.loads((site / "course.js").read_text(encoding="utf-8").split("=", 1)[1].strip().rstrip(";"))
+            self.assertIs(cfg["chat"], False)
+            self.assertEqual(cfg["mode"], "lite")
+            # upgrade keeps it chat-free; turning chat on and upgrading brings the chat files back
+            self.assertIn("already up to date", run(sys.executable, str(SCAFFOLD), "upgrade", str(site)).stdout)
+            cfg["chat"] = {"sourcesDir": ".."}
+            (site / "course.js").write_text("window.COURSE_CONFIG = " + json.dumps(cfg) + ";\n", encoding="utf-8")
+            run(sys.executable, str(SCAFFOLD), "upgrade", str(site))
+            self.assertTrue((site / "assets" / "chat.js").exists())
+            self.assertTrue((site / "start-site.bat").exists())
+            if NODE:
+                r = run(NODE, str(site / "tools" / "validate.js"), check=False)
+                self.assertIn(" 0 error(s)", " " + r.stdout.splitlines()[-1])
+        finally:
+            shutil.rmtree(tmp, ignore_errors=True)
+
+    def test_bad_mode_is_refused(self):
+        tmp = Path(tempfile.mkdtemp(prefix="css-lite-"))
+        try:
+            spec_file = tmp / "s.json"
+            spec_file.write_text(json.dumps(dict(example_spec(), mode="tiny")), encoding="utf-8")
+            r = run(sys.executable, str(SCAFFOLD), "init", str(tmp / "site"), "--spec", str(spec_file), "--no-vendor", check=False)
+            self.assertNotEqual(r.returncode, 0)
+            self.assertIn("'mode'", r.stdout)
+        finally:
+            shutil.rmtree(tmp, ignore_errors=True)
+
+    def test_no_python_guide_matches_scaffold(self):
+        """references/no-python.md repeats the pinned hashes and config keys; keep them in step."""
+        guide = (SKILL / "references" / "no-python.md").read_text(encoding="utf-8")
+        code = SCAFFOLD.read_text(encoding="utf-8")
+        import re as _re
+        for name in ("KATEX_SHA256", "MERMAID_SHA256", "KATEX_URL", "MERMAID_URL"):
+            value = _re.search(name + r' = "([^"]+)"', code).group(1)
+            self.assertIn(value, guide, name)
+        keys = _re.search(r"CONFIG_KEYS = \[(.*?)\]", code, _re.S).group(1)
+        self.assertIn(" ".join(_re.findall(r'"([^"]+)"', keys)), " ".join(guide.split()))
+        chat_only = _re.search(r"CHAT_ONLY = \{(.*?)\}", code, _re.S).group(1)
+        for rel in _re.findall(r'"([^"]+)"', chat_only):
+            self.assertIn(rel.split("/", 1)[1], guide, rel)
+
+
 if __name__ == "__main__":
     unittest.main()

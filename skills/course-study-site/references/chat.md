@@ -47,6 +47,17 @@ Not everyone uses Claude. Any service that speaks the OpenAI chat-completions AP
 
 Check each provider's own pricing page before relying on it; prices and free tiers change.
 
+**Local models: quality and size.** Tested with Ollama and `qwen2.5:3b` (a 1.9 GB download) on the
+demo site: it found the right passages and answered in about a minute, but it also made a clear
+mistake (it called two mutually exclusive outcomes "independent"). Small models are fine for
+"where is this in my notes" questions, not for checking understanding. Prefer a 7B or larger model
+if the computer can run it (roughly 8 GB of free memory), or a hosted API. Ollama runs with a
+4096-token context by default and silently cuts a longer prompt, so for local addresses the server
+sends fewer passages (about 4500 characters) and only the last 2 turns. If you raise Ollama's
+context (`OLLAMA_CONTEXT_LENGTH=8192`), set `chat.openai.maxPassageChars` (for example `9000`) to
+send more. Some models answer Chinese questions in Simplified Chinese even when the site is in
+Traditional Chinese; say so in `chatPrompt` style rules if it matters.
+
 - **The key never goes in `course.js`.** The server reads it from the environment variable named by
   `keyEnv` (default `OPENAI_API_KEY`) and sends it only to `baseUrl`. `/api/health` and the browser
   never see it. On Windows: `setx OPENAI_API_KEY "<key>"`, then open a new window before
@@ -119,6 +130,9 @@ the learner is, where the sources are, style rules, one question at a time, acad
 explains and hints but does not write graded work), and pointing to local help services if the
 learner is in distress. Edit that file to change the tutor; restart the server afterwards.
 
-## Turning it off
-Set `"chat": false` in the spec (then `scaffold.py sync`). The panel disappears; the site stays fully
-usable offline.
+## Turning it off (or on later)
+Set `"chat": false` in `course.js` (or `"mode": "lite"` in the spec). The panel disappears and the
+site stays fully usable offline with nothing but a browser; new sites then get no chat files and no
+launchers. To add the panel to such a site later: set a `chat` block in `course.js`, run
+`scaffold.py upgrade <site>` (it copies the chat files and launchers), then fill the placeholders in
+`tools/chat_system_prompt.md` (see "init by hand", step 5, in `references/no-python.md`).

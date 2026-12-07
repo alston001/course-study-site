@@ -4,8 +4,6 @@ What is planned, what is waiting on a decision, and what was decided against. Su
 welcome as issues.
 
 ## Waiting on a decision
-- **Lite mode.** A smaller setup for learners who want less. It is not yet decided whether this
-  means quizzes and flashcards only, no chat panel and no Python, or something else.
 - **Tutoring ideas to try first.** These are candidates only, to be tried on a real course before
   any of them become part of the skill:
   - a Socratic tutor mode for the chat panel;
@@ -18,7 +16,7 @@ welcome as issues.
   three times the video's length.
 - **A second demo in a non-STEM field.** For example OpenStax *Introduction to Intellectual
   Property*, which is CC BY.
-- **Screenshots in the README and a first tagged release.**
+- **A first tagged release** (v0.1.0; README screenshots are done).
 
 ## Decided against
 - **A separate Gemini CLI (now Antigravity CLI) connector.** Google replaced Gemini CLI with
@@ -31,6 +29,13 @@ welcome as issues.
   and keeps the site on the learner's computer.
 
 ## Done recently
+- **Lite mode and no required installs.** `"mode": "lite"` keeps pages, quizzes, flashcards,
+  glossary, review page, course map, math and diagrams, and drops widgets and the chat panel, so
+  the site needs only a browser. Building no longer requires Python or Node.js: Claude does the
+  scaffold steps by hand (`references/no-python.md`) and the checking agent covers the validator.
+- **Local model tested.** The chat panel works with Ollama and a small local model; small models
+  make mistakes, so the docs recommend 7B or larger or a hosted API, and local prompts are kept
+  within Ollama's default context.
 - **Other AI providers for the chat panel.** `chat.provider: "openai"` works with any
   OpenAI-compatible API (OpenAI, Google Gemini, OpenRouter, Groq) and free local models (Ollama,
   LM Studio). These cannot read files, so the server searches the course folder and sends the
@@ -45,6 +50,7 @@ welcome as issues.
 
 ## 中文摘要
 - **已完成**：聊天框支援其他 AI。任何 OpenAI 相容 API（OpenAI、Gemini、OpenRouter、Groq）和免費的本機模型（Ollama、LM Studio），由伺服器搜尋教材、挑出相關段落一起送出；API key 放在環境變數。
-- **待決定**：精簡模式的範圍；三個教學點子（引導式提問的 tutor、各觀念錯誤紀錄、學習地圖與認知層次），要先在真實課程試用。
-- **之後再說**：純影片課程、非 STEM 的第二個示範站、README 截圖與第一個正式版本。
+- **已完成**：精簡模式（保留章節頁、測驗、閃卡、詞彙表、複習頁、課程地圖、數學與流程圖，拿掉互動元件和聊天側欄，只需瀏覽器）；建站不再必須裝 Python 或 Node.js。
+- **待決定**：三個教學點子（引導式提問的 tutor、各觀念錯誤紀錄、學習地圖與認知層次），要先在真實課程試用。
+- **之後再說**：純影片課程、非 STEM 的第二個示範站、第一個正式版本（README 截圖已完成）。
 - **決定不做**：另做 Gemini CLI（已改名 Antigravity CLI，免費登入失效、需付費金鑰）的連接，改用 OpenAI 相容模式接 Gemini；把驗證工具改寫成 Python（檢查頁面裡的 JavaScript 還是需要 Node）；會上傳教材或安裝全域 hook 的套件。

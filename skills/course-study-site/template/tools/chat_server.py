@@ -163,8 +163,16 @@ def openai_settings():
         problem = "no_model"
     if not problem and not key and not local:
         problem = "no_key"
+    # Local models usually run with a small context (Ollama: 4096 tokens), and a prompt that does
+    # not fit is cut silently, so send fewer passages and turns unless told otherwise.
+    try:
+        passage_chars = int(o.get("maxPassageChars") or (4500 if local else 9000))
+    except (TypeError, ValueError):
+        passage_chars = 4500 if local else 9000
+    passage_chars = max(1000, min(passage_chars, 40000))
     return {"base": base, "host": host, "local": local, "model": model, "key": key,
-            "key_env": key_env, "problem": problem}
+            "key_env": key_env, "problem": problem, "passage_chars": passage_chars,
+            "history": 2 if local and not o.get("maxPassageChars") else HISTORY_TURNS}
 
 
 def course_index():
@@ -603,13 +611,13 @@ def _opener(local):
     return urllib.request.build_opener(*handlers)
 
 
-def passages_for(question, context, code):
+def passages_for(question, context, code, max_chars=9000):
     """Search the course folder with the question plus the page's section title. Each passage is
     wrapped in markers carrying a per-question random code, and marker-like text inside a passage
     is defused, so a course file cannot pretend to end its passage or start the student's question."""
     head = context.split("\n", 3)[:3]
     try:
-        hits = course_index().search(question + "\n" + "\n".join(head))
+        hits = course_index().search(question + "\n" + "\n".join(head), max_chars=max_chars)
         failed = False
     except Exception as exc:  # noqa: BLE001 - search trouble must not block the answer
         sys.stderr.write(f"course search failed: {type(exc).__name__}: {exc}\n")
@@ -642,9 +650,9 @@ def _api_error_text(err):
 def _openai_stream(self, question, context, session):
     o = openai_settings()
     code = uuid.uuid4().hex[:12]
-    hits, passages, search_failed = passages_for(question, context, code)
+    hits, passages, search_failed = passages_for(question, context, code, o["passage_chars"])
     messages = [{"role": "system", "content": system_prompt(OPENAI_RULES)}]
-    for q, a in recall(session):
+    for q, a in recall(session)[-o["history"]:]:
         messages += [{"role": "user", "content": q}, {"role": "assistant", "content": a}]
     messages.append({"role": "user", "content": "[Page context from the study site, for reference]\n" + context
                      + "\n\n[Passages from the course folder]\n" + (passages or "(none matched)")
@@ -660,8 +668,8 @@ def _openai_stream(self, question, context, session):
         emit({"t": "session", "id": session})
         if search_failed:
             emit({"t": "tool_detail", "v": say("(course search unavailable)", "（教材搜尋無法使用）")})
-        for rel, part, _ in hits:
-            emit({"t": "tool_detail", "v": os.path.basename(rel)[:80]})
+        for name in dict.fromkeys(os.path.basename(rel)[:80] for rel, _, _ in hits):
+            emit({"t": "tool_detail", "v": name})
     except (BrokenPipeError, ConnectionResetError):
         return
     error = None

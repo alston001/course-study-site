@@ -42,7 +42,11 @@ MERMAID_SHA256 = "61b335a46df05a7ce1c98378f60e5f3e77a7fb608a1056997e8a649304a936
 
 CONFIG_KEYS = ["id", "title", "title_alt", "lang", "contentLang", "langLabel", "theme", "moduleWord", "moduleLabel",
                "modules", "extras", "extrasHeading", "extrasHeading_alt", "extraData", "dataNames", "afterLast",
-               "roadmap", "mirror", "shuffleQuiz", "chat", "sources", "style", "strings", "aiNotice"]
+               "roadmap", "mirror", "shuffleQuiz", "chat", "sources", "style", "strings", "aiNotice", "mode"]
+# Files only the chat panel needs: left out of sites with "chat": false (and every "mode": "lite" site),
+# so those sites need nothing but a browser.
+CHAT_ONLY = {"assets/chat.js", "assets/chat.css", "tools/chat_server.py", "tools/chat_system_prompt.md",
+             "tools/course_search.py"}
 RTL_LANGS = {"ar", "he", "fa", "ur", "ps", "yi", "dv", "ckb", "sd", "ug"}
 LANG_RE = re.compile(r"^[A-Za-z]{2,3}(-[A-Za-z0-9]{2,8}){0,3}$")
 
@@ -75,6 +79,10 @@ def load_spec(path: Path) -> dict:
     for key in ("id", "title", "lang", "modules"):
         if not spec.get(key):
             die(f"spec is missing '{key}'")
+    if spec.get("mode", "full") not in ("full", "lite"):
+        die(f"'mode' must be \"full\" or \"lite\" (got {spec['mode']!r})")
+    if spec.get("mode") == "lite":
+        spec["chat"] = False  # lite: quizzes, flashcards, glossary and review only; no chat, no Python
     for key in ("lang", "contentLang"):
         if spec.get(key) and not LANG_RE.match(str(spec[key])):
             die(f"'{key}' must be a language tag such as en, zh-Hant, ja, es or ar (got {spec[key]!r})")
@@ -222,19 +230,23 @@ def make_module_stubs(site: Path, cfg: dict) -> list[str]:
     return made
 
 
-def runtime_files(site: Path):
-    """(template file, site file) for every runtime file the skill owns."""
+def runtime_files(site: Path, chat: bool = True):
+    """(template file, site file) for every runtime file the skill owns. Without the chat panel the
+    chat files and the launchers (which only start the chat server) are left out."""
     for sub in ("assets", "tools"):
         for src in sorted((TPL / sub).rglob("*")):
             if src.is_file() and "__pycache__" not in src.parts:
-                yield src, site / sub / src.relative_to(TPL / sub)
-    for src in sorted((TPL / "launchers").iterdir()):
-        yield src, site / src.name
+                rel = src.relative_to(TPL).as_posix()
+                if chat or rel not in CHAT_ONLY:
+                    yield src, site / sub / src.relative_to(TPL / sub)
+    if chat:
+        for src in sorted((TPL / "launchers").iterdir()):
+            yield src, site / src.name
 
 
-def copy_runtime(site: Path, force: bool, backup: Path | None = None) -> list[str]:
+def copy_runtime(site: Path, force: bool, backup: Path | None = None, chat: bool = True) -> list[str]:
     changed = []
-    for src, dst in runtime_files(site):
+    for src, dst in runtime_files(site, chat):
         if dst.name == "chat_system_prompt.md" and dst.exists():
             continue  # written per course; never replace
         if dst.exists() and (not force or filecmp.cmp(src, dst, shallow=False)):
@@ -252,12 +264,14 @@ def copy_runtime(site: Path, force: bool, backup: Path | None = None) -> list[st
 
 def fill_prompt(site: Path, spec: dict) -> None:
     p = site / "tools" / "chat_system_prompt.md"
+    if not p.exists():  # no chat panel
+        return
     text = p.read_text(encoding="utf-8")
     if "{{COURSE_NAME}}" not in text:
         return
     cp = spec.get("chatPrompt", {})
     rules = cp.get("styleRules") or []
-    src_dir = (site / (spec.get("chat", {}).get("sourcesDir", ".."))).resolve()
+    src_dir = (site / ((spec.get("chat") or {}).get("sourcesDir", ".."))).resolve()
     # Relative to the chat's working directory (the sources folder), so the site can be moved or
     # shared without exposing the learner's folder names. Different drives on Windows: no choice.
     try:
@@ -333,7 +347,8 @@ def cmd_init(a) -> None:
         die(f"{site} already has course.js; use 'sync' to add modules or 'upgrade' to update the runtime "
             "(--force rewrites course.js from the spec and replaces the runtime; copies go to _backup/)")
     site.mkdir(parents=True, exist_ok=True)
-    copy_runtime(site, a.force, backup=site / "_backup" / time.strftime("%Y%m%d-%H%M%S") if a.force else None)
+    copy_runtime(site, a.force, backup=site / "_backup" / time.strftime("%Y%m%d-%H%M%S") if a.force else None,
+                 chat=spec.get("chat") is not False)
     write_config(site, spec)
     fill_prompt(site, spec)
     made = render_pages(site, read_config(site), spec)
@@ -408,7 +423,7 @@ def cmd_upgrade(a) -> None:
         die(f"{site} has no course.js; is this a study site?")
     read_config(site)  # fails early on a broken course.js
     backup = site / "_backup" / time.strftime("%Y%m%d-%H%M%S")
-    changed = copy_runtime(site, force=True, backup=backup)
+    changed = copy_runtime(site, force=True, backup=backup, chat=read_config(site).get("chat") is not False)
     if not changed:
         print("already up to date")
         return
