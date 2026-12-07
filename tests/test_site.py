@@ -189,6 +189,15 @@ class ScaffoldAndValidator(unittest.TestCase):
         if NODE:
             r = run(NODE, str(demo / "tools" / "validate.js"), check=False)
             self.assertIn("0 error(s), 0 warning(s)", r.stdout)
+        lite = REPO / "demo" / "statistics-lite" / "site"
+        if lite.exists():
+            for rel in ("assets/app.js", "assets/style.css", "tools/validate.js", "tools/check_sources.py"):
+                self.assertEqual((tpl / rel).read_bytes(), (lite / rel).read_bytes(), "lite " + rel)
+            for rel in ("assets/chat.js", "tools/chat_server.py", "start-site.bat"):
+                self.assertFalse((lite / rel).exists(), "lite demo should not have " + rel)
+            if NODE:
+                r = run(NODE, str(lite / "tools" / "validate.js"), check=False)
+                self.assertIn("0 error(s), 0 warning(s)", r.stdout)
 
     def test_bad_language_tag_is_refused(self):
         spec_file = self.tmp / "badlang.json"

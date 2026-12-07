@@ -1,6 +1,6 @@
 name: demo site
 
-# Publishes demo/statistics/site to GitHub Pages. Turn it on once in the repository settings:
+# Publishes demo/statistics/site (at the root) and demo/statistics-lite/site (at /lite/) to GitHub Pages. Turn it on once in the repository settings:
 # Settings > Pages > Build and deployment > Source: GitHub Actions.
 on:
   push:
@@ -32,16 +32,27 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: "20"
-      - name: Validate the demo
-        run: node demo/statistics/site/tools/validate.js
+      - name: Validate the demos
+        run: |
+          node demo/statistics/site/tools/validate.js
+          node demo/statistics-lite/site/tools/validate.js
       # KaTeX and Mermaid are not stored in the repository; scaffold.py downloads the pinned versions
       # and checks their SHA-256 hashes.
       - name: Install KaTeX and Mermaid
-        run: python skills/course-study-site/scripts/scaffold.py vendor demo/statistics/site
+        run: |
+          python skills/course-study-site/scripts/scaffold.py vendor demo/statistics/site
+          python skills/course-study-site/scripts/scaffold.py vendor --from demo/statistics/site demo/statistics-lite/site
+      - name: Put both demos together
+        run: |
+          mkdir -p _site
+          cp -r demo/statistics/site/. _site/
+          mkdir -p _site/lite
+          cp -r demo/statistics-lite/site/. _site/lite/
+          rm -rf _site/_notes _site/lite/_notes
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
-          path: demo/statistics/site
+          path: _site
 
   deploy:
     needs: build

@@ -1,0 +1,18 @@
+{
+  "id": "stats-ch1",
+  "title": "Intro Stats",
+  "title_long": "Introductory Statistics: Sampling and Data",
+  "tagline": "Chapter 1 of OpenStax Statistics, rebuilt for your midterm with small worked examples.",
+  "kicker": "Demo (lite mode) · OpenStax Statistics (CC BY 4.0)",
+  "lang": "en",
+  "moduleWord": "Chapter",
+  "moduleLabel": "Ch",
+  "modules": [
+    { "id": "ch1", "title": "Sampling and Data", "desc": "Key terms, kinds of data, sampling methods, frequency tables and experimental design." }
+  ],
+  "chat": false,
+  "sources": { "dir": "..", "rules": [ { "match": "ch0?1", "pages": ["ch1"] } ] },
+  "style": { "noDash": true },
+  "mode": "lite",
+  "aiNotice": "This demo was written by AI from the OpenStax Statistics textbook (CC BY 4.0). It may contain mistakes; check against the cited sections."
+}

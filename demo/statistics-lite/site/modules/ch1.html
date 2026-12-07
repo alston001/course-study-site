@@ -1,0 +1,359 @@
+<!doctype html>
+<html lang="en" data-root="../" data-module="ch1">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sampling and Data</title>
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/style.css">
+<script src="../assets/vendor/katex/katex.min.js" defer></script>
+<script src="../assets/vendor/katex/contrib/auto-render.min.js" defer></script>
+<script src="../assets/vendor/mermaid.min.js" defer></script>
+<script src="../course.js"></script>
+<script src="../assets/app.js"></script>
+<script src="../data/ch1.js"></script>
+</head>
+<body>
+<article id="page">
+
+<header class="module-hero">
+  <div class="kicker">CHAPTER 1</div>
+  <h1>Sampling and Data</h1>
+  <p class="lead">How to talk about data precisely, how to collect it so it tells the truth about a whole group, and how to organize it in a frequency table.</p>
+  <div class="meta">
+    <span class="chip accent">⏱ about 75 min</span>
+    <span class="chip">Before this: arithmetic and fractions</span>
+    <span class="chip">Source: OpenStax Statistics, Chapter 1</span>
+  </div>
+</header>
+
+<div class="objectives">
+  <h3>After this page you can…</h3>
+  <ul>
+    <li>Name the population, sample, parameter, statistic, variable and data in a study.</li>
+    <li>Classify data as qualitative, quantitative discrete or quantitative continuous, and give its level of measurement.</li>
+    <li>Recognize and apply simple random, stratified, cluster, systematic and convenience sampling, and spot sources of bias.</li>
+    <li>Build and read a frequency table with relative and cumulative relative frequencies.</li>
+    <li>Describe the parts of an experiment and explain why random assignment, placebos, blinding and ethics rules matter.</li>
+  </ul>
+</div>
+
+<p>Two quick questions before you start. Getting them wrong is fine: they point at ideas this page will fix.</p>
+<div class="quiz" data-set="pre"></div>
+
+<h2 id="why">Why It Matters</h2>
+<p><b>The short version:</b> most numbers you read in the news are sample information: a small group that stands in for a big one. Statistics is the toolkit for judging whether that small group tells the truth about the big one. <span class="src">ch01.md, Introduction</span></p>
+<p>The book splits the subject in two. <span class="term" data-en="descriptive statistics">Descriptive statistics</span> means organizing and summarizing data, with graphs or with numbers such as an average. <span class="term" data-en="inferential statistics">Inferential statistics</span> means using probability to draw conclusions from good data and to say how confident you can be in them. This chapter is mostly about the first part and about collecting good data in the first place. <span class="src">ch01.md, 1.1</span></p>
+<div class="box intuition"><p>Think of tasting soup. You do not drink the whole pot to know if it needs salt; you stir it and taste one spoonful. Stirring is what makes one spoonful honest. In statistics the pot is the population, the spoonful is the sample, and stirring is random sampling.</p></div>
+<div class="mermaid">
+flowchart LR
+  P["Population: everyone you care about"] -->|"pick a sample"| S["Sample: the people you actually ask"]
+  S -->|"compute"| ST["Statistic: a number from the sample"]
+  ST -->|"estimates"| PA["Parameter: the same number for the whole population"]
+</div>
+<p>All through this page we reuse one small data set from the book: <b>20 students were asked how many hours they work per day</b>. Their answers were 5, 6, 3, 3, 2, 4, 7, 5, 2, 3, 5, 6, 5, 4, 4, 3, 5, 2, 5, 3. <span class="src">ch01.md, 1.3 Frequency (Table 1.12)</span></p>
+
+<h2 id="terms">The Six Key Words</h2>
+<p><b>Conclusion first:</b> every study has a big group you want to know about (population), a small group you actually measure (sample), a question you ask each member (variable), the answers you get (data), and two kinds of summary number: one for the sample (statistic) and one for the population (parameter).</p>
+<table>
+  <tr><th>Word</th><th>Plain meaning</th><th>Work-hours example</th></tr>
+  <tr><td><span class="term" data-en="population">Population</span></td><td>All the people, things or objects under study.</td><td>All students at the school (say).</td></tr>
+  <tr><td><span class="term" data-en="sample">Sample</span></td><td>The part of the population you actually study.</td><td>The 20 students asked.</td></tr>
+  <tr><td><span class="term" data-en="variable">Variable</span></td><td>A characteristic you can record for each member, often written with a capital letter such as X.</td><td>X = hours one student works per day.</td></tr>
+  <tr><td><span class="term" data-en="data">Data</span></td><td>The actual values of the variable. One value is a datum.</td><td>5, 6, 3, 3, 2, …</td></tr>
+  <tr><td><span class="term" data-en="statistic">Statistic</span></td><td>A number that describes the sample.</td><td>Mean work time of the 20 students.</td></tr>
+  <tr><td><span class="term" data-en="parameter">Parameter</span></td><td>A number that describes the whole population. Usually unknown; a statistic estimates it.</td><td>Mean work time of all students at the school.</td></tr>
+</table>
+<p class="src">ch01.md, 1.1 Key Terms</p>
+<div class="box intuition"><p>Memory trick: <b>S</b>tatistic goes with <b>S</b>ample, <b>P</b>arameter goes with <b>P</b>opulation.</p></div>
+
+<p>Two summary numbers show up immediately. The <span class="term" data-en="mean">mean</span> (average) adds the values and divides by how many there are. A <span class="term" data-en="proportion">proportion</span> is a part divided by the whole.</p>
+<div class="box example">
+  <p><b>Mean, step by step</b> (book example): exam scores 86, 75 and 92.</p>
+  <p>Add: 86 + 75 = 161, then 161 + 92 = 253.</p>
+  <p>Divide by the number of scores: 253 ÷ 3 = 84.333…, which is 84.3 to one decimal place.</p>
+  <p><b>Proportion</b> (book example): a class of 40 has 22 men and 18 women. The proportion of men is 22/40 and of women 18/40. Check: 22 + 18 = 40, so the two proportions add to 40/40 = 1.</p>
+  <p class="src">ch01.md, 1.1 Key Terms</p>
+</div>
+
+<h3>Worked example: name all six</h3>
+<div class="stepper">
+  <div class="step"><h4>The study</h4><p>We want the mean number of extracurricular activities that high school students take part in. We randomly survey 100 high school students. Three of them are in 2, 5 and 7 activities. <span class="src">ch01.md, Example 1.1</span></p></div>
+  <div class="step"><h4>Population and sample</h4><p>Population: <b>all high school students</b> (the group the question is about). Sample: <b>the 100 students surveyed</b>.</p></div>
+  <div class="step"><h4>Parameter and statistic</h4><p>Parameter: the mean number of activities of <b>all</b> high school students. Statistic: the mean number of activities of the <b>100 surveyed</b> students.</p></div>
+  <div class="step try"><p class="try-prompt">Now name the variable and the data yourself.</p><p>Variable: X = the number of extracurricular activities of one high school student. Data: the actual counts, for example 2, 5, 7.</p></div>
+</div>
+<div class="box warning"><p><b>Common mix-up:</b> the variable is the <i>question</i> (how many activities does one student do?); the data are the <i>answers</i> (2, 5, 7). And "all students" is never the sample, even if the word "all" appears in the parameter: the parameter is a number, the population is a group.</p></div>
+
+<h2 id="kinds">Kinds of Data</h2>
+<p><b>Conclusion first:</b> ask "is the answer a word or a number?" If a word or label, the data are qualitative. If a number, ask "did I count it or measure it?" Counting gives discrete data; measuring gives continuous data. <span class="src">ch01.md, 1.2</span></p>
+<div class="mermaid">
+flowchart TD
+  Q["Is the answer a label or a number?"] -->|"label"| QL["Qualitative (categorical)"]
+  Q -->|"number"| N["Did you count it or measure it?"]
+  N -->|"count"| D["Quantitative discrete"]
+  N -->|"measure"| C["Quantitative continuous"]
+</div>
+<ul>
+  <li><span class="term" data-en="qualitative data">Qualitative data</span> (also called categorical) describe a category: hair color, blood type, the car someone drives. An average of them makes no sense.</li>
+  <li><span class="term" data-en="quantitative discrete data">Quantitative discrete data</span> come from counting, so they take only certain values: number of phone calls in a day (0, 1, 2, 3, …).</li>
+  <li><span class="term" data-en="quantitative continuous data">Quantitative continuous data</span> come from measuring and can include fractions and decimals: lengths of phone calls such as 2.4, 7.5 or 11.0 minutes.</li>
+</ul>
+<div class="box example">
+  <p><b>The same five students, three kinds of data</b> (book Examples 1.5, 1.6, 1.8):</p>
+  <table>
+    <tr><th>What was recorded</th><th>Values</th><th>Kind</th></tr>
+    <tr><td>Number of books in each backpack</td><td>3, 3, 4, 2, 1</td><td>Quantitative discrete (counted)</td></tr>
+    <tr><td>Weight of each backpack (pounds)</td><td>6.2, 7, 6.8, 9.1, 4.3</td><td>Quantitative continuous (measured)</td></tr>
+    <tr><td>Color of each backpack</td><td>red, black, black, green, gray</td><td>Qualitative</td></tr>
+  </table>
+  <p>Notice that two backpacks with three books each can weigh different amounts. <span class="src">ch01.md, 1.2, Examples 1.5, 1.6 and 1.8</span></p>
+</div>
+<div class="box intuition"><p>The book's hint: data that start with the words <b>"the number of"</b> are usually discrete. "The number of pairs of shoes you own" is discrete; "the distance to the nearest grocery store" is continuous. <span class="src">ch01.md, Example 1.9</span></p></div>
+<div class="box warning"><p><b>Numbers are not automatically quantitative.</b> You can collect numbers and report them as categories: quiz scores recorded all term can be reported as letter grades A, B, C, D, F. Ask what the number represents and how it was obtained (counted or measured), not how it happens to be written. <span class="src">ch01.md, 1.2, Note after Try It 1.8</span></p></div>
+
+<h2 id="categorical">Showing Categorical Data</h2>
+<p><b>Conclusion first:</b> use a pie chart only when the categories are parts of one whole that add to 100 percent. Otherwise use a bar graph. When comparing groups of different sizes, compare percentages, not raw counts. <span class="src">ch01.md, 1.2 Qualitative Data Discussion</span></p>
+<div class="box example">
+  <p><b>Percentages make different-sized groups comparable</b> (book Table 1.2). De Anza College had 9,200 full-time students out of 22,496.</p>
+  <p>Step 1: divide, 9,200 ÷ 22,496 = 0.40896…</p>
+  <p>Step 2: round to the nearest thousandth: 0.409.</p>
+  <p>Step 3: multiply by 100: 40.9 percent full-time. Foothill College: 4,059 of 14,183, which the table gives as 28.6 percent.</p>
+  <p class="src">ch01.md, 1.2, Table 1.2</p>
+</div>
+<ul>
+  <li><b>Pie chart:</b> wedges show the share of each category in one whole. Use it for parts of a whole.</li>
+  <li><b>Bar graph:</b> bar length shows the count or percent per category. Use it to compare categories or show change over time.</li>
+  <li><span class="term" data-en="Pareto chart">Pareto chart</span>: a bar graph with the bars sorted from largest to smallest, which is easier to read.</li>
+</ul>
+<div class="box warning"><p><b>When a pie chart is wrong:</b> (1) the percentages add to more than 100 percent, for example 40.9 + 48.6 + 61.0 = 150.5 percent because students can be in more than one category; (2) a category is missing, for example an ethnicity table without "Other/Unknown" that covers only 22,044 of 24,382 students (90.4 percent). In both cases, draw a bar graph. <span class="src">ch01.md, 1.2, Tables 1.3 and 1.4</span></p></div>
+
+<h3>Two-way tables</h3>
+<p>A <b>two-way table</b> (contingency table) counts two categorical variables at once. The book's example asks 50 adults their favorite sport: <span class="src">ch01.md, 1.2, Table 1.5</span></p>
+<table>
+  <tr><th></th><th>Football</th><th>Basketball</th><th>Tennis</th><th>Total</th></tr>
+  <tr><td>Men</td><td>20</td><td>8</td><td>2</td><td><b>30</b></td></tr>
+  <tr><td>Women</td><td>5</td><td>7</td><td>8</td><td><b>20</b></td></tr>
+  <tr><td>Total</td><td><b>25</b></td><td><b>15</b></td><td><b>10</b></td><td>50</td></tr>
+</table>
+<ul>
+  <li>The numbers inside (20, 8, 2, …) are <b>joint frequencies</b>.</li>
+  <li>The totals in the margins (bold) give a <span class="term" data-en="marginal distribution">marginal distribution</span>: one variable over everybody. Men: 30/50 = 0.6. Football fans: 25/50 = 0.5.</li>
+  <li>A <span class="term" data-en="conditional distribution">conditional distribution</span> looks only inside one row or column.</li>
+</ul>
+<div class="stepper">
+  <div class="step"><h4>Of the football fans, what fraction are women?</h4><p>"Of the football fans" means: stay inside the Football column, total 25. Women there: 5. Answer: 5/25 = 0.2. <span class="src">ch01.md, 1.2, Table 1.6</span></p></div>
+  <div class="step"><h4>Of the women, what fraction prefer football?</h4><p>Now stay inside the Women row, total 20. Football there: 5. Answer: 5/20 = 0.25. Same 5 on top, different total underneath. <span class="src">ch01.md, 1.2, Table 1.6</span></p></div>
+  <div class="step try"><p class="try-prompt">Your turn: of the men, what fraction prefer tennis?</p><p>Inside the Men row, total 30. Tennis there: 2. Answer: 2/30 (about 0.067). <span class="src">computed from ch01.md, Table 1.5</span></p></div>
+</div>
+<div class="box warning"><p><b>Watch the word after "of".</b> It names the group you divide by. "Of the football fans" divides by 25; "of the women" divides by 20.</p></div>
+
+<h2 id="sampling">Sampling Methods</h2>
+<p><b>Conclusion first:</b> a good sample uses chance to choose people, so that nobody's personal choice decides who gets in. The book names four random methods and one non-random one. <span class="src">ch01.md, 1.2 Sampling</span></p>
+<table>
+  <tr><th>Method</th><th>How it works</th><th>Book example</th></tr>
+  <tr><td><span class="term" data-en="simple random sample">Simple random sample</span></td><td>Every sample of the same size has the same chance. Number everyone, pick numbers at random.</td><td>A counselor uses a computer to generate 50 random numbers and picks the matching students.</td></tr>
+  <tr><td><span class="term" data-en="stratified sample">Stratified sample</span></td><td>Split into groups (strata), then randomly pick a proportionate number <b>from every group</b>.</td><td>Picking 25 students from each year: freshman, sophomore, junior, senior.</td></tr>
+  <tr><td><span class="term" data-en="cluster sample">Cluster sample</span></td><td>Split into groups (clusters), randomly pick <b>some whole groups</b>, take everyone in them.</td><td>Randomly pick four homeroom classes; all their students are the sample.</td></tr>
+  <tr><td><span class="term" data-en="systematic sample">Systematic sample</span></td><td>List everyone, pick a random start, then take every k-th person.</td><td>A researcher interviews every third patient on a hospital list.</td></tr>
+  <tr><td><span class="term" data-en="convenience sample">Convenience sample</span> (not random)</td><td>Use whoever is easy to reach.</td><td>A software store interviews customers who happen to be browsing.</td></tr>
+</table>
+<p class="src">ch01.md, 1.2 Sampling; Example 1.13</p>
+<div class="box intuition"><p>A school of classes, like a box of chocolates in rows. <b>Stratified:</b> take a few chocolates from <i>every</i> row. <b>Cluster:</b> pick two rows at random and take <i>every</i> chocolate in them.</p></div>
+
+<h3>Simple random sample: Lisa's study group</h3>
+<p>Lisa wants three classmates for a study group from her class roster, which numbers the students 00 to 31 (Lisa herself is 13). She reads random numbers from a calculator in two-digit groups and keeps a group only if it matches a classmate. Each random number may give at most one person. <span class="src">ch01.md, 1.2, Tables 1.7 and 1.8</span></p>
+<div class="stepper">
+  <div class="step"><h4>.94360 and .99832</h4><p>Groups: 94, 43, 36, 60 and 99, 98, 83, 32. All are above 31, so nobody is picked.</p></div>
+  <div class="step"><h4>.14669</h4><p>Groups: 14, 46, 66, 69. 14 is Lundquist. <b>Pick 1: Lundquist.</b></p></div>
+  <div class="step"><h4>.51470 and .40581</h4><p>.51470 gives 51, 14, 47, 70: 14 is already chosen, so skip it. .40581 gives 40, 05, 58, 81: 05 is Cuningham. <b>Pick 2: Cuningham.</b></p></div>
+  <div class="step try"><p class="try-prompt">The next numbers are .73381 and .04399. Who is the third pick?</p><p>.73381 gives 73, 33, 38, 81: all above 31. .04399 gives 04, 39, 39, 99: 04 is Cuarismo. <b>Pick 3: Cuarismo.</b> The group is Lisa, Lundquist, Cuningham and Cuarismo.</p></div>
+</div>
+
+<h3>Systematic and stratified, with numbers</h3>
+<div class="box example">
+  <p><b>Systematic</b> (book example): population 100,000, sample 1,000. Step size k = 100,000 ÷ 1,000 = 100. Pick a random start, then take every 100th person, wrapping around to the start of the list if needed. <span class="src">ch01.md, 1.2 Sampling</span></p>
+</div>
+<div class="stepper">
+  <div class="step"><h4>Stratified, proportionate (practice numbers, not from the book)</h4><p>A school has 1,000 students: 300 freshmen, 250 sophomores, 250 juniors, 200 seniors. You want a sample of 100, which is 100/1,000 = 1/10 of the school.</p></div>
+  <div class="step"><h4>Freshmen and sophomores</h4><p>Take 1/10 of each year: 300 ÷ 10 = 30 freshmen, 250 ÷ 10 = 25 sophomores, each chosen by simple random sampling inside the year.</p></div>
+  <div class="step try"><p class="try-prompt">How many juniors and seniors? Check that the total is 100.</p><p>250 ÷ 10 = 25 juniors, 200 ÷ 10 = 20 seniors. Total: 30 + 25 + 25 + 20 = 100. <span class="src">adapted from ch01.md, 1.2 Sampling (stratified by year)</span></p></div>
+</div>
+<div class="box warning"><p><b>Stratified or cluster?</b> Both start by splitting into groups. The difference is what you pick: stratified samples <i>some people from every group</i>; cluster samples <i>every person from some groups</i>. So a cluster sample may not have the same number of students from each class.</p></div>
+<div class="quiz" data-set="mid1"></div>
+
+<h2 id="wrong">When Samples Go Wrong</h2>
+<p><b>Conclusion first:</b> no sample matches its population exactly, and that is normal. The danger is a method that leans one way. A bigger sample shrinks the normal wobble; it does not fix a leaning method. <span class="src">ch01.md, 1.2 Sampling; Example 1.14</span></p>
+<ul>
+  <li><span class="term" data-en="sampling error">Sampling error</span>: the difference caused by the act of sampling itself, for example a sample that is too small. There is always some; larger samples give less.</li>
+  <li><span class="term" data-en="nonsampling error">Nonsampling error</span>: errors not caused by sampling, for example a defective counting device or data entry mistakes.</li>
+  <li><span class="term" data-en="sampling bias">Sampling bias</span>: some members of the population are less likely to be chosen than others. Example: a survey of all students run only at noon misses students without a noon lunch hour.</li>
+</ul>
+<div class="box example">
+  <p><b>Three samples of book spending</b> at a college with 10,000 upperclassmen (book Example 1.14). The means are computed here, not in the book.</p>
+  <table>
+    <tr><th>Sample</th><th>How chosen</th><th>Sum of 10 values</th><th>Mean</th></tr>
+    <tr><td>1</td><td>Convenience: an organic chemistry class</td><td>$1,420</td><td>$142.0</td></tr>
+    <tr><td>2</td><td>Every fifth senior on a list of seniors taking P.E.</td><td>$428</td><td>$42.8</td></tr>
+    <tr><td>3</td><td>Simple random sample, one student from each of ten disciplines</td><td>$1,530</td><td>$153.0</td></tr>
+  </table>
+  <p>Sample 1 sum: 128 + 87 + 173 + 116 + 130 + 204 + 147 + 189 + 93 + 153 = 1,420, and 1,420 ÷ 10 = 142.0.</p>
+  <p>The book's verdict: samples 1 and 2 are both biased (science students buy expensive books; P.E. seniors buy few), and not every student had a chance to be chosen. Sample 3 is unbiased, though a larger sample would be better. <span class="src">ch01.md, Example 1.14</span></p>
+</div>
+<div class="box warning"><p><b>Big does not mean good.</b> The book warns that many large samples are biased; internet surveys are biased because people choose whether to respond. The book also says samples of a few hundred observations are enough for many purposes, so size alone tells you little: how the sample was picked matters more. <span class="src">ch01.md, 1.2 Size of a Sample</span></p></div>
+<p><b>Variation is normal.</b> Two random samples from the same population will differ (the book's Doreen and Jung each sample 500 students and get different results; neither is wrong). This sample to sample difference is called sampling variability, and it shrinks as samples grow. <span class="src">ch01.md, 1.2 Variation in Samples</span></p>
+<h3>Checklist for reading a study critically</h3>
+<p>The book lists problems to look for before you believe a result: <span class="src">ch01.md, 1.2 Critical Evaluation</span></p>
+<ul>
+  <li>The sample is not representative of the population (biased).</li>
+  <li>Self-selected samples, such as internet surveys.</li>
+  <li>Sample too small (sometimes unavoidable, as in car crash tests).</li>
+  <li>Undue influence: questions asked in a way that pushes the answer.</li>
+  <li>Non-response: people with strong opinions answer, others do not.</li>
+  <li>Causality: two related variables do not prove one causes the other.</li>
+  <li>Self-funded or self-interest studies: read them on their merits.</li>
+  <li>Misleading use of data: bad graphs, incomplete data, missing context.</li>
+</ul>
+<div class="quiz" data-set="mid2"></div>
+<div class="box exam"><p><b>Likely on the midterm:</b> a short scenario and "which sampling method is this?", or "is this sample representative, and why not?" Name the method from <i>how people were picked</i>, and for bias say <i>who is left out</i>.</p></div>
+
+<h2 id="levels">Levels of Measurement</h2>
+<p><b>Conclusion first:</b> four levels, each adding one ability: nominal (just names), ordinal (can be ordered), interval (differences make sense), ratio (ratios make sense because zero means none). <span class="src">ch01.md, 1.3 Levels of Measurement</span></p>
+<table>
+  <tr><th>Level</th><th>Order?</th><th>Differences?</th><th>Ratios?</th><th>Book example</th></tr>
+  <tr><td><span class="term" data-en="nominal scale">Nominal</span></td><td>No</td><td>No</td><td>No</td><td>Favorite food, smartphone brands, yes/no answers</td></tr>
+  <tr><td><span class="term" data-en="ordinal scale">Ordinal</span></td><td>Yes</td><td>No</td><td>No</td><td>Top five national parks; cruise ratings excellent, good, satisfactory, unsatisfactory</td></tr>
+  <tr><td><span class="term" data-en="interval scale">Interval</span></td><td>Yes</td><td>Yes</td><td>No</td><td>Temperature in Celsius or Fahrenheit</td></tr>
+  <tr><td><span class="term" data-en="ratio scale">Ratio</span></td><td>Yes</td><td>Yes</td><td>Yes</td><td>Exam scores out of 100</td></tr>
+</table>
+<p class="src">ch01.md, 1.3 Levels of Measurement</p>
+<div class="box example">
+  <p><b>Ratio data, step by step</b> (book example): four exam scores 80, 68, 20, 92.</p>
+  <p>Order: 20, 68, 80, 92. Difference: 92 − 68 = 24 points. Ratio: the minimum possible score is 0, so 80 ÷ 20 = 4, and the book says 80 is four times 20.</p>
+  <p><b>Interval data</b>: 40° is 100° minus 60° in both Celsius and Fahrenheit, so differences work. But 0° is not "no temperature": −10 °F and −15 °C exist. So 20° is not "twice as hot" as 10°.</p>
+  <p class="src">ch01.md, 1.3 Levels of Measurement</p>
+</div>
+<div class="box warning"><p><b>Ordinal is not interval.</b> Ratings like excellent, good, satisfactory have an order, but the gap between "excellent" and "good" cannot be measured, so you cannot do arithmetic on them. The book says nominal and ordinal data cannot be used in calculations.</p></div>
+<div class="box intuition"><p>The "twice as much" test: if "twice as much" makes sense (twice the score, twice the weight), it is ratio. If you can subtract but "twice" sounds silly (twice as hot as 10°), it is interval.</p></div>
+
+<h2 id="frequency">Frequency Tables</h2>
+<p><b>Conclusion first:</b> a frequency table lists each value once with how often it appears. Divide each count by the total to get relative frequencies; keep a running total of those to get cumulative relative frequencies. <span class="src">ch01.md, 1.3 Frequency</span></p>
+<ul>
+  <li><span class="term" data-en="frequency">Frequency</span>: how many times a value occurs.</li>
+  <li><span class="term" data-en="relative frequency">Relative frequency</span>: frequency divided by the total number of values, \( \dfrac{f}{n} \). Here \(f\) is the frequency of one value and \(n\) is the total count.</li>
+  <li><span class="term" data-en="cumulative relative frequency">Cumulative relative frequency</span>: the relative frequency of this row plus all rows above it (all values less than or equal to this one).</li>
+</ul>
+<h3>Build the table for the 20 work-hour answers</h3>
+<div class="stepper">
+  <div class="step"><h4>Step 1: count each value</h4><p>Data: 5, 6, 3, 3, 2, 4, 7, 5, 2, 3, 5, 6, 5, 4, 4, 3, 5, 2, 5, 3.</p><p>Count the 2s: there are 3. The 3s: 5. The 4s: 3. The 5s: 6. The 6s: 2. The 7s: 1.</p><p>Check: 3 + 5 + 3 + 6 + 2 + 1 = 20. Good, every answer is counted once.</p></div>
+  <div class="step"><h4>Step 2: relative frequencies</h4><p>Divide each count by 20: 3/20 = 0.15, 5/20 = 0.25, 3/20 = 0.15, 6/20 = 0.30, 2/20 = 0.10, 1/20 = 0.05.</p><p>Check: 0.15 + 0.25 + 0.15 + 0.30 + 0.10 + 0.05 = 1.00.</p></div>
+  <div class="step"><h4>Step 3: start the running total</h4><p>2 hours: 0.15. 3 hours: 0.15 + 0.25 = 0.40. 4 hours: 0.40 + 0.15 = 0.55.</p></div>
+  <div class="step try"><p class="try-prompt">Finish the cumulative column for 5, 6 and 7 hours.</p><p>5 hours: 0.55 + 0.30 = 0.85. 6 hours: 0.85 + 0.10 = 0.95. 7 hours: 0.95 + 0.05 = 1.00. The last entry is 1 because by then every answer is included.</p></div>
+</div>
+<table>
+  <tr><th>Hours</th><th>Frequency</th><th>Relative frequency</th><th>Cumulative relative frequency</th></tr>
+  <tr><td>2</td><td>3</td><td>3/20 = 0.15</td><td>0.15</td></tr>
+  <tr><td>3</td><td>5</td><td>5/20 = 0.25</td><td>0.40</td></tr>
+  <tr><td>4</td><td>3</td><td>3/20 = 0.15</td><td>0.55</td></tr>
+  <tr><td>5</td><td>6</td><td>6/20 = 0.30</td><td>0.85</td></tr>
+  <tr><td>6</td><td>2</td><td>2/20 = 0.10</td><td>0.95</td></tr>
+  <tr><td>7</td><td>1</td><td>1/20 = 0.05</td><td>1.00</td></tr>
+  <tr><td><b>Total</b></td><td><b>20</b></td><td><b>1.00</b></td><td></td></tr>
+</table>
+<p class="src">ch01.md, 1.3, Tables 1.12 to 1.14</p>
+<div class="chart">
+<svg viewBox="0 0 360 210" role="img" aria-label="Bar chart of frequencies: 2 hours 3, 3 hours 5, 4 hours 3, 5 hours 6, 6 hours 2, 7 hours 1">
+  <line class="axis" x1="30" y1="170" x2="345" y2="170" stroke="currentColor"/>
+  <rect x="40" y="95" width="40" height="75" fill="var(--c1)"/>
+  <rect x="90" y="45" width="40" height="125" fill="var(--c1)"/>
+  <rect x="140" y="95" width="40" height="75" fill="var(--c1)"/>
+  <rect x="190" y="20" width="40" height="150" fill="var(--c1)"/>
+  <rect x="240" y="120" width="40" height="50" fill="var(--c1)"/>
+  <rect x="290" y="145" width="40" height="25" fill="var(--c1)"/>
+  <text x="60" y="90" text-anchor="middle" font-size="12">3</text>
+  <text x="110" y="40" text-anchor="middle" font-size="12">5</text>
+  <text x="160" y="90" text-anchor="middle" font-size="12">3</text>
+  <text x="210" y="15" text-anchor="middle" font-size="12">6</text>
+  <text x="260" y="115" text-anchor="middle" font-size="12">2</text>
+  <text x="310" y="140" text-anchor="middle" font-size="12">1</text>
+  <text x="60" y="186" text-anchor="middle" font-size="12">2</text>
+  <text x="110" y="186" text-anchor="middle" font-size="12">3</text>
+  <text x="160" y="186" text-anchor="middle" font-size="12">4</text>
+  <text x="210" y="186" text-anchor="middle" font-size="12">5</text>
+  <text x="260" y="186" text-anchor="middle" font-size="12">6</text>
+  <text x="310" y="186" text-anchor="middle" font-size="12">7</text>
+  <text class="muted" x="185" y="204" text-anchor="middle" font-size="11">Hours worked per day (frequency above each bar)</text>
+</svg>
+</div>
+<h3>Reading a table: cumulative answers "up to here"</h3>
+<p>The book's soccer table groups 100 players' heights into intervals such as 59.95 to 61.95 inches. The boundaries end in .95 so that no height (measured to the nearest half inch) lands exactly on a boundary. <span class="src">ch01.md, 1.3, Table 1.15</span></p>
+<table>
+  <tr><th>Height (inches)</th><th>Frequency</th><th>Relative frequency</th><th>Cumulative relative frequency</th></tr>
+  <tr><td>59.95 to 61.95</td><td>5</td><td>0.05</td><td>0.05</td></tr>
+  <tr><td>61.95 to 63.95</td><td>3</td><td>0.03</td><td>0.08</td></tr>
+  <tr><td>63.95 to 65.95</td><td>15</td><td>0.15</td><td>0.23</td></tr>
+  <tr><td>65.95 to 67.95</td><td>40</td><td>0.40</td><td>0.63</td></tr>
+  <tr><td>67.95 to 69.95</td><td>17</td><td>0.17</td><td>0.80</td></tr>
+  <tr><td>69.95 to 71.95</td><td>12</td><td>0.12</td><td>0.92</td></tr>
+  <tr><td>71.95 to 73.95</td><td>7</td><td>0.07</td><td>0.99</td></tr>
+  <tr><td>73.95 to 75.95</td><td>1</td><td>0.01</td><td>1.00</td></tr>
+</table>
+<div class="stepper">
+  <div class="step"><h4>Less than 65.95 inches</h4><p>The first three rows are all below 65.95: 5 + 3 + 15 = 23 players, so 23/100 = 23 percent. Shortcut: read the cumulative column in row 3, 0.23. <span class="src">ch01.md, Example 1.15</span></p></div>
+  <div class="step"><h4>Between 61.95 and 65.95 inches</h4><p>Add rows 2 and 3 only: 0.03 + 0.15 = 0.18, or 18 percent. <span class="src">ch01.md, Example 1.16</span></p></div>
+  <div class="step try"><p class="try-prompt">What percentage of players are between 67.95 and 71.95 inches?</p><p>Rows 5 and 6: 0.17 + 0.12 = 0.29, or 29 percent. <span class="src">ch01.md, Example 1.17</span></p></div>
+  <div class="step try"><p class="try-prompt">What percentage are taller than 65.95 inches?</p><p>Everyone minus the "less than 65.95" group: 1 − 0.23 = 0.77, or 77 percent. Check by adding rows 4 to 8: 0.40 + 0.17 + 0.12 + 0.07 + 0.01 = 0.77. <span class="src">ch01.md, Example 1.17</span></p></div>
+</div>
+<div class="box warning"><p><b>Always check the frequency column adds up to n.</b> The book shows a commuting table for 19 people whose frequencies add to only 18. The book's answer: the entries for the values 2, 3, 10 and 18 are wrong, and that throws off the cumulative relative frequency for most values. Because of rounding, a relative frequency column may add to 0.99 or 1.01; that small gap is fine. <span class="src">ch01.md, Example 1.18 and Note after Table 1.14</span></p></div>
+<div class="box definition"><p><b>Rounding rule of this course:</b> carry your final answer to one more decimal place than the original data, and round only at the end. Example: the work hours are whole numbers, so their mean is reported to one decimal: the sum is 2×3 + 3×5 + 4×3 + 5×6 + 6×2 + 7×1 = 6 + 15 + 12 + 30 + 12 + 7 = 82, and 82 ÷ 20 = 4.1 hours. <span class="src">rule from ch01.md, 1.3 Answers and Rounding Off; the mean is computed here</span></p></div>
+<div class="box practice">
+  <p><b>Try it yourself</b> with the book's rainfall table for 50 towns (relative frequencies 0.12, 0.14, 0.30, 0.16, 0.18, 0.10 for the intervals 2.95 to 4.97, 4.97 to 6.99, 6.99 to 9.01, 9.01 to 11.03, 11.03 to 13.05, 13.05 to 15.07 inches; frequencies 6, 7, 15, 8, 9, 5). <span class="src">ch01.md, Table 1.16</span></p>
+  <ol>
+    <li>What percentage of towns get less than 9.01 inches?</li>
+    <li>What percentage get between 6.99 and 13.05 inches?</li>
+    <li>How many towns get between 2.95 and 9.01 inches?</li>
+  </ol>
+  <details><summary>Answers</summary><p>1. 0.12 + 0.14 + 0.30 = 0.56, so 56 percent. 2. 0.30 + 0.16 + 0.18 = 0.64, so 64 percent. 3. 6 + 7 + 15 = 28 towns.</p></details>
+</div>
+
+<h2 id="experiments">Experiments and Ethics</h2>
+<p><b>Conclusion first:</b> only a randomized experiment can show cause and effect, because random assignment spreads every other difference evenly across the groups. Placebos and blinding remove the power of suggestion. And studies with people must protect them. <span class="src">ch01.md, 1.4</span></p>
+<ul>
+  <li>The <span class="term" data-en="explanatory variable">explanatory variable</span> is what the researcher changes; the <span class="term" data-en="response variable">response variable</span> is what is measured to see the effect.</li>
+  <li>Each value of the explanatory variable used is a <span class="term" data-en="treatment">treatment</span>.</li>
+  <li>A <span class="term" data-en="lurking variable">lurking variable</span> is a hidden extra variable that clouds the result.</li>
+  <li><span class="term" data-en="random assignment">Random assignment</span> puts subjects into treatment groups by chance, so lurking variables spread equally and the treatment is the only planned difference.</li>
+</ul>
+<div class="box example">
+  <p><b>Why "people who take vitamin E are healthier" proves nothing</b> (book example). People who take vitamin E regularly often also exercise, eat well and take other supplements. Any of those could explain better health. These are lurking variables. Without random assignment, you cannot isolate vitamin E. <span class="src">ch01.md, 1.4</span></p>
+</div>
+<div class="stepper">
+  <div class="step"><h4>The aspirin study</h4><p>400 men aged 50 to 84 are randomly divided into two groups. One takes aspirin daily, the other a placebo, for three years. No man knows which pill he gets. Researchers count heart attacks in each group. <span class="src">ch01.md, Example 1.20</span></p></div>
+  <div class="step"><h4>Population, sample, units</h4><p>Population: men aged 50 to 84. Sample: the 400 men. Experimental units: the individual men.</p></div>
+  <div class="step try"><p class="try-prompt">Name the explanatory variable, the treatments and the response variable.</p><p>Explanatory variable: oral medication. Treatments: aspirin and a placebo. Response variable: whether a man had a heart attack.</p></div>
+</div>
+<ul>
+  <li>A <span class="term" data-en="control group">control group</span> gets a <span class="term" data-en="placebo">placebo</span>: a treatment that cannot influence the response but looks like the real one. It balances the effect of simply being in a study.</li>
+  <li><span class="term" data-en="blinding">Blinding</span> hides who gets which treatment. In a <span class="term" data-en="double-blinding">double-blind</span> experiment, neither the subjects nor the researchers working with them know.</li>
+  <li><b>Confounding</b>: the effects of two factors cannot be separated (the book's example: a student studies more <i>and</i> sits in a favorite seat; which one raised the score?).</li>
+  <li>An <span class="term" data-en="observational study">observational study</span> records what happens naturally without assigning treatments. It is used when an experiment is impossible or unethical, for example you cannot assign children to be malnourished, or assign people a birth order.</li>
+</ul>
+<div class="box warning"><p><b>Related is not caused.</b> When groups are not formed at random (vitamin takers versus non-takers, first-born versus later-born), the groups differ in other ways too, so a difference in results cannot be blamed on the variable you care about. <span class="src">ch01.md, 1.4 and Example 1.22</span></p></div>
+<h3>Ethics</h3>
+<p>The book's case study is the social psychologist Diederik Stapel, whose falsified data tainted over 55 papers and 10 Ph.D. dissertations. The investigating committee found he created datasets, altered data, changed measuring instruments without reporting it, and misrepresented the number of subjects. Quieter fraud also exists, such as stopping data collection as soon as the result looks the way you hoped. <span class="src">ch01.md, 1.4 Ethics</span></p>
+<p>Research with people is overseen by an Institutional Review Board (IRB), which must approve studies in advance. Key legal protections: risks are minimized and reasonable for the expected benefits; participants give <b>informed consent</b> in writing after the risks are explained; and personal data are guarded to protect privacy. <span class="src">ch01.md, 1.4 Ethics</span></p>
+<div class="box case"><p><b>The book's door-to-door researcher</b> (Example 1.23): she picks a block where she knows people (convenience, so biased); skips houses where nobody is home without returning (omits data, creating bias against, for example, working families); and fills in skipped houses with other residents' answers (faking data, never acceptable). Fix: choose areas at random, return to reach everyone, and never invent responses. <span class="src">ch01.md, Example 1.23</span></p></div>
+
+<div class="box practice"><p><b>Practice from the book's labs:</b> the Data Collection lab (1.5) asks you to mark every fourth name on a class list until you have 12, then build relative frequency tables; the Sampling lab (1.6) asks you to draw simple random, systematic, stratified and cluster samples from a table of restaurants grouped by city and price. Both are good warm-ups for the midterm. <span class="src">ch01.md, 1.5 and 1.6</span></p></div>
+
+<h2 id="check">Check Yourself</h2>
+<div class="quiz" data-set="1"></div>
+
+<h2 id="cards">Flashcards</h2>
+<div class="flashcards"></div>
+
+<div class="box recap"><p>A study measures a sample to learn about a population: a statistic from the sample estimates a parameter of the population. Data are qualitative (labels) or quantitative (numbers that are counted, discrete, or measured, continuous), and sit on one of four levels: nominal, ordinal, interval, ratio. Good samples use chance: simple random, stratified (some from every group), cluster (all from some groups) or systematic (every k-th); convenience samples are not random and often biased, and a bigger sample does not cure a biased method. A frequency table counts each value; dividing by n gives relative frequencies, and a running total gives cumulative relative frequencies that end at 1. Only randomized experiments, ideally with a placebo control and double blinding, can show cause and effect, and studies with people must minimize risk, get informed consent and protect privacy.</p></div>
+
+</article>
+</body>
+</html>

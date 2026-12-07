@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en" data-root="" data-page="roadmap">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Course Map</title>
+<link rel="stylesheet" href="assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="assets/style.css">
+<script src="assets/vendor/katex/katex.min.js" defer></script>
+<script src="assets/vendor/katex/contrib/auto-render.min.js" defer></script>
+<script src="assets/vendor/mermaid.min.js" defer></script>
+<script src="course.js"></script>
+<script src="assets/app.js"></script>
+</head>
+<body>
+<article id="page">
+<header class="module-hero">
+  <div class="kicker">ROADMAP</div>
+  <h1>How Everything Connects</h1>
+  <p class="lead">How can a small set of data tell us something true about a large group?</p>
+</header>
+
+<h2 id="map">Concept Map</h2>
+<p>This site has one chapter, so the map shows how its parts build on each other.</p>
+<div class="mermaid">
+flowchart TD
+  A["Key words: population, sample, parameter, statistic"] --> B["Kinds of data and levels of measurement"]
+  A --> C["Sampling methods"]
+  C --> D["When samples go wrong: error and bias"]
+  B --> E["Frequency tables and charts"]
+  C --> F["Experiments and ethics"]
+  D --> F
+  E --> G["Later chapters: describing data, probability, inference"]
+  F --> G
+</div>
+
+<h2 id="chain">Why Each Step Exists</h2>
+<table>
+  <tr><th>Chapter</th><th>What it solves</th><th>What it leaves open → next step</th></tr>
+  <tr><td><a href="modules/ch1.html">Chapter 1: Sampling and Data</a></td><td>Gives you the words to describe any study, tells good samples from biased ones, organizes raw data into frequency tables, and explains why only randomized experiments show cause and effect.</td><td>How to summarize data with graphs and numbers, and how to use probability to measure how far a statistic may be from the parameter. The book says these come in later chapters (descriptive statistics, probability, confidence intervals).</td></tr>
+</table>
+</article>
+</body>
+</html>
