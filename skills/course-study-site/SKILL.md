@@ -68,8 +68,8 @@ If `lang` is not English or Traditional Chinese, translate the UI now: `scaffold
 ### 4. Pilot one module, then stop and show it
 Pick a representative module and write it fully: page per `references/page-recipes.md` (choose the
 recipe for the course's field) and `references/components.md`, data per
-`references/quiz-and-cards.md` (objectives, `src` on every question and card, a rubric on open
-questions). In lite mode, leave out widgets: use worked examples, tables and diagrams instead. You can write it yourself or give it to one agent (pilot variant of the brief in
+`references/quiz-and-cards.md` (objectives, with `needs` where one builds on another; `src` and a
+`bloom` level on every question; a rubric on open questions). In lite mode, leave out widgets: use worked examples, tables and diagrams instead. You can write it yourself or give it to one agent (pilot variant of the brief in
 `references/parallel-build.md`). Run `node tools/validate.js` (no Node: the verifier does its checks), then have a separate agent verify the
 facts with the verifier brief there and fix what it finds. Open the page yourself, then ask the
 learner to look at it. Adjust depth, tone and style rules before writing the rest; this is far cheaper than
@@ -112,6 +112,10 @@ Tell the learner, in their language:
   question or card, or at the bottom of a page). The review page collects the reports into one
   message to paste into Claude Code in the course folder; check each report against the sources,
   fix the page or data file, and tell the learner what changed.
+- The review page shows where their mistakes are, grouped by learning objective, with a button to
+  practise each one; the course map shows every objective coloured by how they are doing.
+- In the chat panel, "Guide me with questions" makes the tutor lead with questions and hints
+  instead of giving answers: good for practice before an exam.
 - Progress can be exported to a file and imported elsewhere from the review page ("Back up your
   progress").
 - When this skill gets a new version: `python <skill>/scripts/scaffold.py upgrade <site>` updates the

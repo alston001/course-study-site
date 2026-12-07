@@ -1,6 +1,7 @@
 name: demo site
 
-# Publishes demo/statistics/site (at the root) and demo/statistics-lite/site (at /lite/) to GitHub Pages. Turn it on once in the repository settings:
+# Publishes demo/statistics/site (at the root), demo/statistics-lite/site (at /lite/) and
+# demo/intellectual-property/site (at /ip/) to GitHub Pages. Turn it on once in the repository settings:
 # Settings > Pages > Build and deployment > Source: GitHub Actions.
 on:
   push:
@@ -36,34 +37,39 @@ jobs:
         run: |
           node demo/statistics/site/tools/validate.js
           node demo/statistics-lite/site/tools/validate.js
+          node demo/intellectual-property/site/tools/validate.js
       # KaTeX and Mermaid are not stored in the repository; scaffold.py downloads the pinned versions
       # and checks their SHA-256 hashes.
       - name: Install KaTeX and Mermaid
         run: |
           python skills/course-study-site/scripts/scaffold.py vendor demo/statistics/site
           python skills/course-study-site/scripts/scaffold.py vendor --from demo/statistics/site demo/statistics-lite/site
-      - name: Put both demos together
+          python skills/course-study-site/scripts/scaffold.py vendor --from demo/statistics/site demo/intellectual-property/site
+      - name: Put the demos together
         run: |
           mkdir -p _site
           cp -r demo/statistics/site/. _site/
-          mkdir -p _site/lite
+          mkdir -p _site/lite _site/ip
           cp -r demo/statistics-lite/site/. _site/lite/
-          rm -rf _site/_notes _site/lite/_notes
+          cp -r demo/intellectual-property/site/. _site/ip/
+          rm -rf _site/_notes _site/lite/_notes _site/ip/_notes
       # The chat panel needs a server on the learner's own computer, so it cannot work on GitHub
       # Pages: turn it off in the published copy only, and leave out the files only it uses.
       - name: Turn the chat panel off online
         run: |
           python - <<'EOF'
           import json, pathlib
-          p = pathlib.Path("_site/course.js")
-          head, body = p.read_text(encoding="utf-8").split("window.COURSE_CONFIG = ", 1)
-          cfg = json.loads(body.strip().rstrip(";"))
-          cfg["chat"] = False
-          p.write_text(head + "window.COURSE_CONFIG = " + json.dumps(cfg, ensure_ascii=False, indent=2) + ";\n",
-                       encoding="utf-8", newline="\n")
+          for p in (pathlib.Path("_site/course.js"), pathlib.Path("_site/ip/course.js")):
+              head, body = p.read_text(encoding="utf-8").split("window.COURSE_CONFIG = ", 1)
+              cfg = json.loads(body.strip().rstrip(";"))
+              cfg["chat"] = False
+              p.write_text(head + "window.COURSE_CONFIG = " + json.dumps(cfg, ensure_ascii=False, indent=2) + ";\n",
+                           encoding="utf-8", newline="\n")
           EOF
-          rm -f _site/assets/chat.js _site/assets/chat.css _site/start-site.* _site/sign-in.*
-          rm -rf _site/tools
+          for d in _site _site/ip; do
+            rm -f $d/assets/chat.js $d/assets/chat.css $d/start-site.* $d/sign-in.*
+            rm -rf $d/tools
+          done
           rm -rf _site/lite/tools
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3

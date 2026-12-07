@@ -385,6 +385,11 @@ table.vocab td.say { color: var(--muted); font-style: italic; }
 .obj-state { display: inline-block; font-size: 12px; border-radius: 99px; padding: 0 8px; margin-inline-start: 6px; border: 1px solid var(--border); color: var(--muted); }
 .obj-state.ok { color: var(--good); border-color: var(--good); }
 .obj-state.weak { color: var(--bad); border-color: var(--bad); }
+.mistake-list, .bloom-list { padding-inline-start: 1.2em; }
+.mistake-list li { margin: 6px 0; }
+.mistake-list .btn { margin-inline-start: 6px; }
+.bloom-list { display: flex; flex-wrap: wrap; gap: 4px 18px; list-style: none; padding: 0; }
+.objective-map { overflow-x: auto; }
 .box.prereq { background: var(--surface-2); font-size: 15px; }
 .box.prereq .muted, .muted { color: var(--muted); }
 .stepper .step.try:not(.revealed) > :not(.try-prompt):not(.try-btn):not(h3):not(h4) { display: none; }

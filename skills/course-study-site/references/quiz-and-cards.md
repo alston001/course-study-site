@@ -3,11 +3,12 @@
 ```js
 COURSE.register({
   id: 'w03',
-  objectives: [ { id: 'o1', text: 'Explain opportunity cost and compute it for a simple choice.' } ],
+  objectives: [ { id: 'o1', text: 'Define opportunity cost.' },
+                { id: 'o2', text: 'Compute the opportunity cost of a simple choice.', needs: ['o1', 'w02.o3'] } ],
   glossary: [ { term: 'opportunity cost', en: 'Opportunity cost', def: 'The value of the best option you gave up.' } ],
   cards:    [ { front: 'Opportunity cost', back: 'What you give up by choosing one option over the next best one.', hint: 'optional', src: 'Ch. 1, p. 6' } ],
   quiz: [
-    { set: '1', obj: 'o1', src: 'Lecture 3 slides, slide 14', q: 'Question?', options: ['…', '…', '…', '…'], answer: 2,
+    { set: '1', obj: 'o2', bloom: 'apply', src: 'Lecture 3 slides, slide 14', q: 'Question?', options: ['…', '…', '…', '…'], answer: 2,
       why: ['why option 1 is wrong', 'why option 2 is wrong', 'why option 3 is RIGHT', 'why option 4 is wrong'],
       explain: 'The reasoning, ideally by elimination.', hint: 'optional nudge' },
     { set: '1', obj: 'o1', src: 'Ch. 1, pp. 6 to 8', q: 'Open question?', answer: 'Model answer.',
@@ -29,10 +30,24 @@ quotes, brackets and missing commas; the verifier checks it again).
   write "adapted from …" so the learner does not look for numbers that are not there.
 - **`objectives`** lists the module's learning objectives (the course's own wording, made plain).
   Tag each question with `obj` (one id or a list). Every objective needs at least two scored
-  questions (multiple choice, or open with a rubric; pretest items do not count). The validator warns
+  questions (multiple choice, or open with a rubric; mid-page checks count, pretest items do not; a
+  question tagged with two objectives counts for both). The validator warns
   below two. The
   module page then shows each objective as solid, review again or not tested yet, and the review
   page lists the weak ones across the course.
+- **`needs`** (optional) on an objective lists the objectives to learn first: `'o1'` for one in the
+  same module, `'w02.o3'` for one in another module (module id, a dot, objective id). The course map
+  page draws every objective as a box, coloured by how the learner is doing, with an arrow from each
+  `needs` entry. Add `needs` only where one idea really builds on another; the validator reports
+  references to objectives that do not exist.
+- **`bloom`** (optional, recommended) on a question names its thinking level: `remember`,
+  `understand`, `apply`, `analyze`, `evaluate` or `create`. The review page then shows the learner's
+  first-try results per level, so they can see if they know the facts but cannot yet use them. The
+  validator rejects other values and warns when a module tags four or more questions and none is
+  `apply` or higher.
+- **Error log**: every wrong answer is counted per question (pretest items excepted). The review
+  page groups the misses by objective ("Where your mistakes are") with a button that loads that
+  objective's questions into the mixed quiz. This works from `obj` tags alone; nothing to write.
 - **Scoring**: the first answer each time a question is shown counts; "Try again" is practice only.
   The first answer ever is kept as the first-try result (shown on the module card and in the quiz
   summary). Missed questions come back in the review page's mixed quiz right away, right answers
@@ -67,7 +82,8 @@ quotes, brackets and missing commas; the verifier checks it again).
 - **Distractors are real mistakes**: the misconception from the page, a near-miss formula, the
   answer to a different question, an overgeneralisation. No joke options, no "all of the above".
 - **Mix the thinking levels**: roughly half recall/understand ("which definition"), the rest apply
-  and analyse (new case, predict, compute, critique). Introductory modules lean on recall; later
+  and analyse (new case, predict, compute, critique). Tag each item with `bloom` so the mix is
+  visible. Introductory modules lean on recall; later
   ones on application.
 - **Numbers**: compute them; build numeric distractors from typical slips (forgot to square, used
   the wrong base).

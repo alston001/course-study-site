@@ -1,0 +1,28 @@
+{
+  "id": "oxip",
+  "title": "Intellectual Property",
+  "title_long": "Introduction to Intellectual Property: Patents, Copyright, Trademarks",
+  "tagline": "A demo study site built with the course-study-site skill from the free OpenStax Introduction to Intellectual Property textbook.",
+  "kicker": "Demo · OpenStax Intellectual Property (CC BY 4.0)",
+  "lang": "en",
+  "moduleWord": "Chapter",
+  "moduleLabel": "Ch",
+  "modules": [
+    {"id": "ch1", "title": "Patent Basics", "desc": "What a patent protects, what can be patented, and how an invention gets one."},
+    {"id": "ch3", "n": 3, "prereq": ["ch1"], "title": "Copyright Basics", "desc": "What copyright covers, how long it lasts, infringement and the fair use defense."},
+    {"id": "ch4", "n": 4, "prereq": ["ch3"], "title": "Trademark Basics", "desc": "Marks that tell buyers who made a product: distinctiveness, registration and infringement."}
+  ],
+  "chat": {"sourcesDir": "../sources", "port": 8768},
+  "sources": {"dir": "../sources", "rules": [
+    {"match": "ch0?1", "pages": ["ch1"]},
+    {"match": "ch0?3", "pages": ["ch3"]},
+    {"match": "ch0?4", "pages": ["ch4"]}
+  ]},
+  "style": {"noDash": true},
+  "aiNotice": "This demo was written by AI from the OpenStax Introduction to Intellectual Property textbook (CC BY 4.0). It is a study aid, not legal advice, and it may contain mistakes; check against the cited sections.",
+  "chatPrompt": {
+    "learner": "- Undergraduate in a business or general-education course on intellectual property; no law background.\n- Preparing for an exam with short scenario questions (is this patentable, is this fair use, is this mark distinctive); learns best from concrete cases.",
+    "sources": "plain-text copies of OpenStax Introduction to Intellectual Property chapters 1, 3 and 4 (ch01.md, ch03.md, ch04.md).",
+    "styleRules": ["Cite the textbook section number (for example 3.7) when you use it.", "This is a study aid about U.S. law as the textbook presents it. Do not give legal advice about the learner's own situation; say they should ask a qualified lawyer."]
+  }
+}

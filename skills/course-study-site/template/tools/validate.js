@@ -9,6 +9,9 @@ const vm = require('vm');
 const SITE = path.resolve(__dirname, '..');
 let errors = 0, warnings = 0;
 const err = (where, msg) => { errors++; console.log(`  ERROR ${where}: ${msg}`); };
+const BLOOM = ['remember', 'understand', 'apply', 'analyze', 'evaluate', 'create'];
+const allObjectives = new Set(); // "dataId.objId", for "needs" links between objectives
+const needsRefs = [];             // [where, "dataId.objId"]
 const warn = (where, msg) => { warnings++; console.log(`  warn  ${where}: ${msg}`); };
 
 function loadConfig() {
@@ -77,7 +80,11 @@ function checkData(id) {
   (d.objectives || []).forEach((o, i) => {
     if (!o || !o.id || !o.text) err(where, `objectives[${i}] needs id and text`);
     else if (objIds.has(o.id)) err(where, `duplicate objective id "${o.id}"`);
-    else objIds.add(o.id);
+    else { objIds.add(o.id); allObjectives.add(id + '.' + o.id); }
+    if (o && o.needs !== undefined) {
+      if (!Array.isArray(o.needs)) err(where, `objective "${o.id}": needs must be a list of objective ids`);
+      else o.needs.forEach((n) => needsRefs.push([where, String(n).includes('.') ? String(n) : id + '.' + n, o.id]));
+    }
   });
   const objUsed = new Set();
   const objCount = {};
@@ -86,6 +93,7 @@ function checkData(id) {
     if (!q.q) err(tag, 'no question text');
     quizTotal++;
     if (!q.src) noSrc++;
+    if (q.bloom !== undefined && !BLOOM.includes(q.bloom)) err(tag, `bloom must be one of ${BLOOM.join(', ')} (got "${q.bloom}")`);
     [].concat(q.obj || []).forEach((o) => { if (!objIds.has(o)) err(tag, `obj "${o}" is not in this file's objectives`); else { objUsed.add(o); if (q.set !== 'pre' && !q.retired && (q.options || q.rubric)) objCount[o] = (objCount[o] || 0) + 1; } });
     if (q.rubric !== undefined && (!Array.isArray(q.rubric) || !q.rubric.length || q.rubric.some((r) => typeof r !== 'string'))) err(tag, 'rubric must be a list of short strings');
     if (q.rubric && q.options) warn(tag, 'rubric is only used by open questions (no options)');
@@ -103,6 +111,8 @@ function checkData(id) {
     if (!objUsed.has(o)) warn(where, `objective "${o}" has no quiz question (tag questions with obj: '${o}')`);
     else if ((objCount[o] || 0) < 2) warn(where, `objective "${o}" has ${objCount[o] || 0} scored question(s); give it at least 2 (pretest items do not count)`);
   });
+  const tagged = quiz.filter((q) => q.bloom && q.set !== 'pre' && !q.retired);
+  if (tagged.length >= 4 && !tagged.some((q) => BLOOM.indexOf(q.bloom) >= 2)) warn(where, `all ${tagged.length} questions tagged with bloom are remember or understand; add some that ask the learner to apply or analyze`);
   if (mc.length >= 6) {
     const top = Math.max(...Object.values(pos));
     if (top / mc.length > 0.5) warn(where, `answer positions are lopsided: ${JSON.stringify(pos)} (shuffling hides it on screen, but fix it in the data too)`);
@@ -171,6 +181,7 @@ console.log('\nDATA');
 
 const modIds = new Set((CFG.modules || []).map((m) => m.id));
 (CFG.modules || []).forEach((m) => [].concat(m.prereq || []).forEach((id) => { if (!modIds.has(id)) err('course.js', `module "${m.id}" prereq "${id}" is not a module id`); }));
+needsRefs.forEach(([where, ref, from]) => { if (!allObjectives.has(ref)) err(where, `objective "${from}" needs "${ref}", which is not an objective in any data file`); });
 if (quizTotal && noSrc) warn('data', `${noSrc} of ${quizTotal} questions have no src (where in the course materials the answer comes from)`);
 
 // Languages other than English and Traditional Chinese need CFG.strings (scaffold.py strings <site> --write).

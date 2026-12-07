@@ -1,0 +1,462 @@
+<!doctype html>
+<html lang="en" data-root="../" data-module="ch4">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Trademark Basics</title>
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/style.css">
+<script src="../assets/vendor/katex/katex.min.js" defer></script>
+<script src="../assets/vendor/katex/contrib/auto-render.min.js" defer></script>
+<script src="../assets/vendor/mermaid.min.js" defer></script>
+<script src="../course.js"></script>
+<script src="../assets/app.js"></script>
+<script src="../data/ch4.js"></script>
+</head>
+<body>
+<article id="page">
+<style>
+  .tm-marks { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0 12px; }
+  .tm-mark { padding: 6px 12px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); cursor: pointer; font: inherit; color: var(--text); }
+  .tm-mark.active { border-color: var(--accent); background: var(--accent-soft); }
+  .tm-mark.done-ok { border-color: var(--good); }
+  .tm-mark.done-bad { border-color: var(--bad); }
+  .tm-cats { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; }
+  .tm-feedback { margin: 10px 0; padding: 10px 12px; border-radius: var(--radius); background: var(--surface-2); min-height: 2.5em; }
+  .tm-feedback.ok { background: var(--good-soft); }
+  .tm-feedback.bad { background: var(--bad-soft); }
+  .tm-spectrum { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin-top: 12px; }
+  .tm-col { border: 1px solid var(--border); border-radius: var(--radius); padding: 6px; min-height: 90px; font-size: 14px; }
+  .tm-col h5 { margin: 0 0 4px; font-size: 14px; }
+  .tm-col .tm-prot { font-size: 12px; color: var(--muted); margin-bottom: 6px; }
+  .tm-col .tm-chip { display: inline-block; margin: 2px; padding: 1px 8px; border-radius: 99px; background: var(--surface-2); font-size: 13px; }
+  .tm-q { display: grid; grid-template-columns: 1fr auto; gap: 6px 12px; align-items: center; margin: 8px 0; }
+  .tm-q select { font: inherit; padding: 3px 6px; }
+  .tm-ok { color: var(--good); font-weight: 600; }
+  .tm-no { color: var(--bad); font-weight: 600; }
+  @media (max-width: 640px) { .tm-spectrum { grid-template-columns: 1fr; } }
+</style>
+
+<header class="module-hero">
+  <div class="kicker">CHAPTER 4</div>
+  <h1>Trademark Basics</h1>
+  <p class="lead">Patents protect inventions and copyright protects works. A trademark protects something different: the sign that tells a buyer who stands behind a product. This chapter shows what can be a mark, how strong it is, how you get and lose it, and when someone else's use crosses the line.</p>
+  <div class="meta">
+    <span class="chip accent">⏱ about 80 min</span>
+    <span class="chip">Textbook §4.1 to §4.11</span>
+    <span class="chip">8 core sections, 2 widgets</span>
+    <span class="chip">Running example: the Nike “Swoosh”</span>
+  </div>
+</header>
+
+<div class="objectives">
+  <h3>After this page you can…</h3>
+  <ul>
+    <li>Explain what a trademark does and how it differs from patents and copyrights.</li>
+    <li>Describe the origins of trademarks and the constitutional and statutory basis of U.S. trademark law.</li>
+    <li>Identify the four types of marks and what can serve as a mark, from words and numbers to scents, sounds, designs and trade dress.</li>
+    <li>Place a mark on the spectrum of distinctiveness and say what its place means for registration.</li>
+    <li>Identify the bars to registration and how trademark protection is established, kept and lost.</li>
+    <li>Apply the factors courts use to decide likelihood of confusion, recognise contributory and vicarious infringement and dilution, and name the remedies.</li>
+    <li>Explain nominative and classic fair use of trademarks.</li>
+  </ul>
+</div>
+
+<div class="quiz" data-set="pre"></div>
+
+<h2 id="why">Why It Matters</h2>
+<p><b>Conclusion first:</b> a trademark is about <b>who</b> made something, not <b>what</b> was made. A patent stops others from using your invention; a copyright stops others from copying your work; a trademark stops others from using your sign in a way that confuses buyers about the source. Most of this chapter comes down to two things: how <b>distinctive</b> the mark is, and whether another use is <b>likely to confuse</b> buyers.</p>
+<p><b>The running example.</b> In 1971 Nike founder Phil Knight paid a graphic design student, Carolyn Davidson, $35 for a curved check logo, the “Swoosh”. He reportedly was not in love with it, but Nike's lawyers registered it with the USPTO on June 18, 1971. Today the logo alone is estimated to be worth as much as $20 billion, and it is recognized worldwide as a sign of Nike's quality <span class="src">IP §4.1</span>. We will follow the Swoosh through every section: what kind of mark it is, why it is strong, why it needs sales to exist, and what Nike can do against counterfeits.</p>
+<div class="box intuition"><p>Think of a trademark as a signature on a product. A signature does not make a letter any better; it tells the reader who stands behind it. If someone forges it, the harm is not only to the person whose name was forged but to every reader who trusts it.</p></div>
+<p>Where this chapter sits in the course:</p>
+<div class="mermaid">flowchart LR
+  A["Ch 1: patents<br>(inventions)"] --> B["Ch 2: copyright<br>(original works)"]
+  B --> C["Ch 3: trademarks<br>(signs of source)"]
+</div>
+
+<h2 id="core">What a Trademark Does <span class="en">§4.1</span></h2>
+<p><b>Conclusion first:</b> a trademark identifies the source of goods or services. That protects buyers from confusion and protects the seller's reputation. Unlike patents and copyrights, it rests on the Commerce Clause, it has no fixed end date, and it exists only when the mark is used in business.</p>
+<div class="box definition"><p>A <span class="term" data-en="Trademark">trademark</span> is a right granted by a government to an individual, business or other legal entity that uses a distinctive word, name, symbol or device to distinguish its products or services from those of anyone else in the marketplace <span class="src">IP §4.1</span>.</p></div>
+<p>The original purpose was to show where goods came from, so that no one could “palm off” their goods as someone else's. That protected the public, and it also protected the producer's market and reputation, its <span class="term" data-en="Goodwill">goodwill</span>. As markets grew, trademarks also became guarantees of quality and powerful advertising tools <span class="src">IP §4.1</span>.</p>
+<p>Trademarks share a public goal with patents and copyrights, but the textbook names three key differences <span class="src">IP §4.1</span>:</p>
+<table>
+<tr><th></th><th>Patent</th><th>Copyright</th><th>Trademark</th></tr>
+<tr><td><b>Constitutional basis</b></td><td>Patent and Copyright Clause (expressly enumerated)</td><td>Patent and Copyright Clause (expressly enumerated)</td><td>The <span class="term" data-en="Commerce Clause">Commerce Clause</span>: Congress's power to regulate interstate commerce</td></tr>
+<tr><td><b>How long</b></td><td>A limited period</td><td>A limited period</td><td>No fixed limit, as long as the mark is used and not abandoned</td></tr>
+<tr><td><b>Needs business use?</b></td><td>No: an inventor may never practice the invention</td><td>No: an author may never publish the work</td><td>Yes: no trademark exists apart from commercial activity</td></tr>
+<tr><td><b>Core requirement</b></td><td>Novelty</td><td>Originality</td><td>Distinctiveness <span class="src">IP §4.6</span></td></tr>
+</table>
+<p>Why the difference in length? Patents and copyrights expire so the invention or work can enter the public domain once its creator has been rewarded. A trademark never stops anyone from selling their own products under their own name, so there is no reason to end it <span class="src">IP §4.1</span>.</p>
+<div class="box example"><p><b>Swoosh check:</b> Nike could register the logo in 1971 because it was used, or about to be used, on goods. The textbook puts it bluntly: without the selling of athletic shoes and sports clothing, the $20 billion Swoosh “would be nothing more than a worthless doodle” <span class="src">IP §4.8</span>.</p></div>
+<div class="box warning"><p>A common mix-up: thinking you “own” a brand name the moment you think of it, or post it online. A trademark cannot be obtained by mere adoption. It comes only from commercial use, or from use in anticipation of sales <span class="src">IP §4.1</span>.</p></div>
+
+<h2 id="history">Where Trademark Law Came From <span class="en">§4.2, §4.3</span></h2>
+<p><b>Conclusion first:</b> marks are as old as trade. English law treated copying another trader's mark as deceit by 1584. In the United States, Congress's first federal laws were struck down because the Patent and Copyright Clause does not cover trademarks, so federal trademark law was rebuilt on the Commerce Clause and today rests on the Lanham Act of 1946.</p>
+<ol class="timeline">
+  <li><b>Early Bronze Age</b> Potters imprinted their works with distinctive marks. Potters' seals on Corinthian artifacts from 2000 BC suggest they showed origin and quality, though the record is not conclusive <span class="src">IP §4.2</span>.</li>
+  <li><b>Medieval period</b> Craft guilds used marks to identify a guild or member, to control members' quality, and as a competitive advantage. Statutes from as early as the thirteenth century protected the public from unidentified goods. Löwenbräu claims to have used its lion mark since 1383 <span class="src">IP §4.2</span>.</li>
+  <li><b>1584</b> <i>Sanforth's Case</i>: a clothier sued another clothier who put the same mark on his badly made cloth. Now held to be the earliest reported trademark case in Anglo-American law, it treated infringement as a tort of deceit and unfair competition <span class="src">IP §4.2</span>.</li>
+  <li><b>1618</b> <i>Southern v. How</i>, long thought to be the first case, was really about counterfeit jewels; its link to trademarks was the judge's mention of the earlier clothier case <span class="src">IP §4.2</span>.</li>
+  <li><b>1870 and 1876</b> Congress passed the first national trademark laws <span class="src">IP §4.3</span>.</li>
+  <li><b>1879</b> The Supreme Court (Justice Samuel Freeman Miller for the majority) held that the Patent and Copyright Clause gave Congress no authority over trademarks and struck both laws down <span class="src">IP §4.3</span>.</li>
+  <li><b>1881</b> The Trade Mark Act, passed under the Commerce Clause, covered only trade with other nations and with Indian tribes. A 1905 law reached marks used within the United States <span class="src">IP §4.3</span>.</li>
+  <li><b>1946</b> The <span class="term" data-en="Lanham Act">Lanham Act</span> overhauled both laws and remains the principal U.S. trademark law <span class="src">IP §4.3</span>.</li>
+</ol>
+<p>What the Lanham Act did <span class="src">IP §4.3</span>:</p>
+<ul>
+  <li>broadened national registration of trademarks;</li>
+  <li>gave owners of <b>unregistered</b> marks access to the federal courts for the first time;</li>
+  <li>set remedies such as bars on the sale or importation of infringing products;</li>
+  <li>required renewal every ten years, to clear out marks no longer in commercial use (the “deadwood” provision).</li>
+</ul>
+<p>The use requirement runs through all of it. An applicant must file a verified statement that the mark is in use in commerce, with the date of first use. A mark is presumed abandoned when its owner stops using it for three or more years, and then anyone else can register and use it <span class="src">IP §4.3</span>. Two contrasting stories from the textbook: Woolworth's went bankrupt in 1997 after 119 years and its mark lost protection, while the 83-year-old Hostess Twinkies brand was bought for $410 million because the buyers saw value in the brand and its loyal customers <span class="src">IP §4.3</span>.</p>
+<div class="box exam"><p>Link this to Chapter 3: copyright and patents rest on a clause that names them; trademarks do not, which is exactly why the 1879 Court struck the first laws down.</p></div>
+
+<h2 id="types">Types of Marks and What Can Be a Mark <span class="en">§4.4, §4.5</span></h2>
+<p><b>Conclusion first:</b> there are four types of marks, and almost anything that carries meaning can serve as one, including numbers, scents and sounds, as long as it is distinctive and points to a source rather than doing a job.</p>
+<h3>The four types</h3>
+<table>
+<tr><th>Type</th><th>What it identifies</th><th>Textbook examples</th></tr>
+<tr><td>Trademark</td><td>The source of a product (physical goods)</td><td>Nike Swoosh, McDonald's arched “M”, Apple's bitten apple</td></tr>
+<tr><td><span class="term" data-en="Service mark">Service mark</span></td><td>The source of a service</td><td>The Greyhound bus dog, the UPS brown shield</td></tr>
+<tr><td><span class="term" data-en="Certification mark">Certification mark</span></td><td>That <b>other parties'</b> goods or services meet standards, or come from a place</td><td>Good Housekeeping Seal of Approval; “Washington State” on apples</td></tr>
+<tr><td><span class="term" data-en="Collective mark">Collective mark</span></td><td>Goods or services of members of a group, owned by the group</td><td>“Girl Scouts” on cookies; “CPA”</td></tr>
+<tr><td><span class="term" data-en="Collective membership mark">Collective membership mark</span></td><td>Only that a person is a member; no goods or services</td><td>A trade union; the Rotary Club</td></tr>
+</table>
+<p class="src">IP §4.4</p>
+<p>Trademarks and service marks are the two primary types; certification and collective marks occur much less often and have different requirements <span class="src">IP §4.4</span>. The quick test: ask <b>who owns the mark and whose goods carry it</b>. Owner's own goods: trademark. Owner's own service: service mark. Someone else's goods, vouched for by the owner: certification mark. Members' goods under the group's mark: collective mark.</p>
+
+<h3>What can serve as a mark</h3>
+<p>The Lanham Act speaks of a “word, name, symbol, or device” without defining symbol or device. In <i>Qualitex Co. v. Jacobson Products Co.</i> (1995) the Supreme Court read this broadly: since people can use almost anything that carries meaning as a symbol, the language “is not restrictive” <span class="src">IP §4.5</span>.</p>
+<ul>
+  <li><b>Words, phrases and names</b> qualify only if they are distinctive; words that merely describe the goods do not (next section) <span class="src">IP §4.5</span>.</li>
+  <li><b>Numbers</b>: 5 for Chanel No. 5 perfume and 31 for Baskin-Robbins are registered. Part numbers, model numbers, grades and “87 octane” are not, because they do not tell you the source. Levi's 501 began as a mere lot number and gained protection as buyers came to link it with Levi's <span class="src">IP §4.5</span>.</li>
+  <li><b>Scents</b>: in <i>In re Clarke</i> (1990) the board granted a mark for scented yarn with a plumeria fragrance, because the scent was added by the applicant, promoted in her advertising, and recognized by buyers as hers. A scent that does a job cannot be a mark: not a perfume's scent, an air freshener's, or the warning smell added to natural gas. Cinnabon's smell is distinctive but not trademarked, because it is hard to tell apart from other bakeries' cinnamon buns <span class="src">IP §4.5</span>.</li>
+  <li><b>Sounds</b>: about 700 are registered, such as MGM's roaring lion, the NBC chimes and the Aflac duck <span class="src">IP §4.5</span>.</li>
+</ul>
+
+<h3>Designs, trade dress and design patents</h3>
+<p>A <span class="term" data-en="Design trademark">design trademark</span> protects a specific design or stylized word, letter or number, like the Swoosh or Lacoste's green alligator; it must be more than simple stylization. <span class="term" data-en="Trade dress">Trade dress</span> protects the <b>overall appearance</b> of a product or service: size, shape, colours, texture, graphics, even sales techniques <span class="src">IP §4.5</span>.</p>
+<div class="box case"><p><b>Taco Cabana v. Two Pesos.</b> Taco Cabana claimed trade dress in its “festive eating atmosphere” with decorated dining and patio areas, bright colours, paintings and murals. A competitor, Two Pesos, created a similar theme, which confused buyers, and Taco Cabana won its infringement case <span class="src">IP §4.5</span>.</p></div>
+<p>Do not confuse these two with a <span class="term" data-en="Design patent">design patent</span> from Chapter 1. All three cover only nonfunctional appearance, but they protect different things. The textbook's lamp example <span class="src">IP §4.5</span>:</p>
+<div class="compare">
+<div><h4>Design patent</h4><p>The new and original ornamental design of the lamp itself, limited to what the patent drawing shows.</p></div>
+<div><h4>Design trademark</h4><p>The words or symbols on the lamp that identify who made it.</p></div>
+<div><h4>Trade dress</h4><p>The overall “look and feel” of the lamp.</p></div>
+</div>
+<p>One product can have more than one: the Dustbuster, the Pepsi bottle and the Honeywell round thermostat have both design trademarks and design patents <span class="src">IP §4.5</span>.</p>
+<div class="box warning"><p>The textbook's version of the stylized “O” case (<i>Star Industries v. Bacardi</i>, 2005) is cut off in our copy of the chapter. What survives is the lesson: a design that is merely a stylized letter, without secondary meaning, did not win protection <span class="src">IP §4.5</span>.</p></div>
+
+<h2 id="spectrum">The Spectrum of Distinctiveness <span class="en">§4.6</span></h2>
+<p><b>Conclusion first:</b> <span class="term" data-en="Distinctiveness">distinctiveness</span> is the basic requirement for any trademark, playing the role novelty plays for patents and originality for copyright. In <i>Abercrombie &amp; Fitch Co. v. Hunting World, Inc.</i> (1976), Judge Henry Jacob Friendly sorted marks into five categories, the <span class="term" data-en="Spectrum of distinctiveness">spectrum of distinctiveness</span>. The top three are registrable outright; descriptive marks need secondary meaning; generic terms never qualify <span class="src">IP §4.6</span>.</p>
+<div class="box intuition"><p>Think of how a new word has to work to point at your shop. An invented word points nowhere else, so it points only at you. A word that just names the product (“Baskets”) points at every shop that sells baskets, so it can never point at yours alone.</p></div>
+<table>
+<tr><th>Category</th><th>What it is</th><th>Textbook examples</th><th>Registration</th></tr>
+<tr><td><span class="term" data-en="Fanciful mark">Fanciful</span></td><td>An invented word or symbol with no meaning except as the brand</td><td>Xerox, Google, Kodak</td><td>Strongest; registrable on its face</td></tr>
+<tr><td><span class="term" data-en="Arbitrary mark">Arbitrary</span></td><td>A real word with no descriptive link to the goods</td><td>Apple (computers), Oracle (software), Galaxy (phones)</td><td>Registrable outright</td></tr>
+<tr><td><span class="term" data-en="Suggestive mark">Suggestive</span></td><td>Hints at a quality; the buyer must use imagination</td><td>iPad, Coppertone (sunscreen)</td><td>The minimum for registration without secondary meaning</td></tr>
+<tr><td><span class="term" data-en="Descriptive mark">Descriptive</span></td><td>Plainly describes the purpose, nature or an attribute</td><td>Lightweight, Faster; Sharp and Windows after secondary meaning</td><td>Only with secondary meaning</td></tr>
+<tr><td><span class="term" data-en="Generic mark">Generic</span></td><td>The common name of the goods or services</td><td>Aspirin; “Baskets” for a basket store</td><td>Never, whatever the evidence</td></tr>
+</table>
+<p class="src">IP §4.6</p>
+<p><b>The key line.</b> Judge Friendly put the boundary between the third and fourth rows this way: “The validity of the mark ends where suggestion ends and description begins” <span class="src">IP §4.6</span>. Test a mark by how much thinking the buyer must do. If the mark states the quality, it is descriptive. If the buyer has to make a leap, it is suggestive. If there is no link at all, it is arbitrary.</p>
+<p><b>Secondary meaning.</b> A descriptive term can still become a mark through <span class="term" data-en="Secondary meaning">secondary meaning</span>: the public's distinct association of the term with one company, which can only be built over time. “Raisin Bran” merely describes the cereal, but Kellogg showed through sales, advertising spending and consumer surveys that buyers linked it to its cereal <span class="src">IP §4.6</span>.</p>
+<p><b>Why descriptive words are kept free.</b> Everyone needs ordinary words. Imagine having to pay whoever coined “reverse mortgage” every time you described one, the textbook says: trademarks exist to prevent confusion, not to hand out monopolies on language <span class="src">IP §4.6</span>.</p>
+<div class="box example"><p><b>Swoosh check:</b> the textbook calls the Swoosh distinctive by its inherent nature: a curved check that suggests speed and agility. It is a pure design with no words. Inherently distinctive marks do not depend on secondary meaning, which can only be built up over time <span class="src">IP §4.5, §4.6</span>.</p></div>
+<div class="box warning"><p><b>Success can kill a mark.</b> When the public starts using a brand as the name of a whole category, the mark becomes generic and is lost, as happened with Cellophane and Aspirin. That is why Kleenex, Xerox and Google spend heavily to discourage generic use: Adobe asked web authors not to say “photoshopped”, and Xerox ran ads saying you cannot “Xerox” a document, only copy it on a Xerox machine <span class="src">IP §4.6</span>.</p></div>
+
+<div class="widget" id="w-sort">
+  <div class="w-title">🕹️ Distinctiveness sorter</div>
+  <p class="w-hint">Pick a mark, then choose where it sits on the spectrum. You get the reason at once, and the mark lands in its column with what that category means for registration. Marks from the textbook carry a citation; marks marked “Imagine” are invented for practice. Your score counts first tries only.</p>
+  <div class="w-body"></div>
+</div>
+
+<p>Quick check before moving on:</p>
+<div class="quiz" data-set="mid1"></div>
+
+<h2 id="bars">Bars to Registration <span class="en">§4.7</span></h2>
+<p><b>Conclusion first:</b> even a distinctive mark can be refused. The textbook groups the bars into three: someone used it first, it does a job, or it falls in a barred subject matter (surnames, place names, ornamental, immoral or offensive marks) <span class="src">IP §4.7</span>.</p>
+<h3>Prior use and functionality</h3>
+<p>The <span class="term" data-en="Prior use bar">prior use bar</span>: no one can register a mark another party used first, and using it could make the applicant liable for infringement. The only exception is use in an entirely different market: “Progressive” is registered to both a backpack maker and an auto insurer <span class="src">IP §4.7</span>.</p>
+<p>The <span class="term" data-en="Functionality bar">functionality bar</span>: no word, symbol, design, device, scent or sound may purely or mainly serve a functional purpose, and nothing can be a mark if leaving it out would raise the product's cost or lower its quality. A perfume's scent fails because smelling good is the whole point of perfume. Courts usually ask whether an appearance is inspired more by design or by function. The “A Christmas Story” leg lamp shows the easy case: the light fixture on top does the job, while the stocking-clad leg base is pure design, and the lamp is trademarked <span class="src">IP §4.7</span>.</p>
+<h3>Subject matter bars</h3>
+<p><b>Surnames</b> such as Smith or Johnson cannot be marks except under certain conditions. The USPTO weighs five factors: whether the surname is rare; whether it is the surname of anyone connected with the applicant; whether it has another recognized meaning; whether it has the look and feel of a surname; and whether the lettering is stylized enough to create a separate commercial impression. A surname whose public meaning comes to be the company can qualify, as with Sears and Macy's <span class="src">IP §4.7</span>.</p>
+<p><b>Place names</b> are tested in one of two ways, depending on whether the goods really come from the place <span class="src">IP §4.7</span>:</p>
+<div class="compare">
+<div><h4><span class="term" data-en="Geographically descriptive mark">Geographically descriptive</span></h4><p>(1) The mark's primary significance is a generally known place. (2) The goods come from that place. (3) Buyers would likely believe they come from there.</p><p>All three met: barred, so no one seizes a place name that belongs in the public domain. Example: “Los Angeles Shoes” made in Los Angeles.</p></div>
+<div><h4><span class="term" data-en="Deceptively misdescriptive mark">Deceptively misdescriptive</span></h4><p>(1) The primary significance is a generally known place. (2) The goods do <b>not</b> come from there. (3) Buyers would likely believe they do. (4) That false belief is material to a significant portion of buyers' decisions.</p><p>All four met: barred, to prevent deceiving buyers. Example: “New York Shoes” made in China.</p></div>
+</div>
+<p>A place name can still be a mark when buyers do not read it as a place of origin. “Amazon” does not indicate where the goods come from, no one thinks they come from the Amazon region, and the place plays no part in buyers' decisions <span class="src">IP §4.7</span>.</p>
+<p><b>Ornamental, immoral or offensive marks</b> are also barred. An <span class="term" data-en="Ornamental mark">ornamental mark</span> such as a smiley face is merely decorative and too vague to point to a source <span class="src">IP §4.7</span>.</p>
+
+<div class="widget" id="w-geo">
+  <div class="w-title">🕹️ Place name tester</div>
+  <p class="w-hint">Load a case or set the answers yourself. The tester runs both of the textbook's place name tests element by element and tells you whether the place name bars registration. Change one answer at a time and watch which element flips the result.</p>
+  <div class="w-body"></div>
+</div>
+
+<h2 id="protection">Establishing, Keeping and Losing Protection <span class="en">§4.8</span></h2>
+<p><b>Conclusion first:</b> you get basic trademark rights by using a mark, but federal registration adds nationwide rights and other benefits. Registration requires use (or a real plan to use), can become incontestable after five years, and is lost by abandonment.</p>
+<div class="compare">
+<div><h4>Unregistered mark (“TM”)</h4><p>Exclusive right to use the mark for similar goods in the area where it is actually used; the right to sue infringers; protection against false advertising.</p></div>
+<div><h4>Registered mark (“®”)</h4><p>Adds a legal presumption of ownership and nationwide exclusive rights for the listed goods; public notice; the ability to sue in federal court; a basis for foreign registration; recording with U.S. Customs and Border Protection to stop infringing imports; the ® symbol; listing in USPTO databases.</p></div>
+</div>
+<p class="src">IP §4.8</p>
+<p>Registration costs money, so many small businesses start with common law rights. Google used an unregistered mark for its first six years, applied in 2006 and was registered in 2012. Registration can also decide ownership fights: Peter Tabibian registered his Z-Burger logo in 2007, before opening his first restaurant, and when his partners later tried to take the brand, a federal judge ruled in August 2015 that he owned the marks <span class="src">IP §4.8</span>.</p>
+<p>Follow an invented brand through the life of a registration:</p>
+<div class="stepper">
+  <div class="step"><h4>Step 1: apply before launch</h4><p>Imagine the invented company Zorvex Locks plans to sell bicycle locks but has not sold any yet. It can file an <span class="term" data-en="Intent-to-use application">intent-to-use application</span> based on a good faith plan to use the mark. The USPTO describes this as more than an idea but less than market ready: a business plan or sample products can show it <span class="src">IP §4.8</span>.</p></div>
+  <div class="step"><h4>Step 2: put it to use</h4><p>After the USPTO sends a <span class="term" data-en="Notice of allowance">notice of allowance</span>, Zorvex must start using the mark within six months, or pay extension fees or lose the mark. With use, it files an affidavit giving the date of first use in commerce and a specimen showing how the mark was used. The earliest provable date matters, because it lessens the chance that another party can claim prior use and invalidate the mark <span class="src">IP §4.8</span>.</p></div>
+  <div class="step"><h4>Step 3: five years of continuous use</h4><p>If the mark is still in use five years after registration, Zorvex can file a §15 Declaration (registration number and date, a fee per class, a statement of five years' continuous use with no adverse decision and no pending proceeding, and a signed declaration) to gain <span class="term" data-en="Incontestability">incontestability</span>. That shields the mark from many challenges, including to validity, ownership, registration and descriptiveness, but not from challenges for genericism, functionality or abandonment <span class="src">IP §4.8</span>.</p></div>
+  <div class="step"><h4>Step 4: use it as an asset</h4><p>A mark can be assigned (for example when a business is bought), licensed, or pledged as collateral. Ford used its trademarks as collateral for a $23.5 billion loan, keeping the right to use them unless it defaulted. In 2012, licensed marks earned $5.45 billion for North American owners <span class="src">IP §4.8</span>. Under the Lanham Act the registration must also be renewed every ten years <span class="src">IP §4.3</span>.</p></div>
+  <div class="step try"><p class="try-prompt">Now you: Zorvex stops selling locks and has no plan to start again. Four years pass. What has happened to the mark?</p><p>It is very likely abandoned. <span class="term" data-en="Abandonment">Abandonment</span> means use in commerce stopped with no intent to resume, and three consecutive years of nonuse is usually enough proof. Zorvex loses the right to stop others using the mark, and anyone else can register it <span class="src">IP §4.3, §4.8</span>.</p></div>
+</div>
+<div class="box warning"><p>Incontestable does not mean untouchable. Students often read the word literally. The textbook names grounds that still work against an incontestable mark, such as genericism, functionality and abandonment <span class="src">IP §4.8</span>.</p></div>
+
+<h2 id="infringement">Infringement, Dilution and Remedies <span class="en">§4.9, §4.10</span></h2>
+<p><b>Conclusion first:</b> infringement is about <span class="term" data-en="Likelihood of confusion">likelihood of confusion</span>. Courts compare the marks as a whole, look for resemblance rather than sameness, and weigh five factors. Separately, the few famous marks can also stop dilution even when nobody is confused.</p>
+<div class="box definition"><p>The Lanham Act bars registering a mark “which so resembles” another that it is likely “to cause confusion, or to cause mistake, or to deceive” <span class="src">IP §4.9</span>.</p></div>
+<p>The five factors courts generally look at <span class="src">IP §4.9</span>:</p>
+<ol>
+  <li><b>Similarity of overall impression</b> of the two marks: look, sound and meaning. <i>(one of the two most important)</i></li>
+  <li><b>Similarity of the goods or services.</b> <i>(one of the two most important)</i></li>
+  <li><b>Strength</b> of the owner's mark.</li>
+  <li><b>Evidence of actual confusion</b> among buyers.</li>
+  <li><b>The defendant's intent</b> in adopting its mark.</li>
+</ol>
+<p>Marks are judged as a whole, not part by part, and the test is resemblance, not sameness. As the Federal Circuit said in <i>In re Coors Brewing Co.</i> (2003), “Similarity is not a binary factor but is a matter of degree” <span class="src">IP §4.9</span>.</p>
+<p>The textbook's LinkedIn example, step by step:</p>
+<div class="stepper">
+  <div class="step"><h4>The mark</h4><p>LinkedIn's logo joins “Linked” and “in” in a white font, with “in” inside a blue square with rounded corners <span class="src">IP §4.9</span>.</p></div>
+  <div class="step"><h4>Use 1: a rival network with a red square</h4><p>A new professional networking site uses the same words, font and design but a red square. Taken as a whole, the concept, wording, font and design are so similar that a court would probably find infringement; one changed colour does not save it. The goods are the same kind of service too <span class="src">IP §4.9</span>.</p></div>
+  <div class="step try"><p class="try-prompt">Now you: a company that makes metal chains calls itself “LinkedIn”. Which factor makes confusion less likely here?</p><p>Similarity of the goods. Making chains is a very different line of business from running a social network, so buyers are unlikely to think the chains come from the same source <span class="src">IP §4.9</span>.</p></div>
+</div>
+<h3>Liability for others' infringement</h3>
+<div class="compare">
+<div><h4><span class="term" data-en="Contributory infringement">Contributory infringement</span></h4><p>You intentionally induce someone else to infringe, or keep supplying someone you know or have reason to know is infringing. Source: the Supreme Court in <i>Inwood Labs. v. Ives Labs.</i> (1982).</p></div>
+<div><h4><span class="term" data-en="Vicarious infringement">Vicarious infringement</span></h4><p>You had the right and ability to control the infringing acts and a direct financial interest in them. Direct infringement by someone must exist, but you need not know about it. Example: <i>Sega v. MAPHIA</i>, a site that profited from users uploading unauthorized games showing the Sega mark.</p></div>
+</div>
+<p class="src">IP §4.9</p>
+<h3>Dilution</h3>
+<p><span class="term" data-en="Trademark dilution">Trademark dilution</span> is the weakening of a famous mark's ability to identify goods, by blurring or tarnishment, regardless of competition or confusion. The Federal Trademark Dilution Act of 1995 and the Federal Dilution Revision Act of 2006 made it a federal claim separate from infringement. It can be broader than infringement, because it works no matter how different the goods are; but since 2006 only marks “widely recognized by the general consuming public of the United States” qualify, less than 1 percent of marks. Google has it; your local dry cleaner does not <span class="src">IP §4.9</span>.</p>
+<div class="box example"><p><b>Swoosh check:</b> a curved check on running shoes from another company hits both main factors (same overall impression, same goods), and the Swoosh is a very strong mark. Because the Swoosh is famous, Nike could also argue dilution against a look-alike on goods far from shoes, where confusion would be harder to show. (Our reasoning from §4.9, not a case in the textbook.)</p></div>
+
+<h3>Remedies</h3>
+<p><b>Conclusion first:</b> trademark owners can get money and court orders, but they care most about <span class="term" data-en="Injunctive relief">injunctive relief</span>, because the real damage is to the brand's reputation.</p>
+<div class="box case"><p><b>Swoosh check (the textbook's own hypothetical).</b> Suppose a foreign maker ships poor-quality athletic shoes bearing the Swoosh into the U.S. market. The lost sales might not be even a rounding error on Nike's books. But if buyers stopped trusting the Swoosh as a sign of Nike's quality, the harm to the brand and future profits could be large. So Nike would want an immediate injunction stopping the imports <span class="src">IP §4.10</span>.</p></div>
+<p>If the imported products are not patented or copyrighted, a court may only order the importer to stop using the mark and still allow the products in (<i>William R. Warner &amp; Co. v. Eli Lilly &amp; Co.</i>, 1924) <span class="src">IP §4.10</span>.</p>
+<p>Money damages mainly compensate lost profits and may be <b>trebled</b> if the infringement was intentional. Courts may use any or all of these measures <span class="src">IP §4.10</span>:</p>
+<ul>
+  <li>the defendant's profits, as a sign of the owner's loss or to undo unjust enrichment;</li>
+  <li>the owner's actual business losses, including lost profits and the cost of notifying customers;</li>
+  <li>punitive damages to punish the infringer, in state courts only;</li>
+  <li>reasonable attorneys' fees.</li>
+</ul>
+
+<h2 id="fair-use">Fair Use of Trademarks <span class="en">§4.11</span></h2>
+<p><b>Conclusion first:</b> not every use of someone else's mark is infringement. You may name the owner's real product (nominative fair use), or use a descriptive word in its ordinary sense (classic fair use), as long as you do not create confusion or imply endorsement.</p>
+<div class="compare">
+<div><h4><span class="term" data-en="Nominative fair use">Nominative fair use</span></h4><p><b>What:</b> using the mark to refer to the owner's genuine goods or services.</p><p><b>Examples:</b> an auto repair shop advertising that it repairs BMWs and Hondas; Verizon claiming better coverage than AT&amp;T; a product review.</p><p><b>Limits:</b> use only as much of the mark as needed to identify the product, and imply no sponsorship or endorsement (unless it is real).</p></div>
+<div><h4><span class="term" data-en="Classic fair use">Classic fair use</span></h4><p><b>What:</b> using a term in good faith for its primary, ordinary meaning, usually a descriptive term.</p><p><b>Example:</b> Kellogg's has secondary meaning in “All Bran”, but another maker may describe its cereal as “all bran” if it really is made entirely of bran.</p><p><b>Limit:</b> no consumer confusion is likely.</p></div>
+</div>
+<p class="src">IP §4.11</p>
+<div class="box warning"><p>Trademark fair use is not the same as copyright fair use: the textbook says the two are similar in many ways but differ. Parody is possible with trademarks too, but the textbook warns that a parodist must be very careful to avoid confusion and not to dilute or tarnish the mark <span class="src">IP §4.11</span>.</p></div>
+<div class="box practice"><p>Imagine the invented phone shop Kelvara Mobile puts up a sign: “We fix iPhones and Galaxy phones.” Is this nominative fair use? Decide, then check: yes, as long as the sign names the products plainly and does not suggest that the phone makers approve the shop.</p></div>
+
+<h2 id="check">Check Yourself</h2>
+<p>Mostly scenarios. For the two written questions, write your answer first, then compare it with the model answer and tick the rubric points you made.</p>
+<div class="quiz" data-set="1"></div>
+
+<h2 id="cards">Flashcards</h2>
+<div class="flashcards"></div>
+
+<div class="box recap"><p>A trademark identifies the source of goods or services, which protects buyers from confusion and sellers' goodwill. Unlike patents and copyrights it rests on the Commerce Clause, lasts as long as it is used, and exists only with commercial use. There are four types (trademark, service, certification, collective), and almost anything that carries meaning can be a mark, if it points to a source and does not serve a function. Strength runs along the spectrum: fanciful marks are strongest, arbitrary marks are also registrable outright, suggestive is the minimum for registration without secondary meaning, descriptive marks need secondary meaning, and generic terms never qualify, and a strong mark can fall into the generic category. Registration can be barred by prior use, functionality, surnames, place names or ornamental and offensive content; it adds nationwide rights, can become incontestable after five years, and is lost after about three years of nonuse. Infringement turns on likelihood of confusion (similar impression and similar goods first, then strength, actual confusion and intent), famous marks also resist dilution, and owners seek injunctions first, then damages that can be trebled for intentional infringement. Nominative and classic fair use allow others to name a genuine product or use a descriptive word honestly.</p></div>
+
+</article>
+<script>
+UI.ready(function () {
+  /* ---------- Widget 1: distinctiveness sorter ---------- */
+  var CATS = [
+    { id: "generic", name: "Generic", prot: "Never registrable, whatever the evidence of secondary meaning." },
+    { id: "descriptive", name: "Descriptive", prot: "Registrable only after it gains secondary meaning." },
+    { id: "suggestive", name: "Suggestive", prot: "Registrable without secondary meaning: the minimum." },
+    { id: "arbitrary", name: "Arbitrary", prot: "Registrable outright." },
+    { id: "fanciful", name: "Fanciful", prot: "Strongest; registrable on its face." }
+  ];
+  var MARKS = [
+    { mark: "Xerox", goods: "copying machines", cat: "fanciful", src: "IP §4.6", why: "An invented word with no meaning except as the brand. The textbook's first example of a fanciful mark." },
+    { mark: "Apple", goods: "computers", cat: "arbitrary", src: "IP §4.6", why: "A real, everyday word, but apples have nothing to do with computers. That makes it arbitrary." },
+    { mark: "Coppertone", goods: "sunscreen lotion", cat: "suggestive", src: "IP §4.6", why: "The textbook lists it as suggestive: it hints at something about the product, but the buyer needs imagination to make the link." },
+    { mark: "Lightweight", goods: "a light product", cat: "descriptive", src: "IP §4.6", why: "It simply states an attribute of the goods. The textbook names it as an ineligible descriptive mark." },
+    { mark: "Aspirin", goods: "the analgesic", cat: "generic", src: "IP §4.6", why: "It is the common name of the drug itself. Once a valid trademark, it was lost when the public used it for the whole category." },
+    { mark: "Oracle", goods: "software", cat: "arbitrary", src: "IP §4.6", why: "A real word that does not describe software in any way." },
+    { mark: "iPad", goods: "a tablet computer", cat: "suggestive", src: "IP §4.6", why: "The textbook lists it as suggestive: it implies something about the product, but takes imagination to connect." },
+    { mark: "Raisin Bran", goods: "a cereal of raisins and bran", cat: "descriptive", src: "IP §4.6", why: "It merely describes the ingredients. It is registered only because Kellogg proved secondary meaning with sales, advertising and survey evidence." },
+    { mark: "Baskets", goods: "a basket store, with no logo", cat: "generic", src: "IP §4.6", why: "It is just the name of what the store sells. Generic, so never registrable, however much advertising stands behind it." },
+    { mark: "Kodak", goods: "its products", cat: "fanciful", src: "IP §4.6", why: "An invented word, listed by the textbook with Xerox and Google as fanciful." },
+    { mark: "Windows", goods: "windowing software", cat: "descriptive", src: "IP §4.6", why: "It describes what the software shows: windows. The textbook's example of a descriptive mark that can become eligible once it gains secondary meaning, like Sharp televisions." },
+    { mark: "Galaxy", goods: "a mobile phone", cat: "arbitrary", src: "IP §4.6", why: "A real word with no descriptive link to phones." },
+    { mark: "Cellophane", goods: "the product it named", cat: "generic", src: "IP §4.6", why: "It started as a valid trademark, but the public came to use it as the name of the whole product type, so the mark was lost." },
+    { mark: "Zorvex", goods: "bicycle locks (Imagine: invented)", cat: "fanciful", src: "hypothetical", why: "Imagine a company coins this word. It means nothing at all except the brand, so it is fanciful, the strongest category." },
+    { mark: "Glacierkeep", goods: "insulated bottles (Imagine: invented)", cat: "suggestive", src: "hypothetical", why: "Imagine this brand. It hints that drinks stay ice cold, but the buyer has to think to get there: suggestive, not descriptive." }
+  ];
+  var catById = {}; CATS.forEach(function (c) { catById[c.id] = c; });
+  var body = UI.$("#w-sort .w-body");
+  if (body) {
+    var state = MARKS.map(function () { return { first: null, placed: false }; });
+    var current = -1;
+    var markRow = UI.el("div", { class: "tm-marks" });
+    var prompt = UI.el("p", { text: "Pick a mark to begin." });
+    var catRow = UI.el("div", { class: "tm-cats" });
+    var fb = UI.el("div", { class: "tm-feedback", text: "Feedback appears here." });
+    var score = UI.el("p", { class: "muted" });
+    var spec = UI.el("div", { class: "tm-spectrum" });
+    var reset = UI.el("button", { class: "btn small", text: "Start over", onclick: function () {
+      state = MARKS.map(function () { return { first: null, placed: false }; });
+      current = -1; prompt.textContent = "Pick a mark to begin.";
+      fb.className = "tm-feedback"; fb.textContent = "Feedback appears here.";
+      drawAll();
+    } });
+    var colEls = {};
+    CATS.forEach(function (c) {
+      var list = UI.el("div");
+      var col = UI.el("div", { class: "tm-col" }, UI.el("h5", { text: c.name }), UI.el("div", { class: "tm-prot", text: c.prot }), list);
+      colEls[c.id] = list; spec.appendChild(col);
+    });
+    var markBtns = MARKS.map(function (m, i) {
+      return UI.el("button", { class: "tm-mark", text: m.mark, onclick: function () { pick(i); } });
+    });
+    markBtns.forEach(function (b) { markRow.appendChild(b); });
+    CATS.forEach(function (c) {
+      catRow.appendChild(UI.el("button", { class: "btn", text: c.name, onclick: function () { choose(c.id); } }));
+    });
+    function pick(i) {
+      current = i;
+      var m = MARKS[i];
+      prompt.innerHTML = "<b>“" + m.mark + "”</b> for " + m.goods + ". Where does it sit?";
+      fb.className = "tm-feedback"; fb.textContent = "Choose a category.";
+      drawAll();
+    }
+    function choose(cid) {
+      if (current < 0) { fb.className = "tm-feedback"; fb.textContent = "Pick a mark first."; return; }
+      var m = MARKS[current], st = state[current], right = cid === m.cat;
+      if (st.first === null) st.first = right;
+      var cat = catById[m.cat];
+      if (right) {
+        st.placed = true;
+        fb.className = "tm-feedback ok";
+        fb.innerHTML = "<b>Right: " + cat.name + ".</b> " + m.why + " <br><b>For protection:</b> " + cat.prot + (m.src !== "hypothetical" ? " <span class=\"src\">" + m.src + "</span>" : "");
+      } else {
+        fb.className = "tm-feedback bad";
+        fb.innerHTML = "<b>Not " + catById[cid].name.toLowerCase() + ".</b> " + hintFor(cid, m) + " Try another category.";
+      }
+      drawAll();
+    }
+    function hintFor(cid, m) {
+      var h = {
+        generic: "Generic means the common name of the product itself. Would anyone call " + m.goods + " a “" + m.mark + "”?",
+        descriptive: "Descriptive means the word plainly states a quality of the goods. Does “" + m.mark + "” state one outright, without any leap?",
+        suggestive: "Suggestive means it hints at a quality and needs imagination. Is there really a hint here, or no link (or a plain statement)?",
+        arbitrary: "Arbitrary means a real, ordinary word with no link to the goods. Is “" + m.mark + "” a dictionary word, and is it unrelated?",
+        fanciful: "Fanciful means a word invented just to be a brand. Is “" + m.mark + "” an ordinary word, or does it describe or hint at something?"
+      };
+      return h[cid];
+    }
+    function drawAll() {
+      markBtns.forEach(function (b, i) {
+        var st = state[i];
+        b.className = "tm-mark" + (i === current ? " active" : "") + (st.placed ? (st.first ? " done-ok" : " done-bad") : "");
+      });
+      CATS.forEach(function (c) { colEls[c.id].innerHTML = ""; });
+      var placed = 0, firstRight = 0;
+      MARKS.forEach(function (m, i) {
+        if (state[i].placed) { placed++; colEls[m.cat].appendChild(UI.el("span", { class: "tm-chip", text: m.mark })); }
+        if (state[i].first === true) firstRight++;
+      });
+      var tried = state.filter(function (s) { return s.first !== null; }).length;
+      score.textContent = "Placed " + placed + " of " + MARKS.length + ". Right on the first try: " + firstRight + " of " + tried + " tried." + (placed === MARKS.length ? " All placed: notice the strongest marks are the ones that say least about the product." : "");
+    }
+    body.appendChild(markRow);
+    body.appendChild(prompt);
+    body.appendChild(catRow);
+    body.appendChild(fb);
+    body.appendChild(score);
+    body.appendChild(spec);
+    body.appendChild(UI.el("p", {}, reset));
+    drawAll();
+  }
+
+  /* ---------- Widget 2: place name tester ---------- */
+  var QS = [
+    { id: "known", text: "Is the mark's primary significance a generally known geographic place?" },
+    { id: "from", text: "Do the goods or services come from that place?" },
+    { id: "believe", text: "Would buyers likely believe the goods or services come from that place?" },
+    { id: "material", text: "Is that belief a material factor in a significant portion of buyers' decisions?" }
+  ];
+  var CASES = [
+    { name: "“Los Angeles Shoes”, made in Los Angeles (IP §4.7)", a: { known: true, from: true, believe: true, material: true } },
+    { name: "“New York Shoes”, made in China (IP §4.7)", a: { known: true, from: false, believe: true, material: true } },
+    { name: "“Amazon”, an online retailer (IP §4.7)", a: { known: true, from: false, believe: false, material: false } },
+    { name: "Imagine: “Alaska Pineapples” from an invented grower in Hawaii", a: { known: true, from: false, believe: false, material: false } },
+    { name: "Imagine: “Montana Boots” from an invented maker abroad, origin matters to buyers", a: { known: true, from: false, believe: true, material: true } }
+  ];
+  var gbody = UI.$("#w-geo .w-body");
+  if (gbody) {
+    var ans = { known: true, from: true, believe: true, material: true };
+    var sel = UI.el("select", { "aria-label": "Load a case" });
+    sel.appendChild(UI.el("option", { value: "", text: "Load a case…" }));
+    CASES.forEach(function (c, i) { sel.appendChild(UI.el("option", { value: String(i), text: c.name })); });
+    sel.addEventListener("change", function () {
+      if (sel.value === "") return;
+      var c = CASES[parseInt(sel.value, 10)];
+      QS.forEach(function (q) { ans[q.id] = c.a[q.id]; });
+      syncSelects(); evaluate();
+    });
+    gbody.appendChild(UI.el("p", {}, sel));
+    var qSel = {};
+    var qWrap = UI.el("div", { class: "tm-q" });
+    QS.forEach(function (q) {
+      var s = UI.el("select", { "aria-label": q.text });
+      s.appendChild(UI.el("option", { value: "yes", text: "Yes" }));
+      s.appendChild(UI.el("option", { value: "no", text: "No" }));
+      s.addEventListener("change", function () { ans[q.id] = s.value === "yes"; sel.value = ""; evaluate(); });
+      qSel[q.id] = s;
+      qWrap.appendChild(UI.el("span", { text: q.text }));
+      qWrap.appendChild(s);
+    });
+    gbody.appendChild(qWrap);
+    var tableEl = UI.el("div");
+    var verdict = UI.el("div", { class: "tm-feedback" });
+    gbody.appendChild(tableEl);
+    gbody.appendChild(verdict);
+    function syncSelects() { QS.forEach(function (q) { qSel[q.id].value = ans[q.id] ? "yes" : "no"; }); }
+    function mark(ok) { return ok ? "<span class=\"tm-ok\">met</span>" : "<span class=\"tm-no\">not met</span>"; }
+    function evaluate() {
+      var d = [ans.known, ans.from, ans.believe];
+      var m = [ans.known, !ans.from, ans.believe, ans.material];
+      var descriptive = d.every(Boolean), misdesc = m.every(Boolean);
+      UI.table(tableEl, ["Element", "Geographically descriptive test", "Deceptively misdescriptive test"], [
+        ["Known place", mark(d[0]), mark(m[0])],
+        ["Origin", "Goods come from there: " + mark(d[1]), "Goods do not come from there: " + mark(m[1])],
+        ["Buyers would believe it", mark(d[2]), mark(m[2])],
+        ["Belief is material", "not part of this test", mark(m[3])],
+        ["<b>Test result</b>", descriptive ? "<b>All met: barred</b>" : "Not all met", misdesc ? "<b>All met: barred</b>" : "Not all met"]
+      ]);
+      if (descriptive) {
+        verdict.className = "tm-feedback bad";
+        verdict.innerHTML = "<b>Barred as geographically descriptive.</b> The place name simply tells buyers where the goods come from, and that term should stay in the public domain for everyone from that place.";
+      } else if (misdesc) {
+        verdict.className = "tm-feedback bad";
+        verdict.innerHTML = "<b>Barred as deceptively misdescriptive.</b> Buyers would believe a false place of origin, and that belief affects their decision: registering it would deceive them.";
+      } else {
+        var why = !ans.known ? "the mark's main meaning is not a known place" : !ans.believe ? "buyers would not read it as a place of origin" : (!ans.from && !ans.material) ? "the false origin does not matter to buyers' decisions" : "not every element of either test is met";
+        verdict.className = "tm-feedback ok";
+        verdict.innerHTML = "<b>Neither place name test is met</b>, because " + why + ". The place name does not bar registration on these grounds (other bars, like prior use, could still apply). Compare “Amazon”.";
+      }
+    }
+    syncSelects(); evaluate();
+  }
+});
+</script>
+</body>
+</html>

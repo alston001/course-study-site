@@ -637,6 +637,7 @@
     if (!e || typeof e !== 'object') e = { n: 0, b: 0 };
     if (e.f == null && q.set !== 'pre') e.f = score;  // a pretest is meant to be missed; it is not the first try
     e.n++; e.last = score; e.m = q.module;
+    if (score < 1 && q.set !== 'pre') e.w = (+e.w || 0) + 1;  // times missed: the review page groups these by objective
     e.b = score >= 1 ? Math.min(Q_INTERVAL.length - 1, (e.b || 0) + 1) : 0;
     e.t = Date.now() + Q_INTERVAL[e.b];
     log[q.key] = e; lsSet('quizlog', log);
@@ -913,13 +914,75 @@
     }
   }
   COURSE.typeset = typeset;
+  var mermaidReady = false;
+  function mermaidInit() {
+    if (mermaidReady || !window.mermaid) return !!window.mermaid;
+    var dark = document.documentElement.getAttribute('data-theme') === 'dark';
+    window.mermaid.initialize({ startOnLoad: false, theme: dark ? 'dark' : 'neutral', securityLevel: 'strict', fontFamily: 'system-ui, sans-serif', flowchart: { htmlLabels: true, curve: 'basis' } });
+    mermaidReady = true;
+    return true;
+  }
   function buildMermaid() {
     if (!window.mermaid || !UI.$('.mermaid')) return;
-    var dark = document.documentElement.getAttribute('data-theme') === 'dark';
-    try {
-      window.mermaid.initialize({ startOnLoad: false, theme: dark ? 'dark' : 'neutral', securityLevel: 'strict', fontFamily: 'system-ui, sans-serif', flowchart: { htmlLabels: true, curve: 'basis' } });
-      window.mermaid.run({ querySelector: '.mermaid' });
-    } catch (e) { console.warn(e); }
+    try { mermaidInit(); window.mermaid.run({ querySelector: '.mermaid' }); } catch (e) { console.warn(e); }
+  }
+
+  /* ---------- objective map on the course map page ----------
+   * Every objective of every module, grouped by module, coloured by how the learner is doing on its
+   * questions. Arrows come from "needs" in the data files: { id: 'o3', text: '...', needs: ['o1', 'ch1.o2'] }.
+   */
+  function buildObjectiveMap() {
+    var page = document.getElementById('page');
+    if (!page || document.documentElement.getAttribute('data-page') !== 'roadmap') return;
+    COURSE.loadAll(function () {
+      var groups = [];
+      MODULES.forEach(function (m) { var st = objectiveStatus(m.data || m.id); if (st.length) groups.push({ m: m, st: st }); });
+      if (!groups.length) return;
+      var nodeId = function (mod, obj) { return ('n_' + mod + '_' + obj).replace(/[^A-Za-z0-9_]/g, '_'); };
+      var label = function (html) {
+        var t = plain(html); if (t.length > 110) t = t.slice(0, 107) + '...';
+        t = t.replace(/"/g, '#quot;').replace(/[<>{}\[\]|`]/g, ' ');
+        var out = [], line = '';
+        t.split(/\s+/).forEach(function (w) { if (line && (line + ' ' + w).length > 32) { out.push(line); line = w; } else line = line ? line + ' ' + w : w; });
+        if (line) out.push(line);
+        return out.join('<br/>');
+      };
+      // One small diagram per module, stacked down the page (a single diagram for the whole course gets
+      // too wide to read). An objective from another module that one here needs is a dotted grey box.
+      var texts = {};
+      groups.forEach(function (g) { g.st.forEach(function (o) { texts[(g.m.data || g.m.id) + '.' + o.id] = o.text; }); });
+      page.appendChild(UI.el('h2', { id: 'objective-map', text: T('學習目標地圖', 'Objective Map') }));
+      page.appendChild(UI.el('p', { class: 'muted', text: T('每一格是一個學習目標，顏色依你在相關題目的表現：綠色＝掌握了，紅色＝再複習，虛線＝還沒測完，灰色點線＝其他章節的目標。箭頭表示「先學這個」。', 'Each box is a learning objective, coloured by how you did on its questions: green = solid, red = review again, dashed = not tested yet, grey dotted = an objective from another module. Arrows mean "learn this first".') }));
+      var pres = [];
+      groups.forEach(function (g) {
+        var mod = g.m.data || g.m.id, lines = ['flowchart LR'], ext = {};
+        g.st.forEach(function (o) { lines.push('  ' + nodeId(mod, o.id) + '["' + label(o.text) + '"]:::' + (o.state === 'none' ? 'todo' : o.state)); });
+        ((COURSE.data[mod] || {}).objectives || []).forEach(function (o) {
+          [].concat(o.needs || []).forEach(function (n) {
+            var ref = String(n).indexOf('.') > 0 ? String(n) : mod + '.' + n;
+            if (!texts[ref]) return;
+            var from = ref.split('.')[0], fid = nodeId(from, ref.split('.').slice(1).join('.'));
+            if (from !== mod && !ext[fid]) { ext[fid] = 1; lines.push('  ' + fid + '["' + label(displayName(from) + ': ' + texts[ref]) + '"]:::ext'); }
+            lines.push('  ' + fid + ' --> ' + nodeId(mod, o.id));
+          });
+        });
+        lines.push('  classDef ok fill:#1f7a4d,color:#fff,stroke:#1f7a4d', '  classDef weak fill:#b3412e,color:#fff,stroke:#b3412e',
+                   '  classDef todo fill:transparent,stroke:#888,stroke-dasharray:4 3', '  classDef ext fill:transparent,color:#888,stroke:#888,stroke-dasharray:1 3');
+        page.appendChild(UI.el('h3', { text: plain(modLabel(g.m)) }));
+        var box = UI.el('div', { class: 'objective-map' }), pre = UI.el('pre', { class: 'mermaid' });
+        pre.textContent = lines.join('\n'); box.appendChild(pre); page.appendChild(box); pres.push(pre);
+      });
+      try {
+        // Shrink a diagram to the page width only while its text stays readable; otherwise keep its
+        // natural size and let the box scroll sideways.
+        if (mermaidInit()) Promise.resolve(window.mermaid.run({ nodes: pres })).then(function () {
+          pres.forEach(function (pre) {
+            var svg = pre.querySelector('svg'), vb = svg && svg.viewBox && svg.viewBox.baseVal;
+            if (vb && vb.width > pre.clientWidth * 1.4) { svg.style.maxWidth = 'none'; svg.setAttribute('width', Math.ceil(vb.width)); svg.setAttribute('height', Math.ceil(vb.height)); }
+          });
+        });
+      } catch (e) { console.warn(e); }
+    });
   }
 
   /* ---------- built-in pages: home module grid, glossary, review ---------- */
@@ -996,6 +1059,8 @@
     page.appendChild(UI.el('p', { text: T('從選定範圍抽 10 題：先抽到期該複習、上次答錯的，再抽沒做過的。答對的題目會隔 1、3、7、21 天再出現。', 'Draws 10 questions from the chosen scope: due questions you missed first, then ones you have not tried. Questions you get right come back after 1, 3, 7 and 21 days.') }));
     page.appendChild(dueLine);
     page.appendChild(UI.el('div', { class: 'scope-row' }, newQuiz, clear)); page.appendChild(mixed);
+    var misH = UI.el('h2', { id: 'mistakes', text: T('錯在哪裡', 'Where your mistakes are') }), misBox = UI.el('div');
+    page.appendChild(misH); page.appendChild(misBox);
     var objH = UI.el('h2', { id: 'objectives', text: T('還要加強的學習目標', 'Objectives to work on') }), objBox = UI.el('div');
     page.appendChild(objH); page.appendChild(objBox);
     page.appendChild(UI.el('h2', { id: 'reports', text: T('回報的問題', 'Reported problems') }));
@@ -1039,6 +1104,16 @@
       if (COURSE.cards.length) COURSE.flashcards(deck, cardsFor(current)); else deck.textContent = T('目前還沒有卡片。', 'No cards yet.');
       paintDue();
       mixed.addEventListener('answered', paintDue);
+      function practise(qs) {
+        var log = quizLog();
+        qs = qs.slice().sort(function (a, b) { var ea = log[a.key] || {}, eb = log[b.key] || {}; return ((ea.last == null ? 0.5 : ea.last) - (eb.last == null ? 0.5 : eb.last)); });
+        mixed.innerHTML = '';
+        qs.slice(0, 10).forEach(function (q, i) { mixed.appendChild(renderQuizItem(q, i + 1)); });
+        typeset(mixed); mixed.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+      function paintMistakes() { buildMistakes(misBox, quizFor('*'), practise); }
+      paintMistakes();
+      mixed.addEventListener('answered', paintMistakes);
       newQuiz.onclick = function () {
         var log = quizLog(), now = Date.now();
         var pool = quizFor(current).map(function (q) { return { q: q, r: rank(q, log, now) + Math.random() * 0.5 }; });
@@ -1067,6 +1142,56 @@
         objBox.appendChild(ul); typeset(ul);
       }
     });
+  }
+
+  /* Error log: wrong answers grouped by learning objective (or by module when a question has no obj),
+   * so the learner sees which ideas keep tripping them up, plus first-try results by thinking level
+   * when quiz items carry a "bloom" tag. Built from the quiz log; nothing extra is stored. */
+  var BLOOM = ['remember', 'understand', 'apply', 'analyze', 'evaluate', 'create'];
+  function bloomName(b) {
+    return { remember: T('記憶', 'Remember'), understand: T('理解', 'Understand'), apply: T('應用', 'Apply'), analyze: T('分析', 'Analyze'), evaluate: T('評估', 'Evaluate'), create: T('創造', 'Create') }[b] || b;
+  }
+  function buildMistakes(box, qs, practise) {
+    box.innerHTML = '';
+    var log = quizLog(), groups = {}, order = [];
+    qs.forEach(function (q) {
+      var e = log[q.key]; if (!e || !(+e.w > 0)) return;
+      var d = COURSE.data[q.module] || {}, objs = [].concat(q.obj || []);
+      (objs.length ? objs : ['']).forEach(function (oid) {
+        var k = q.module + '|' + oid;
+        if (!groups[k]) {
+          var o = (d.objectives || []).filter(function (x) { return x.id === oid; })[0];
+          groups[k] = { module: q.module, oid: oid, text: o ? o.text : T('其他題目', 'Other questions'), misses: 0, open: 0, qs: [] };
+          order.push(k);
+        }
+        var g = groups[k]; g.misses += +e.w; if (e.last < 1) g.open++; g.qs.push(q);
+      });
+    });
+    if (!order.length) { box.appendChild(UI.el('p', { class: 'muted', text: T('還沒有答錯的題目。答錯的題目會依學習目標整理在這裡。', 'No wrong answers yet. Questions you miss are grouped here by learning objective.') })); }
+    else {
+      box.appendChild(UI.el('p', { text: T('依學習目標整理你答錯過的題目。「還沒答對」是最近一次仍然答錯的題數。', 'Questions you have missed, grouped by learning objective. "Still wrong" counts questions whose latest answer was wrong.') }));
+      var rows = order.map(function (k) { return groups[k]; }).sort(function (a, b) { return b.open - a.open || b.misses - a.misses; });
+      var ul = UI.el('ul', { class: 'mistake-list' });
+      rows.slice(0, 15).forEach(function (g) {
+        var all = qs.filter(function (q) { var o = [].concat(q.obj || []); return q.module === g.module && (g.oid ? o.indexOf(g.oid) >= 0 : !o.length); });
+        var btn = UI.el('button', { class: 'btn small', type: 'button' }, T('練習這些', 'Practise these'));
+        btn.onclick = function () { practise(all.length ? all : g.qs); };
+        ul.appendChild(UI.el('li', null,
+          UI.el('b', { text: displayName(g.module) }), T('：', ': '), UI.el('span', { html: g.text }), ' ',
+          UI.el('span', { class: 'obj-state' + (g.open ? ' weak' : ' ok'), text: g.open ? T('還沒答對 {n} 題', '{n} still wrong', { n: g.open }) : T('都已答對', 'all fixed') }),
+          UI.el('span', { class: 'muted', text: ' ' + T('（共錯 {n} 次）', '(missed {n} times)', { n: g.misses }) }), ' ', btn));
+      });
+      box.appendChild(ul); typeset(ul);
+    }
+    var levels = {};
+    qs.forEach(function (q) { var e = log[q.key]; if (!q.bloom || !e || e.f == null) return; var l = levels[q.bloom] || (levels[q.bloom] = { n: 0, sum: 0 }); l.n++; l.sum += +e.f; });
+    var used = BLOOM.filter(function (b) { return levels[b]; });
+    if (used.length) {
+      box.appendChild(UI.el('p', { class: 'muted', text: T('第一次作答的答對率，依思考層次：', 'Right on the first try, by thinking level:') }));
+      var bl = UI.el('ul', { class: 'bloom-list' });
+      used.forEach(function (b) { var l = levels[b]; bl.appendChild(UI.el('li', null, UI.el('b', { text: bloomName(b) }), ' ' + Math.round(l.sum / l.n * 100) + '% ', UI.el('span', { class: 'muted', text: '(' + l.n + ')' }))); });
+      box.appendChild(bl);
+    }
   }
 
   function buildReports(box) {
@@ -1187,6 +1312,7 @@
     buildTerms();
     typeset(document.getElementById('page'));
     buildMermaid();
+    buildObjectiveMap();
     isReady = true;
     readyQ.forEach(function (fn) { try { fn(); } catch (e) { console.error('widget error:', e); } });
     readyQ = [];

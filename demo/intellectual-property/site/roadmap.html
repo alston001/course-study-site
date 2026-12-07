@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en" data-root="" data-page="roadmap">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Course Map</title>
+<link rel="stylesheet" href="assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="assets/style.css">
+<script src="assets/vendor/katex/katex.min.js" defer></script>
+<script src="assets/vendor/katex/contrib/auto-render.min.js" defer></script>
+<script src="assets/vendor/mermaid.min.js" defer></script>
+<script src="course.js"></script>
+<script src="assets/app.js"></script>
+</head>
+<body>
+<article id="page">
+<header class="module-hero">
+  <div class="kicker">ROADMAP</div>
+  <h1>How Everything Connects</h1>
+  <p class="lead">Who gets to control an invention, a creative work or a brand name, for how long, and why does the law allow it at all?</p>
+</header>
+
+<h2 id="map">Concept Map</h2>
+<div class="mermaid">
+flowchart TD
+  IP["Intellectual property:<br/>a limited exclusive right,<br/>granted to serve the public"] --> P["Ch 1 Patents<br/>inventions"]
+  IP --> C["Ch 3 Copyright<br/>creative works"]
+  IP --> T["Ch 4 Trademarks<br/>source identifiers"]
+  P -->|"compare: ideas vs expression"| C
+  C -->|"compare: works vs brands"| T
+</div>
+
+<h2 id="chain">Why Each Step Exists</h2>
+<table>
+  <tr><th>Module</th><th>What it solves</th><th>What it leaves open, next step</th></tr>
+  <tr><td><a href="modules/ch1.html">Ch 1 Patent Basics</a></td><td>Why the law rewards inventors with a temporary monopoly, what can be patented, and the tests an invention must pass.</td><td>Patents protect how something works, not a novel, a song or a photo. Next: copyright.</td></tr>
+  <tr><td><a href="modules/ch3.html">Ch 3 Copyright Basics</a></td><td>Which creative works are protected, which rights the owner gets, how long they last, and when use by others is fair.</td><td>Neither patents nor copyright protect the name or logo buyers rely on. Next: trademarks.</td></tr>
+  <tr><td><a href="modules/ch4.html">Ch 4 Trademark Basics</a></td><td>How marks tell buyers who made a product, which marks can be protected, and what counts as confusing use.</td><td>The textbook goes on to trade secrets (chapter 5), not covered in this demo.</td></tr>
+</table>
+</article>
+</body>
+</html>

@@ -22,6 +22,14 @@ shows how to start the server.
 2. Double-click `start-site` each time. It starts the server and opens
    `http://localhost:<port>/index.html`. Close the window to stop it.
 3. If the CLI is not found, set the `CLAUDE_BIN` environment variable to its full path.
+4. On macOS, the first time:
+   - If a double-click says the file cannot be run or you lack permission, open Terminal in the
+     site folder and run `chmod +x *.command` once (the skill sets this, but copying through a zip
+     or some sync tools can drop it).
+   - If macOS says the file is from an unidentified developer, right-click it, choose Open, then
+     Open again. Or skip the launcher and run `sh start-site.command` in Terminal.
+   - If `python3` asks to install the command line developer tools, accept, or install Python 3
+     from https://www.python.org/downloads/ .
 Different sites need different ports (`chat.port`, or the `STUDY_PORT` environment variable).
 
 ## Using another AI (`chat.provider: "openai"`)
@@ -129,6 +137,14 @@ another language. Set `chat.replyLang` to a language tag to choose a different d
 the learner is, where the sources are, style rules, one question at a time, academic integrity (it
 explains and hints but does not write graded work), and pointing to local help services if the
 learner is in distress. Edit that file to change the tutor; restart the server afterwards.
+
+**Guide me mode (Socratic).** The panel has a "Guide me with questions (no direct answers)" box.
+When it is ticked, the server adds a short tutor-mode note to the question: find out what the
+learner already thinks, then lead with one question or hint at a time, say plainly when something
+is wrong, and only give a brief answer after two honest attempts or when the question is just a fact
+lookup. The setting is remembered in the browser. Tell learners about it: it suits practice and
+exam preparation, while the normal mode suits quick look-ups. The note lives in `SOCRATIC` in
+`tools/chat_server.py`.
 
 ## Turning it off (or on later)
 Set `"chat": false` in `course.js` (or `"mode": "lite"` in the spec). The panel disappears and the

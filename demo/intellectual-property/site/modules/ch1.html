@@ -1,0 +1,609 @@
+<!doctype html>
+<html lang="en" data-root="../" data-module="ch1">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Patent Basics</title>
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/style.css">
+<script src="../assets/vendor/katex/katex.min.js" defer></script>
+<script src="../assets/vendor/katex/contrib/auto-render.min.js" defer></script>
+<script src="../assets/vendor/mermaid.min.js" defer></script>
+<script src="../course.js"></script>
+<script src="../assets/app.js"></script>
+<script src="../data/ch1.js"></script>
+</head>
+<body>
+<style>
+.pc-opts { display: flex; flex-direction: column; gap: 6px; margin: 8px 0; }
+.pc-opts .btn { text-align: left; }
+.pc-opts .btn.picked-ok { border-color: var(--good); color: var(--good); font-weight: 600; }
+.pc-opts .btn.picked-no { border-color: var(--bad); color: var(--bad); }
+.pc-opts .btn.is-answer { border-color: var(--good); }
+.fb-ok { color: var(--good); font-weight: 700; }
+.fb-no { color: var(--bad); font-weight: 700; }
+.sort-row { border-top: 1px solid var(--border); padding: 8px 0; }
+.sort-row .row { margin: 4px 0; }
+.sort-row .btn.picked-ok { border-color: var(--good); color: var(--good); font-weight: 600; }
+.sort-row .btn.picked-no { border-color: var(--bad); color: var(--bad); }
+</style>
+<article id="page">
+
+<header class="module-hero">
+  <div class="kicker">CHAPTER 1</div>
+  <h1>Patent Basics</h1>
+  <p class="lead">Someone has a new invention. This chapter tells you why the law rewards it, what can and cannot be patented, the three tests every invention must pass, and how an application turns into a patent.</p>
+  <div class="meta">
+    <span class="chip accent">⏱ about 85 min</span>
+    <span class="chip">Textbook §1.1 to §1.9</span>
+    <span class="chip">Running example: Amazon’s one-click patent</span>
+    <span class="chip">Exam: short scenarios</span>
+  </div>
+</header>
+
+<div class="objectives">
+  <h3>After this page you can…</h3>
+  <ul>
+    <li>Explain why governments grant patents: a limited exclusive right in exchange for disclosing the invention to the public.</li>
+    <li>Describe how the U.S. patent system differed from early European systems, and what those differences led to.</li>
+    <li>Decide whether an invention is patent-eligible subject matter, and not an idea, law of nature, natural phenomenon or abstract idea.</li>
+    <li>Apply the three criteria an invention must meet to be patented (novelty, utility and non-obviousness), and explain why non-obviousness is the hardest.</li>
+    <li>Tell utility, plant and design patents apart, and spot common misconceptions about what a patent covers.</li>
+    <li>Describe the steps of the patent application process and why drafting the claims matters so much.</li>
+  </ul>
+</div>
+
+<div class="quiz" data-set="pre"></div>
+
+<h2 id="why">Why It Matters</h2>
+<p><b>Conclusion first:</b> a <span class="term" data-en="Patent">patent</span> is a deal. The government gives an inventor the right to stop others from using an invention for a limited time; in return, the inventor tells the public exactly how the invention works. Almost every exam scenario on patents comes down to four questions: <b>is this the kind of thing that can be patented, is it new, does it work, and was it more than an obvious step?</b> Then, if a patent exists: <b>what do its claims actually cover?</b></p>
+
+<div class="box intuition"><p>Think of a famous chef who makes a deal with the city: she publishes her secret recipe in a public cookbook, and in exchange nobody else may sell that dish for a fixed number of years. When the years run out, every restaurant may cook it. The city gets the recipe forever; the chef gets a head start. That is the patent bargain.</p></div>
+
+<p><b>The running example.</b> The textbook returns twice to one patent, and we will use it in every section of this page:</p>
+<div class="box case">
+<p><b>Amazon’s “one-click” patent.</b> In 1999 the <span class="term" data-en="USPTO">USPTO</span> granted Amazon.com a patent for a system that lets a customer buy an item with a single click of the mouse, using payment information the customer had entered before. Critics said it was an obvious step from existing ways of clicking to buy online. The patent office reexamined it and in 2007 upheld its validity and the bulk of its major claims. The textbook later praises its claims for capturing a powerful function: a user should not have to type card and shipping details for every purchase.</p>
+<p class="src">IP §1.7, §1.9</p>
+</div>
+<p>As you go, ask of the one-click patent what you will ask of every exam scenario: what kind of invention is it, how did it get through the tests, and what does it actually give Amazon?</p>
+
+<p>Where this chapter sits in the course:</p>
+<div class="mermaid">flowchart LR
+  A["Ch 1: Patents<br>(inventions)"] --> B["Ch 3: Copyright<br>(creative works)"]
+  B --> C["Ch 4: Trademarks<br>(brand names and logos)"]
+</div>
+
+<h2 id="bargain">What a Patent Is, and Why Governments Grant One <span class="en">§1.1</span></h2>
+<p><b>Conclusion first:</b> a patent gives a right to <b>exclude others</b>, it lasts for a <b>limited time</b> (up to 20 years), it works only in the <b>country that granted it</b>, and the price the inventor pays is <b>disclosure</b>.</p>
+
+<div class="box definition">
+<p><b>The rule.</b> A U.S. patent is a document issued by the USPTO. It gives the inventor of a new, useful and non-obvious machine, process, manufacture or composition of matter the right “to exclude others from making, using, offering for sale, or selling the invention throughout the United States or importing the invention into the United States,” for a limited time, in exchange for public disclosure of the invention. A U.S. patent is recognized only in the United States and cannot be enforced in another country.</p>
+<p class="src">IP §1.1</p>
+</div>
+
+<p>The elements, one by one:</p>
+<table>
+<tr><th>Element</th><th>What it means</th><th>What it rules out</th></tr>
+<tr><td>Right to exclude</td><td>The owner can stop others from making, using, offering, selling or importing the invention.</td><td>Copiers inside the United States, and imports of copies into it.</td></tr>
+<tr><td>Limited time</td><td>Up to 20 years; afterwards the invention enters the <span class="term" data-en="Public domain">public domain</span>.</td><td>Permanent ownership of an invention.</td></tr>
+<tr><td>National</td><td>Granted by one nation’s government, enforced only there.</td><td>Using a U.S. patent against sales that stay in another country.</td></tr>
+<tr><td>Disclosure</td><td>The inventor must describe the invention to the public.</td><td>Keeping the invention secret and still holding a patent.</td></tr>
+</table>
+
+<h3>Where the power comes from</h3>
+<p>In 1787 the Founders put intellectual property into the Constitution itself. Article 1, Section 8, Clause 8 gives Congress the power to “promote the progress of Science and useful Arts, by securing for limited times to authors and inventors the exclusive right to their respective writings and discoveries.” The textbook says the United States was the first country to put intellectual property rights in its national constitution <span class="src">IP §1.1</span>. Notice that the clause names <i>authors</i> and <i>writings</i> as well as inventors: that half of the clause is the root of copyright, the subject of Chapter 3.</p>
+
+<h3>Two reasons for granting patents</h3>
+<div class="compare">
+<div><h4>Bargain theory</h4><p>The <span class="term" data-en="Bargain theory">bargain theory</span>: people invent more when they can profit from it, so society offers a deal. Invent something useful and you get an exclusive right for a “limited time”; afterwards it belongs to everyone. Abraham Lincoln, the only president to hold a patent, said the system “added the fuel of interest to the fire of genius.”</p></div>
+<div><h4>Natural rights theory</h4><p>The <span class="term" data-en="Natural rights theory">natural rights theory</span>: the product of mental labor belongs to its creator, just as the product of physical labor does. Daniel Webster argued that the Constitution recognizes a right that already existed. The right is not absolute, and it is still exchanged for disclosure.</p></div>
+</div>
+<p class="src">IP §1.1</p>
+
+<h3>Why a monopoly can spread knowledge</h3>
+<p>It sounds backwards: how does giving one person exclusive rights help everyone else? The textbook’s answer is disclosure. Without patents, inventors would guard their discoveries as secrets, because anyone could copy them. With patents, inventors can publicize their work widely, and others read it and build on it <span class="src">IP §1.1</span>.</p>
+<ul>
+<li>A 2006 survey found that 88 percent of U.S., European and Japanese businesses rely on information disclosed in patents to keep up with technology and direct their research.</li>
+<li>Scientific American was founded in 1845 by a patent agency to spread news of new patents. Inventors such as Thomas Edison followed published patents closely.</li>
+<li>Research in 2012 found that Edison’s 1880 incandescent lamp patent stimulated later work by others, leading to technologies such as tungsten lamp filaments and fluorescent lighting.</li>
+</ul>
+<p>Even the word says it. “Patent” comes from the Latin for “open.” English <span class="term" data-en="Letters patent">letters patent</span> were left unsealed, with the seal hanging at the bottom, so anyone could read them <span class="src">IP §1.1</span>.</p>
+
+<div class="box example"><p><b>Running example.</b> Amazon’s one-click patent fits the bargain exactly. Amazon received a limited right to exclude others in the United States from using its claimed one-click system. In return, the patent describes the system publicly, so anyone can read how it works, and once the term ends the invention belongs to the public.</p></div>
+
+<div class="box warning"><p><b>Misconception:</b> “A patent lets me use my invention.” A patent is a right to <b>exclude others</b>; the textbook describes no right to use. It also does not reach beyond the country that granted it: a U.S. patent cannot be enforced in another country.</p></div>
+
+<h2 id="history">From Royal Favors to a Patent System for Everyone <span class="en">§1.2 to §1.5</span></h2>
+<p><b>Conclusion first:</b> early European patents were privileges for the well connected, expensive and unchecked. The U.S. built a system open to ordinary people, with six features that departed from European practice, and the textbook credits it with a surge of invention and economic growth that other countries later copied.</p>
+
+<h3>Early patent systems</h3>
+<ol class="timeline">
+<li><b>500 BC</b> In the Greek city of Sybaris, profits from a new refinement in luxury were secured to the inventor for a year.</li>
+<li><b>1474</b> The Venetian Statute protects inventors of new and useful devices for ten years, if they disclose the details. Most Venetian patents were in glassmaking; emigrating glassmakers spread the idea across Europe.</li>
+<li><b>Mid-1500s</b> France becomes the first to publish patent descriptions submitted by inventors.</li>
+<li><b>Late 1500s</b> Elizabeth I grants some 50 patent monopolies over trade in staples like salt, soap and paper: privileges for favorites that did nothing for new technology.</li>
+<li><b>1610 and 1624</b> After a public outcry James I revokes the trade monopolies (1610); the <span class="term" data-en="Statute of Monopolies">Statute of Monopolies</span> (1624) limits patents to new inventions.</li>
+<li><b>1702 to 1714</b> Under Queen Anne, England is first to require a written description of the invention.</li>
+<li><b>1729</b> France publishes short digests of patents, but irregularly and up to 60 years late.</li>
+</ol>
+<p class="src">IP §1.2</p>
+
+<h3>What was wrong with them</h3>
+<ul>
+<li><b>No examination.</b> Patents were granted without systematic review by technical experts.</li>
+<li><b>Copying rewarded.</b> Patents were regularly granted for inventions imported from other countries.</li>
+<li><b>Only for elites.</b> British patents were favors “by grace of the Crown,” and fees were more than 11 times the average annual income.</li>
+<li><b>Hard to sell.</b> British law limited selling or licensing patent rights.</li>
+<li><b><span class="term" data-en="Working requirement">Working requirements</span>.</b> Patentees had to manufacture within two or three years or lose the patent, so only people with factories or capital could benefit.</li>
+</ul>
+<p>The result, the textbook argues, was innovation confined to a small group and biased toward large incumbent industries <span class="src">IP §1.2</span>.</p>
+
+<h3>Six features of the U.S. system</h3>
+<p>The Founders faced a poor, agrarian country of about three million people. The textbook says they deliberately designed a patent system to unleash the inventiveness of ordinary citizens <span class="src">IP §1.3</span>. Compare the two sides:</p>
+<table>
+<tr><th>Feature</th><th>Britain and Europe</th><th>United States</th></tr>
+<tr><td>1. Fees</td><td>More than 11 times average annual income</td><td>$3.70 in the 1790 law, then $30, under 5 percent of the British rate, unchanged for 70 years</td></tr>
+<tr><td>2. Procedure</td><td>Seven offices and the King’s signature twice (ten more offices to cover Scotland and Ireland)</td><td>One patent office; rural inventors could apply by mail, postage free</td></tr>
+<tr><td>3. Spreading knowledge</td><td>British patents open only after a fee, not printed until 1852</td><td>Copies of specifications and models lodged in each state at public expense</td></tr>
+<tr><td>4. Examination</td><td>None; France printed a warning that it guaranteed nothing</td><td>Examination by a cabinet committee (1790), registration only from 1793, trained examiners from the 1836 Patent Act</td></tr>
+<tr><td>5. Working requirements</td><td>Manufacture within two or three years or lose the patent</td><td>None: the House rejected them in 1790</td></tr>
+<tr><td>6. Market for patents</td><td>Selling and licensing restricted</td><td>Sale of patent rights explicitly provided for and encouraged</td></tr>
+</table>
+<p class="src">IP §1.2, §1.3</p>
+
+<p>Features 5 and 6, the textbook says, mattered most. Without working requirements and with a free market in patents, an inventor without capital could still earn money through <span class="term" data-en="Licensing">licensing</span>: letting a company use the invention for a fee. In effect the Founders created <span class="term" data-en="Non-practicing entity">non-practicing entities</span> (NPEs), owners who invent and license rather than manufacture <span class="src">IP §1.3</span>.</p>
+
+<div class="box case">
+<p><b>Case: Thomas Blanchard.</b> The son of a small farmer, Blanchard patented a mechanical tack-maker in 1806 that made five hundred tacks a minute, and sold the rights for $5,000. He then patented a lathe for uniform gun stocks and licensed it to gun makers and other manufacturers nationwide. Licensing income let him invent full time; he received 25 patents in his career. Elias Howe, likewise, patented a lockstitch method and licensed it to Singer rather than building sewing machines himself.</p>
+<p class="src">IP §1.3</p>
+</div>
+
+<h3>Courts that took patents seriously</h3>
+<p>Rights mean little if courts will not enforce them. British and European courts tended to see patents as “pernicious monopolies” to be read narrowly, and enforcement varied from judge to judge. Early U.S. courts treated patent rights like other property; Justice Joseph Story, in <i>Lowell v. Lewis</i> (1817), said the court’s duty was to stop wrongdoers from reaping the fruits of other people’s genius <span class="src">IP §1.4</span>. Predictable enforcement encouraged investors to back patented inventions.</p>
+<p>Is patent litigation “exploding” today? The textbook argues no: the litigation rate (suits filed in a decade divided by patents issued in that decade) reached 3.6 percent in the mid-nineteenth century, averaged 1.65 percent from 1790 to 1860, and was only 1.52 percent from 2001 to 2011 <span class="src">IP §1.4</span>.</p>
+
+<h3>What it led to</h3>
+<ul>
+<li>Within 13 years of the first patent law (1790), the U.S. passed Britain in the number of inventions patented, though Britain still had more than twice the population <span class="src">IP §1.5</span>.</li>
+<li>By 1865 the U.S. patenting rate per person was more than triple Britain’s, and by 1885 more than quadruple <span class="src">IP §1.3</span>.</li>
+<li>By 1880, 85 percent of U.S. patents were licensed by their inventors, against 30 percent of British patents <span class="src">IP §1.3</span>.</li>
+<li>Of 160 “great inventors” of nineteenth-century America, over 70 percent had only a primary or secondary school education <span class="src">IP §1.3</span>.</li>
+<li>Foreign visitors took note. Japan’s Korekiyo Takahashi concluded after visiting the U.S. Patent Office that patents made the United States great, and Britain and other European countries later reshaped their systems along American lines <span class="src">IP §1.5</span>.</li>
+</ul>
+
+<div class="box example"><p><b>Running example.</b> The one-click patent shows two of the six features still at work. When critics challenged it, the USPTO reexamined it (feature 4 at work). And Amazon, like any patentee, could license it to others (feature 6).</p></div>
+
+<div class="box warning"><p><b>Misconception:</b> “Every patent owner who does not make products is a <span class="term" data-en="Patent troll">patent troll</span>.” The textbook draws a sharp line. Legitimate NPEs, from Edison and Howe to universities today, invent and license their technology. Patent trolls use low-quality patents and mass demand letters to extract “license fees” from small businesses that cannot afford to fight in court; by early 2015, 15 states had passed laws against abusive demand letters <span class="src">IP §1.3</span>.</p></div>
+
+<h2 id="eligible">What Can Be Patented <span class="en">§1.6</span></h2>
+<p><b>Conclusion first:</b> you can patent a <b>machine, manufacture, process or composition of matter</b> (or an improvement of one). You cannot patent an idea, a <b>law of nature</b>, a <b>natural phenomenon</b> or an <b>abstract idea</b>, but you can patent a practical device or method that uses one.</p>
+
+<div class="box definition">
+<p><b>The rule (35 U.S.C. § 101).</b> Anyone who invents or discovers any new, non-obvious and useful machine, manufacture, process or composition of matter, or an improvement of one, may obtain a patent. These four categories are called <span class="term" data-en="Patent-eligible subject matter">patent-eligible subject matter</span>.</p>
+<p class="src">IP §1.6</p>
+</div>
+
+<h3>The four categories, in two groups</h3>
+<table>
+<tr><th>Group</th><th>Category</th><th>Textbook example</th></tr>
+<tr><td rowspan="3"><span class="term" data-en="Product">Products</span> (physical things)</td><td>Machine</td><td>A new type of robotic welder</td></tr>
+<tr><td>Manufacture</td><td>An artificial knee made of titanium</td></tr>
+<tr><td>Composition of matter</td><td>A new chemical “superglue”</td></tr>
+<tr><td><span class="term" data-en="Process">Processes</span> (methods)</td><td>Process</td><td>Paying for purchases directly from a smartphone; “pinch, swipe, and zoom” gestures on a touchscreen</td></tr>
+</table>
+<p class="src">IP §1.6</p>
+
+<h3>What is left out</h3>
+<p>Fitting a category is necessary but not enough. The key line runs between <b>ideas and applications</b>. You cannot patent the idea of a better mousetrap, only a mousetrap that actually works. A brilliant idea for faster-than-light travel gets no patent unless you can describe a real device or process for doing it <span class="src">IP §1.6</span>.</p>
+<p>Three things can never be patented, because they exist apart from any human invention and must stay free for everyone:</p>
+<ul>
+<li><span class="term" data-en="Abstract idea">Abstract ideas</span>, such as a mathematical formula;</li>
+<li><span class="term" data-en="Law of nature">Laws of nature</span>, such as E = mc²;</li>
+<li><span class="term" data-en="Natural phenomenon">Natural phenomena</span>, such as electricity or the Higgs particle.</li>
+</ul>
+<div class="compare">
+<div><h4>Not patentable</h4><p>Electromagnetism</p><p>Light waves</p></div>
+<div><h4>Patentable</h4><p>Samuel Morse’s telegraph, which used electromagnetism (1840, patent no. 1647)</p><p>Corning’s fiber optic wire, which used light waves (1970, patent no. 3,711,262)</p></div>
+</div>
+<p class="src">IP §1.6</p>
+<p>Note one thing the USPTO does <b>not</b> judge: whether an invention is wise or desirable. Patent no. 2,882,858, for a bird diaper, proves it <span class="src">IP §1.6</span>.</p>
+
+<h3>Software: where the line blurs</h3>
+<p>Software is the hard case, because a program is built from algorithms, and an algorithm on its own is an abstract idea. Step through how the courts have drawn the line:</p>
+<div class="stepper">
+  <div class="step"><h4>1972: Gottschalk v. Benson</h4><p>An algorithm in a computer program (a procedure similar to long division) is not patentable by itself. Patenting it would be like giving Morse a patent on every use of electromagnetism in communication, not just his device. The Court added that software is not unpatentable in general, only software whose only useful feature is an abstract algorithm.</p></div>
+  <div class="step"><h4>1978: Parker v. Flook</h4><p>An algorithm limited to one use (setting off an alarm during a chemical conversion of hydrocarbons) is still unpatentable, because the application itself was not inventive. But “an inventive application” of a known formula may be patented.</p></div>
+  <div class="step"><h4>1981: Diamond v. Diehr</h4><p>A program that used algorithms to control the curing of raw synthetic rubber into precision products <b>was</b> patentable, because it involved “transforming or reducing an article to a different state or thing.” Together these three cases are called the patent-eligibility trilogy.</p></div>
+  <div class="step"><h4>1998 to 2010: State Street, Bilski</h4><p><i>State Street Bank</i> (1998, Federal Circuit) allowed software-enabled business methods with a “useful, concrete, and tangible result.” Ten years later <i>In re Bilski</i> rejected that test and offered the <span class="term" data-en="Machine or transformation test">machine or transformation test</span>. In <i>Bilski v. Kappos</i> the Supreme Court said that test is useful but not the only one, and that business methods may be patentable.</p></div>
+  <div class="step"><h4>2012 and 2014: Mayo, then Alice</h4><p><i>Mayo v. Prometheus</i> (2012): a process for matching blood test results to drug doses was ineligible. <i>Alice v. CLS Bank</i> (2014): holding funds in escrow until a deal is completed, an activity people have done for centuries, does not become a patentable invention by “doing it through a computer.” By October 2014 lower courts had struck down 13 more software patents under <i>Alice</i>.</p></div>
+  <div class="step try"><p class="try-prompt">Your turn: sum up the rule for software after Alice in one sentence.</p><p>Software can be patented only if it takes a genuinely inventive step and produces something more than an old activity done on a computer, for example by triggering an action, using a device or giving a tangible, transformative result. In the words the textbook quotes: you can’t take a commonplace human activity, do it with a computer, and call that a patentable invention.</p></div>
+</div>
+<p class="src">IP §1.6</p>
+
+<div class="box case">
+<p><b>Case: genes, from Chakrabarty to Myriad.</b> In <i>Diamond v. Chakrabarty</i> (1980) the Supreme Court upheld the first patent on a newly created living organism, a bacterium that digests crude oil. Later, Myriad Genetics held patents on the isolated genes BRCA1 and BRCA2, linked to inherited breast and ovarian cancer. On June 13, 2013, the Supreme Court ruled unanimously that a naturally occurring DNA segment is a product of nature and cannot be patented just because it has been isolated. But a gene manipulated into something not found in nature, such as synthetic complementary DNA (cDNA), could still be eligible.</p>
+<p class="src">IP §1.6</p>
+</div>
+
+<div class="box example"><p><b>Running example.</b> The one-click system is a <b>process</b>: a method of buying online. It was granted in 1999, the year after <i>State Street Bank</i> opened the door to software-enabled business methods. The textbook does not say how it would fare under <i>Alice</i>; the question a court would ask is whether one-click shopping is more than a commonplace activity done with a computer.</p></div>
+
+<div class="box warning"><p><b>Misconception:</b> “If I discovered it first, I can patent it.” Discovering a law of nature, a natural substance or a natural gene is not inventing it. Only a new, practical application you create can be patented.</p></div>
+
+<p>Quick check before the three hurdles:</p>
+<div class="quiz" data-set="mid1"></div>
+
+<h2 id="criteria">The Three Hurdles: Novelty, Utility, Non-Obviousness <span class="en">§1.7</span></h2>
+<p><b>Conclusion first:</b> an eligible invention must also be <b>new</b> (§101 and §102), <b>useful</b> and <b>non-obvious</b> (§103). The textbook compares them to an Olympic hurdles race: utility is the easiest hurdle, novelty is harder, and non-obviousness is by far the highest <span class="src">IP §1.7</span>.</p>
+
+<h3>Hurdle 1: Novelty</h3>
+<div class="box definition"><p><b><span class="term" data-en="Novelty">Novelty</span>.</b> The invention must not have been patented, described in a published or unpublished patent application, explained in a printed publication, or publicly known before the filing date. And the applicant (or colleagues) must not have published it, used it in public or offered it for sale more than 12 months before filing. If any of this is true, the invention is <span class="term" data-en="Anticipated">anticipated</span> and cannot be patented.</p>
+<p class="src">IP §1.7</p></div>
+<p>Everything that counts against novelty is called <span class="term" data-en="Prior art">prior art</span>: any earlier patent, publication or use, in the U.S. or abroad. But not every mention counts. Prior art must be an <span class="term" data-en="Enabling disclosure">enabling disclosure</span>: it must reveal enough for a <span class="term" data-en="Person skilled in the art">person skilled in the art</span> to make the invention. Star Trek’s warp drive is not prior art against a real faster-than-light engine, because nobody could build one from the show. The one exception is public use: using an invention in public can defeat novelty even if its inner workings stay secret <span class="src">IP §1.7</span>.</p>
+
+<h3>Hurdle 2: Utility</h3>
+<div class="box definition"><p><b><span class="term" data-en="Utility">Utility</span>.</b> The invention must work and give some benefit; no minimum amount of benefit is needed. It is enough that someone would find it useful. The utility must be shown in the application, not assumed.</p>
+<p class="src">IP §1.7</p></div>
+<p>What fails: snake oil medicines and other products that do not work. An inventor cannot get a patent on an ineffective drug just because gullible patients believe in it. The USPTO used to reject hair regrowth methods for lack of utility, because regrowing hair was thought impossible; when an inventor proved his method worked, patents followed. Because the earlier applications described nothing that worked, they did not count as prior art against him <span class="src">IP §1.7</span>.</p>
+
+<h3>Hurdle 3: Non-obviousness</h3>
+<div class="box definition"><p><b><span class="term" data-en="Non-obviousness">Non-obviousness</span> (§103).</b> Even if an invention is new and useful, it cannot be patented if it would have been obvious to a person with ordinary skill in the field.</p>
+<p class="src">IP §1.7</p></div>
+<p>The textbook’s fanciful example: if the number 4 were an invention, it would be new, but anyone could get it by putting 2 and 2 together. So being new is not the same as being non-obvious. Ways to show non-obviousness:</p>
+<ul>
+<li>Known parts that together give an <b>unexpected or hidden result</b>;</li>
+<li>A combination of known parts that meets a <b>long-felt but unfilled need</b> in the marketplace.</li>
+</ul>
+<p>Two more rules. The examiner often judges the invention’s <b>function</b>, not its construction. And since the 1952 Patent Act, it does not matter whether the invention came from a “flash of genius” or from laborious trial and error <span class="src">IP §1.7</span>.</p>
+
+<p>Watch the three hurdles applied to the textbook’s camera phone, then try a hypothetical case yourself.</p>
+<div class="stepper">
+  <div class="step"><h4>Camera phone, step 1: eligible?</h4><p>A camera phone is a physical device, a machine or manufacture, so it is patent-eligible subject matter.</p></div>
+  <div class="step"><h4>Step 2: novelty</h4><p>Cameras and phones each existed. The textbook does not discuss novelty here; assume no earlier device combined them, so no prior art discloses the combination.</p></div>
+  <div class="step"><h4>Step 3: utility</h4><p>It works, and plenty of people find it useful. An easy pass.</p></div>
+  <div class="step"><h4>Step 4: non-obviousness</h4><p>Both parts are well known, which raises the obviousness question. But the combination became more than the sum of its parts (an unexpected result) and met a large, previously unfilled need. The textbook says it satisfied non-obviousness on both grounds.</p></div>
+  <div class="step"><h4>Now a hypothetical</h4><p>Imagine an inventor’s new glue is shown at a public trade fair, with a full description of its formula, 18 months before she files. The glue really holds, and no one else had made it. Eligible: yes, a composition of matter. Utility: yes, it works.</p></div>
+  <div class="step try"><p class="try-prompt">Which hurdle does the glue fail, and why?</p><p><b>Novelty.</b> Her own public disclosure came more than 12 months before filing, so the glue was already prior art against her. Non-obviousness never needs to be decided: one failed hurdle is enough.</p></div>
+</div>
+<p class="src">IP §1.7</p>
+
+<div class="box example"><p><b>Running example.</b> The one-click patent shows what the obviousness fight looks like. Critics said that one click was an obvious, inevitable next step from existing click-to-buy procedures. The USPTO reexamined the patent and in 2007 upheld its validity and the bulk of its major claims <span class="src">IP §1.7</span>. Notice the function rule at work: the algorithms are simple, but the question is whether the function (buying without re-entering payment details) was obvious.</p></div>
+
+<div class="widget" id="w-check">
+  <div class="w-title">🕹️ Patentability checker</div>
+  <p class="w-hint">Pick an invention. Answer each step the way an examiner would: eligible subject matter first, then novelty, utility and non-obviousness. Each answer is checked against the analysis from the textbook. The walk stops at the first failed hurdle, because one failure is enough to refuse a patent.</p>
+  <div class="w-body"></div>
+</div>
+
+<div class="box warning"><p><b>Misconception:</b> “It has never been made before, so it is patentable.” That only covers novelty. Most rejections at the patent office are for obviousness, says retired Chief Judge Paul Michel, because with millions of existing patents and products it is hard to be truly non-obvious to a person of ordinary skill <span class="src">IP §1.7</span>.</p></div>
+
+<h2 id="types">Utility, Plant and Design Patents <span class="en">§1.8</span></h2>
+<p><b>Conclusion first:</b> everything so far describes the <b>utility patent</b>, the most common type. Plant patents and design patents keep novelty and non-obviousness but <b>swap out utility</b>: plants need distinctiveness, designs need ornamentality.</p>
+
+<table>
+<tr><th></th><th><span class="term" data-en="Utility patent">Utility patent</span></th><th><span class="term" data-en="Plant patent">Plant patent</span></th><th><span class="term" data-en="Design patent">Design patent</span></th></tr>
+<tr><td><b>Protects</b></td><td>Machines, manufactures, processes, compositions of matter</td><td>New varieties of cultivated, asexually reproduced plants</td><td>New, original ornamental designs for articles of manufacture</td></tr>
+<tr><td><b>Criteria</b></td><td>Novelty, <b>utility</b>, non-obviousness</td><td>Novelty, <b>distinctiveness</b>, non-obviousness</td><td>Novelty, <b>ornamentality</b>, non-obviousness</td></tr>
+<tr><td><b>Key limit</b></td><td>Must work and benefit someone</td><td>Must be cultivated, not found in the wild; need not be useful</td><td>Covers only the nonfunctional look; can be invalidated if the design has practical utility</td></tr>
+<tr><td><b>Example</b></td><td>Amazon’s one-click process</td><td>New flower varieties (the law was proposed by Luther Burbank)</td><td>The rounded-corner design of the iPhone (D593087, D618677)</td></tr>
+</table>
+<p class="src">IP §1.8</p>
+
+<h3>Utility patents</h3>
+<p>A utility patent stops others from making, using or selling the invention. Its term begins on the grant date and ends 20 years after the filing date, so the average effective life is 17 to 18 years <span class="src">IP §1.8</span>.</p>
+
+<h3>Plant patents</h3>
+<p>Created by the Patent Act of 1930, plant patents protect new varieties of plants that are reproduced through <span class="term" data-en="Asexual reproduction">asexual reproduction</span>: not from seed but by grafting, budding or cutting, mostly flowers. The plant must be distinctive in color, habit, soil, flavor, productivity, form or some other way. The U.S. was the first country to grant plant patents. Bioengineered crops used in agriculture are a different matter: they receive utility patents <span class="src">IP §1.8</span>.</p>
+
+<h3>Design patents</h3>
+<p>Design patents protect how an article <b>looks</b>, not how it works. Apple holds design patents on the iPhone’s rounded corners and, from 2005, on the look and feel of the iPad (D504889). They can be valuable: in August 2012 a jury awarded Apple $1 billion against Samsung for infringing Apple’s utility and design patents (the textbook notes the case was then on appeal) <span class="src">IP §1.8</span>.</p>
+
+<div class="box case">
+<p><b>Two media mistakes the textbook corrects.</b></p>
+<p>1. A 2012 New York Times headline claimed “Apple Now Owns the Page Turn.” But a design patent covers only a nonfunctional ornamental design. Apple owns one particular <i>look</i> of a page turn, not the page-turn function.</p>
+<p>2. A 2013 Forbes headline claimed Amazon had “patented the sale of second hand goods.” The writer had probably read only the <span class="term" data-en="Patent abstract">abstract</span>, which only summarizes the subject matter. The <span class="term" data-en="Claims">claims</span>, which define the rights, covered one specific method of running a second-hand digital market. Apple, ReDigi and others hold patents on their own different methods.</p>
+<p class="src">IP §1.8</p>
+</div>
+
+<div class="widget" id="w-sort">
+  <div class="w-title">🕹️ Which patent, if any?</div>
+  <p class="w-hint">Sort each item: utility patent, design patent, plant patent, or not patentable at all. Each choice is checked at once, with the reason. Watch for the traps: wild plants, bioengineered crops and functions dressed up as designs.</p>
+  <div class="w-body"></div>
+</div>
+
+<div class="box warning"><p><b>Misconception:</b> “A design patent on a feature means the company owns the feature.” A design patent covers only ornamental appearance. And for any patent, the abstract and the headline tell you nothing about the rights: only the claims do.</p></div>
+
+<h2 id="process">Applying for a Patent, and Why Claims Matter <span class="en">§1.9</span></h2>
+<p><b>Conclusion first:</b> the applicant chooses a patent type and filing status, often files a cheap <b>provisional</b> application first, then a full <b>nonprovisional</b> one with carefully drafted <b>claims</b>, and negotiates with an examiner until the claims are allowed or finally rejected. The claims decide what the patent is worth.</p>
+
+<div class="mermaid">flowchart TD
+  A["Choose type: utility, design or plant"] --> B["Choose status: large, small or micro entity"]
+  B --> C["Optional: provisional application<br>(holds a filing date for 1 year)"]
+  C --> D["Nonprovisional application<br>(specification + claims)"]
+  B --> D
+  D --> E["Examiner reviews and searches prior art"]
+  E --> F["First office action"]
+  F -->|"all claims allowed (rare)"| I["Pay issue fee: patent issues"]
+  F -->|"rejections or questions"| G["Applicant rebuts or amends claims<br>(no new matter)"]
+  G --> H{"Allowed or finally rejected?"}
+  H -->|"allowed"| I
+  H -->|"final rejection"| J["Cancel claims, file a continuation,<br>or appeal to the PTAB"]
+  I --> K["Utility patents: maintenance fees<br>at 3.5, 7.5 and 11.5 years"]
+</div>
+<p class="src">IP §1.9</p>
+
+<h3>Before filing: type, status, provisional or not</h3>
+<ul>
+<li><b>Filing status.</b> Small entities (universities, non-profits, small businesses with fewer than 500 employees that meet other criteria) get 50 percent off USPTO fees. Micro entities, created by the America Invents Act of 2011, get 75 percent off. The discounts do not apply to attorneys’ fees.</li>
+<li><b><span class="term" data-en="Provisional application">Provisional application</span>.</b> Only the <span class="term" data-en="Specification">specification</span> (the description of the invention) and any needed drawings. It is not examined and stays viable for one year. Official fees: $1,000 for large entities, $500 for small, $250 for micro. The later <span class="term" data-en="Nonprovisional application">nonprovisional application</span> gets the provisional’s earlier filing date, while the patent term is measured from the nonprovisional filing date.</li>
+<li><b>The catch.</b> The written description cannot be changed in the follow-on application, so all later claims must fit the original description, even though understanding of an invention usually grows over time.</li>
+</ul>
+<p>Why the filing date matters: the U.S. now uses a <span class="term" data-en="First inventor to file">first inventor to file</span> rule rather than “first to invent.” A provisional application works as a placeholder while the inventor searches prior art and drafts claims, which can help small inventors against large companies that file early and often <span class="src">IP §1.9</span>.</p>
+
+<h3>The claims</h3>
+<div class="box intuition"><p>Think of claims as the boundary lines on a land deed. The rest of the deed may describe the house in loving detail, but only the boundary lines say where a neighbor would be trespassing. Draw them too wide and they overlap land someone else already owns; draw them too tight and the neighbor can build right next to your house.</p></div>
+<p>Each claim is a stand-alone definition of what the patent covers, a sort of mini-patent. After a patent is granted, a claim is the <b>only</b> thing someone can be accused of infringing <span class="src">IP §1.9</span>.</p>
+<div class="compare">
+<div><h4>Too broad</h4><p>Commercially attractive, but the broader the claim, the more likely some prior art anticipates it or makes it obvious, so the USPTO may reject it or a court may later invalidate it.</p></div>
+<div><h4>Too narrow</h4><p>A <span class="term" data-en="Picture claim">picture claim</span> describes one literal version, such as “a programmable multifunction computer in the shape of a metal clamshell.” A competitor designs around it by using plastic. The patent may issue but be nearly worthless.</p></div>
+</div>
+<p>The solution: a competent drafter submits a dozen or more claims, moving from broad to narrow, so narrower claims survive if broader ones fall. The strongest claims capture a fundamental <b>function</b> of the invention <span class="src">IP §1.9</span>.</p>
+
+<div class="box example"><p><b>Running example.</b> The textbook holds up the one-click claims as a model. The algorithms behind one-click shopping are not complicated, yet the claims capture a profound function: a user should not have to type credit card and shipping details every time. Capturing that function is what won Amazon customers and money <span class="src">IP §1.9</span>.</p></div>
+
+<h3>Examination</h3>
+<div class="stepper">
+  <div class="step"><h4>Step 1: review and search</h4><p>Once the application is filed and fees are paid, a patent examiner checks the statutory requirements and searches patent and other databases to see whether the invention is truly new and non-obvious.</p></div>
+  <div class="step"><h4>Step 2: first office action</h4><p>The examiner sends a first <span class="term" data-en="Office action">office action</span> approving, rejecting or asking for more information about the claims. Allowance of all claims at this stage is rare.</p></div>
+  <div class="step"><h4>Step 3: response</h4><p>The applicant rebuts the rejections or amends the application, usually by revising claims. No amendment may introduce new matter: you cannot fix a wrong description of your compound after filing.</p></div>
+  <div class="step"><h4>Step 4: final rejection, if it comes</h4><p>From the second examination on, a rejection can be made final. The applicant then usually chooses one of three paths: cancel the rejected claims and let the allowed ones issue; file a <span class="term" data-en="Continuation application">continuation application</span> with new claims; or appeal to the Patent Trial and Appeal Board, within six months.</p></div>
+  <div class="step try"><p class="try-prompt">The claims are allowed. What must the owner pay, and when, to get and keep a utility patent?</p><p>First the issue fee; the USPTO then issues the patent. After that, <span class="term" data-en="Maintenance fee">maintenance fees</span> are due 3 years and 6 months, 7 years and 6 months, and 11 years and 6 months after the grant. The textbook also states that plant and design patents pay maintenance fees; check current USPTO rules.</p></div>
+</div>
+<p class="src">IP §1.9</p>
+
+<div class="box warning"><p><b>Misconception:</b> “Once I file, I can keep improving the description as I learn more.” No amendment may introduce new matter, and a nonprovisional application cannot change the description in the provisional it relies on. What you file is what you are held to.</p></div>
+
+<h2 id="check">Check Yourself</h2>
+<p>Mostly scenarios, like the exam. Two are short written answers: write yours before revealing the model answer, then tick the points you made.</p>
+<div class="quiz" data-set="1"></div>
+
+<h2 id="cards">Flashcards</h2>
+<div class="flashcards"></div>
+
+<div class="box recap"><p>A patent is a bargain: a right to exclude others for up to 20 years, in one country, in exchange for disclosing the invention. The U.S. built its system for ordinary people, with low fees, simple procedures, published patents, expert examination, no working requirements and a market in patent rights, and the textbook credits it with an explosion of invention. To decide whether something can be patented, ask first whether it is a machine, manufacture, process or composition of matter rather than an idea, law of nature or natural phenomenon (software after <i>Alice</i> needs more than an old activity on a computer; isolated natural genes are out). Then test novelty (no enabling prior art, file within 12 months of your own disclosure), utility (it works) and non-obviousness (the highest hurdle). Plant patents swap utility for distinctiveness, design patents swap it for ornamentality, and design patents cover only looks. Finally, whatever the headline or abstract says, a patent covers exactly what its claims say, which is why drafting them from broad to narrow is the heart of the application, as Amazon’s one-click claims show.</p></div>
+
+<div class="box exam"><p><b>Questions an examiner might ask.</b> Why does the patent system require disclosure? Name three ways the early U.S. system differed from Britain’s and the effect of each. Why was the algorithm in Benson unpatentable but the rubber-curing program in Diehr patentable? What did the Supreme Court decide about isolated genes and cDNA? Why is non-obviousness the hardest hurdle? How do plant and design patents differ from utility patents? Why should you read the claims, not the abstract?</p></div>
+
+</article>
+<script>
+UI.ready(function () {
+
+  /* ---------- widget: patentability checker ---------- */
+  (function () {
+    var body = UI.$('#w-check .w-body');
+    if (!body) return;
+    var STEPS = [
+      { key: 'elig', title: 'Step 1. Eligible subject matter: is this a machine, manufacture, process or composition of matter, rather than an idea, law of nature, natural phenomenon or abstract idea?',
+        opts: [['product', 'Yes: a product (machine, manufacture or composition of matter)'], ['process', 'Yes: a process (a method)'], ['no', 'No: an idea, law of nature, natural phenomenon or abstract idea']],
+        fail: 'no', failText: 'Not patent-eligible subject matter. The analysis stops here: the three criteria are never reached.' },
+      { key: 'novelty', title: 'Step 2. Novelty: is it new, with no enabling prior art and no public disclosure by the inventor more than 12 months before filing?',
+        opts: [['yes', 'Yes, it is new'], ['no', 'No, it is anticipated']],
+        fail: 'no', failText: 'Fails novelty: the invention is anticipated. Utility and non-obviousness do not need to be decided.' },
+      { key: 'utility', title: 'Step 3. Utility: does it actually work and give someone some benefit?',
+        opts: [['yes', 'Yes, it works and benefits someone'], ['no', 'No, it does not work as claimed']],
+        fail: 'no', failText: 'Fails utility. Non-obviousness does not need to be decided.' },
+      { key: 'nonobv', title: 'Step 4. Non-obviousness: would it have been non-obvious to a person with ordinary skill in the field?',
+        opts: [['yes', 'Yes, it is non-obvious'], ['no', 'No, it is obvious']],
+        fail: 'no', failText: 'Fails non-obviousness, the highest hurdle.' }
+    ];
+    var CASES = [
+      { title: 'Amazon’s one-click shopping (running example)', src: 'IP §1.6, §1.7, §1.9',
+        facts: 'A system that lets a customer buy an item with a single mouse click, using payment details entered earlier. Granted in 1999; critics called it obvious; reexamined and largely upheld in 2007.',
+        a: { elig: ['process', 'It is a method of buying online, a process. It was granted in 1999, when State Street Bank (1998) allowed software-enabled business methods. The textbook does not say how it would fare under Alice.'],
+             novelty: ['yes', 'The textbook says Amazon may have been the first company to use the process, and the patent survived reexamination.'],
+             utility: ['yes', 'It plainly works and helps customers; utility is the easiest hurdle.'],
+             nonobv: ['yes', 'Critics said it was an obvious step from existing click-to-buy procedures, but the USPTO reexamined it and in 2007 upheld its validity and the bulk of its major claims.'] } },
+      { title: 'Samuel Morse’s telegraph', src: 'IP §1.6',
+        facts: 'A telegraph that uses electromagnetism to send messages rapidly over great distances, patented by Morse in 1840 (patent no. 1647).',
+        a: { elig: ['product', 'A telegraph is a machine. It uses a natural phenomenon (electromagnetism), but the device itself is a practical application, which is exactly what can be patented.'],
+             novelty: ['yes', 'The textbook reports that Morse received the patent, so the office treated it as new.'],
+             utility: ['yes', 'It communicated rapidly over great distances.'],
+             nonobv: ['yes', 'The patent was granted, so the criteria were treated as met. (The textbook does not discuss the obviousness analysis in detail.)'] } },
+      { title: 'A patent on electromagnetism for communication', src: 'IP §1.6',
+        facts: 'Imagine someone applies for a patent on every possible use of electromagnetism to communicate, without describing any particular device.',
+        a: { elig: ['no', 'Electromagnetism is a natural phenomenon. The textbook uses exactly this comparison: in Benson, the Court said patenting a bare algorithm would be like giving Morse a patent on all uses of electromagnetism in communication.'] } },
+      { title: 'Escrow “through a computer” (Alice v. CLS Bank)', src: 'IP §1.6',
+        facts: 'The patent in Alice v. CLS Bank (2014): holding funds in escrow until a transaction is completed, done through a computer.',
+        a: { elig: ['no', 'The Supreme Court held that taking an activity people have done for centuries and merely doing it through a computer does not turn an age-old activity into a patentable invention.'] } },
+      { title: 'An isolated natural gene (Myriad)', src: 'IP §1.6',
+        facts: 'The naturally occurring BRCA1 and BRCA2 gene segments, isolated from the body, as patented by Myriad Genetics.',
+        a: { elig: ['no', 'In 2013 the Supreme Court ruled unanimously that a naturally occurring DNA segment is a product of nature and cannot be patented merely because it has been isolated. (Synthetic cDNA, not found in nature, could still be eligible.)'] } },
+      { title: 'Wheels on an office chair', src: 'IP §1.7',
+        facts: 'Imagine the first wheeled office cart already exists. Someone now applies for a patent on putting the same kind of wheels on an office chair. Assume no one has made such a chair before.',
+        a: { elig: ['product', 'A chair is a manufacture, a physical product.'],
+             novelty: ['yes', 'On these facts no one has made or described the chair, so it is new. The textbook’s point is about the next step.'],
+             utility: ['yes', 'A chair that rolls works and is useful.'],
+             nonobv: ['no', 'Combining two widely known elements, wheels and a chair, would be obvious to anyone skilled in office furniture design. New, but obvious, like the number 4 made from 2 and 2.'] } },
+      { title: 'The camera phone', src: 'IP §1.7',
+        facts: 'A phone with a built-in camera, made from well-known components, as in the textbook’s example.',
+        a: { elig: ['product', 'A physical device: a machine or manufacture.'],
+             novelty: ['yes', 'The textbook does not discuss novelty here; assume no earlier device combined them.'],
+             utility: ['yes', 'It works, and millions take photos with it every day.'],
+             nonobv: ['yes', 'Although built from known parts, the combination became more than the sum of its parts (an unexpected result) and met a large, previously unfilled need, so the textbook says it satisfied non-obviousness.'] } },
+      { title: 'A “miracle” tonic that does nothing', src: 'IP §1.7',
+        facts: 'Imagine a new liquid sold as a cure for colds. Tests show it has no effect, although some customers say they feel better.',
+        a: { elig: ['product', 'A new liquid mixture is a composition of matter, which is eligible subject matter.'],
+             novelty: ['yes', 'Assume nobody has made this recipe before.'],
+             utility: ['no', 'Products that do not work in any meaningful way fail utility. The textbook quotes Miller and Davis: an inventor cannot get a patent on an ineffective drug just because gullible patients believe in it.'] } },
+      { title: 'A smartwatch shown on a crowdfunding site', src: 'IP §1.7',
+        facts: 'Imagine an inventor fully describes her new smartwatch on a crowdfunding site, then files a patent application 14 months later. Nobody else had disclosed it.',
+        a: { elig: ['product', 'A watch is a machine or manufacture.'],
+             novelty: ['no', 'Her own public disclosure came more than 12 months before filing, so the watch is prior art against her own application. The textbook advises filing no later than a year after such a disclosure.'] } },
+      { title: 'A hair regrowth method that is proven to work', src: 'IP §1.7',
+        facts: 'An inventor proves that his method regrows hair on a bald scalp. Earlier applications had claimed hair regrowth, but none described anything that worked.',
+        a: { elig: ['process', 'A method of treatment is a process.'],
+             novelty: ['yes', 'Prior art must be enabling. The earlier applications described nothing that worked, so the textbook says they could not block his application under the novelty bar.'],
+             utility: ['yes', 'The USPTO had rejected such methods as impossible, but once he proved it worked, the examiners withdrew the rejection.'],
+             nonobv: ['yes', 'The textbook reports that patents for such products have issued ever since, so treat it as passing. (It does not discuss obviousness for this case.)'] } }
+    ];
+
+    var sel = UI.el('select', { 'aria-label': 'Choose an invention' });
+    CASES.forEach(function (c, i) { sel.appendChild(UI.el('option', { value: String(i), text: c.title })); });
+    var restart = UI.el('button', { class: 'btn small', type: 'button' }, 'Start over');
+    body.appendChild(UI.el('div', { class: 'row' }, UI.el('label', null, 'Invention: '), sel, restart));
+    var factsBox = UI.el('div', { class: 'out' });
+    var stage = UI.el('div');
+    var summary = UI.el('div', { class: 'out' });
+    body.appendChild(factsBox); body.appendChild(stage); body.appendChild(summary);
+
+    var cur, stepIdx, log;
+
+    function labelOf(step, val) {
+      for (var i = 0; i < step.opts.length; i++) if (step.opts[i][0] === val) return step.opts[i][1];
+      return val;
+    }
+
+    function start() {
+      cur = CASES[parseInt(sel.value, 10) || 0];
+      stepIdx = 0; log = [];
+      factsBox.innerHTML = '';
+      factsBox.appendChild(UI.el('p', null, UI.el('b', { text: 'The facts. ' }), cur.facts));
+      factsBox.appendChild(UI.el('p', { class: 'src', text: cur.src }));
+      summary.style.display = 'none';
+      summary.innerHTML = '';
+      showStep();
+    }
+
+    function showStep() {
+      stage.innerHTML = '';
+      var step = STEPS[stepIdx];
+      var ans = cur.a[step.key];
+      if (!ans) { finish(); return; }
+      var box = UI.el('div', { class: 'out' });
+      box.appendChild(UI.el('p', null, UI.el('b', { text: step.title })));
+      var opts = UI.el('div', { class: 'pc-opts' });
+      var fb = UI.el('div');
+      var buttons = [];
+      step.opts.forEach(function (o) {
+        var b = UI.el('button', { class: 'btn', type: 'button', onclick: function () {
+          if (opts.getAttribute('data-done')) return;
+          opts.setAttribute('data-done', '1');
+          var ok = o[0] === ans[0];
+          var sameSide = (step.key === 'elig' && o[0] !== 'no' && ans[0] !== 'no');
+          b.className = 'btn ' + (ok ? 'picked-ok' : 'picked-no');
+          buttons.forEach(function (bb, j) { if (step.opts[j][0] === ans[0] && bb !== b) bb.className = 'btn is-answer'; });
+          log.push({ step: step, picked: o[0], right: ans[0], ok: ok });
+          var verdictLine;
+          if (ok) verdictLine = UI.el('p', { class: 'fb-ok', text: 'You match the analysis.' });
+          else if (sameSide) verdictLine = UI.el('p', { class: 'fb-no', text: 'Close: it is eligible, but the analysis puts it in the other group (' + labelOf(step, ans[0]) + ').' });
+          else verdictLine = UI.el('p', { class: 'fb-no', text: 'The analysis says: ' + labelOf(step, ans[0]) + '.' });
+          fb.appendChild(verdictLine);
+          fb.appendChild(UI.el('p', { text: ans[1] }));
+          if (ans[0] === step.fail) {
+            fb.appendChild(UI.el('p', null, UI.el('b', { text: step.failText })));
+            fb.appendChild(UI.el('button', { class: 'btn primary', type: 'button', onclick: finish }, 'See the verdict'));
+          } else if (stepIdx < STEPS.length - 1) {
+            fb.appendChild(UI.el('button', { class: 'btn primary', type: 'button', onclick: function () { stepIdx++; showStep(); } }, 'Next step'));
+          } else {
+            fb.appendChild(UI.el('button', { class: 'btn primary', type: 'button', onclick: finish }, 'See the verdict'));
+          }
+        } }, o[1]);
+        buttons.push(b);
+        opts.appendChild(b);
+      });
+      box.appendChild(opts);
+      box.appendChild(fb);
+      stage.appendChild(box);
+    }
+
+    function finish() {
+      stage.innerHTML = '';
+      var failed = null;
+      log.forEach(function (e) { if (!failed && e.right === e.step.fail) failed = e; });
+      var rows = log.map(function (e) {
+        var res = e.right === e.step.fail ? '✗ fails' : '✓ passes';
+        return [e.step.title.split(':')[0], labelOf(e.step, e.picked), labelOf(e.step, e.right), res];
+      });
+      STEPS.forEach(function (s, i) { if (i >= log.length) rows.push([s.title.split(':')[0], '', '', 'not reached']); });
+      summary.innerHTML = '';
+      summary.style.display = '';
+      var verdict;
+      if (failed) verdict = 'Verdict: no patent. It fails at ' + failed.step.title.split(':')[0].replace(/^Step \d+\. /, '').toLowerCase() + ', and one failed requirement is enough.';
+      else verdict = 'Verdict: it clears eligibility and all three hurdles, so on these facts it meets the requirements for a utility patent.';
+      summary.appendChild(UI.el('p', null, UI.el('b', { text: verdict })));
+      var tdiv = UI.el('div'); summary.appendChild(tdiv);
+      UI.table(tdiv, ['Step', 'Your answer', 'The analysis', 'Result'], rows);
+      var hits = log.filter(function (e) { return e.ok; }).length;
+      summary.appendChild(UI.el('p', { text: 'You matched the analysis on ' + hits + ' of ' + log.length + ' step' + (log.length === 1 ? '' : 's') + '. Pick another invention to keep practising; try to explain each answer before you click.' }));
+    }
+
+    sel.addEventListener('change', start);
+    restart.addEventListener('click', start);
+    start();
+  })();
+
+  /* ---------- widget: patent type sorter ---------- */
+  (function () {
+    var body = UI.$('#w-sort .w-body');
+    if (!body) return;
+    var KINDS = [['utility', 'Utility'], ['design', 'Design'], ['plant', 'Plant'], ['none', 'Not patentable']];
+    var ITEMS = [
+      { t: 'A new type of robotic welder', k: 'utility', why: 'A machine: one of the four categories covered by utility patents. (Textbook example.)' },
+      { t: 'The rounded-corner look of a smartphone', k: 'design', why: 'An ornamental design for an article of manufacture, like Apple’s iPhone design patents D593087 and D618677.' },
+      { t: 'Imagine: a gardener’s new rose variety, cultivated and reproduced by grafting', k: 'plant', why: 'A new, distinct variety of a cultivated plant reproduced asexually (grafting, budding or cutting) is what plant patents protect.' },
+      { t: 'Imagine: an unusual orchid a hiker found growing wild in a forest', k: 'none', why: 'Plants must be cultivated rather than found in the wild to get a plant patent. A plant found in nature is not an invention.' },
+      { t: 'A bioengineered crop plant for farmers', k: 'utility', why: 'The textbook says bioengineered plants used in agriculture receive utility patents, which differ from plant patents.' },
+      { t: 'A new chemical “superglue”', k: 'utility', why: 'A composition of matter, covered by utility patents. (Textbook example.)' },
+      { t: 'The particular ornamental look of a page-turn animation in an e-reader app', k: 'design', why: 'This is what Apple’s design patent actually covers: the look of the way the page turns, not the function.' },
+      { t: 'The law of nature E = mc²', k: 'none', why: 'Laws of nature cannot be patented by anyone.' },
+      { t: 'A method of paying for purchases directly from a smartphone', k: 'utility', why: 'A process (method), the fourth category covered by utility patents. (Textbook example.) It still has to clear the other tests.' },
+      { t: 'A natural human gene segment, simply isolated from the body', k: 'none', why: 'In 2013 the Supreme Court held that a naturally occurring DNA segment is a product of nature and cannot be patented merely because it has been isolated.' },
+      { t: 'The look and feel of a tablet computer’s design', k: 'design', why: 'Apple’s 2005 design patent D504889 covered the look and feel of the iPad.' },
+      { t: 'An artificial knee made of titanium', k: 'utility', why: 'A manufacture, covered by utility patents. (Textbook example.)' }
+    ];
+    var score = UI.el('p');
+    var reset = UI.el('button', { class: 'btn small', type: 'button' }, 'Reset');
+    body.appendChild(UI.el('div', { class: 'row' }, score, reset));
+    var list = UI.el('div');
+    body.appendChild(list);
+    var answered, correct;
+
+    function updateScore() {
+      score.textContent = 'Sorted ' + answered + ' of ' + ITEMS.length + '; correct on first try: ' + correct + '.';
+    }
+    function build() {
+      answered = 0; correct = 0;
+      list.innerHTML = '';
+      ITEMS.forEach(function (it) {
+        var row = UI.el('div', { class: 'sort-row' });
+        row.appendChild(UI.el('div', null, UI.el('b', { text: it.t })));
+        var btns = UI.el('div', { class: 'row' });
+        var fb = UI.el('div');
+        var done = false;
+        KINDS.forEach(function (k) {
+          var b = UI.el('button', { class: 'btn small', type: 'button', onclick: function () {
+            UI.$$('button', btns).forEach(function (x) { x.className = 'btn small'; });
+            var ok = k[0] === it.k;
+            b.className = 'btn small ' + (ok ? 'picked-ok' : 'picked-no');
+            if (!done) { done = true; answered++; if (ok) correct++; updateScore(); }
+            fb.innerHTML = '';
+            var label = KINDS.filter(function (x) { return x[0] === it.k; })[0][1];
+            fb.appendChild(UI.el('p', null,
+              UI.el('span', { class: ok ? 'fb-ok' : 'fb-no', text: ok ? 'Right. ' : 'Not quite: ' + label + (it.k === 'none' ? '. ' : ' patent. ') }),
+              it.why));
+          } }, k[1]);
+          btns.appendChild(b);
+        });
+        row.appendChild(btns);
+        row.appendChild(fb);
+        list.appendChild(row);
+      });
+      updateScore();
+    }
+    reset.addEventListener('click', build);
+    build();
+  })();
+
+});
+</script>
+</body>
+</html>

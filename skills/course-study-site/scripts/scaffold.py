@@ -273,6 +273,8 @@ def copy_runtime(site: Path, force: bool, backup: Path | None = None, chat: bool
             shutil.copy2(dst, keep)
         dst.parent.mkdir(parents=True, exist_ok=True)
         shutil.copy2(src, dst)
+        if dst.suffix == ".command":  # macOS runs a double-clicked .command only if it is executable
+            dst.chmod(dst.stat().st_mode | 0o111)
         changed.append(rel)
     return changed
 

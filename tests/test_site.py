@@ -94,6 +94,22 @@ class ScaffoldAndValidator(unittest.TestCase):
         self.assertIn('prereq "nope"', r.stdout)
         self.assertIn("have no src", r.stdout)
 
+    def test_validator_checks_bloom_and_needs(self):
+        site = build(self.tmp, example_spec(), "bloom")
+        data = ("COURSE.register({ id: 'w01', objectives: [ { id: 'o1', text: 't' },"
+                " { id: 'o2', text: 'u', needs: ['o1', 'w02.o7', 'zz'] } ],"
+                " quiz: [ { q: 'x', obj: 'o1', bloom: 'memorize', src: 's', options: ['a', 'b'], answer: 0 },"
+                " { q: 'y', obj: 'o1', bloom: 'remember', src: 's', options: ['a', 'b'], answer: 1 },"
+                " { q: 'z', obj: 'o2', bloom: 'remember', src: 's', options: ['a', 'b'], answer: 0 },"
+                " { q: 'w', obj: 'o2', bloom: 'understand', src: 's', options: ['a', 'b'], answer: 1 } ] });")
+        (site / "data" / "w01.js").write_text(data, encoding="utf-8")
+        r = run(NODE, str(site / "tools" / "validate.js"), check=False)
+        self.assertIn("memorize", r.stdout)
+        self.assertIn("w02.o7", r.stdout)
+        self.assertIn('w01.zz', r.stdout)
+        self.assertNotIn('"o1" is not', r.stdout)
+        self.assertIn("apply", r.stdout)
+
     def test_rtl_and_content_language(self):
         spec = dict(example_spec(), id="ar", lang="ar", contentLang="en")
         site = build(self.tmp, spec, "ar")
@@ -177,18 +193,40 @@ class ScaffoldAndValidator(unittest.TestCase):
         self.assertIn("`../site/modules/*.html`", text)
         self.assertNotIn(str(self.tmp), text)
 
+    def test_mac_launchers_run(self):
+        # macOS runs a double-clicked .command only if it has LF line ends and the executable bit
+        cmds = sorted(REPO.glob("skills/**/*.command")) + sorted(REPO.glob("demo/**/*.command"))
+        self.assertTrue(cmds)
+        for p in cmds:
+            data = p.read_bytes()
+            self.assertTrue(data.startswith(b"#!/bin/sh\n"), p)
+            self.assertNotIn(b"\r", data, p)
+        if shutil.which("git") and (REPO / ".git").exists():
+            listed = run("git", "ls-files", "-s", "--", "*.command", cwd=REPO).stdout.splitlines()
+            self.assertTrue(listed)
+            for line in listed:
+                self.assertTrue(line.startswith("100755"), line)
+        site = build(self.tmp, example_spec(), "macx")
+        if os.name != "nt":
+            for p in site.glob("*.command"):
+                self.assertTrue(os.access(p, os.X_OK), p)
+
     def test_demo_uses_current_runtime(self):
         # After changing template/, refresh the demo: scaffold.py upgrade demo/statistics/site
         demo = REPO / "demo" / "statistics" / "site"
         if not demo.exists():
             self.skipTest("no demo")
         tpl = SKILL / "template"
-        for rel in ("assets/app.js", "assets/chat.js", "assets/style.css", "assets/chat.css",
-                    "tools/validate.js", "tools/chat_server.py", "tools/check_sources.py", "tools/course_search.py"):
-            self.assertEqual((tpl / rel).read_bytes(), (demo / rel).read_bytes(), rel)
-        if NODE:
-            r = run(NODE, str(demo / "tools" / "validate.js"), check=False)
-            self.assertIn("0 error(s), 0 warning(s)", r.stdout)
+        for full in (demo, REPO / "demo" / "intellectual-property" / "site"):
+            if not full.exists():
+                continue
+            for rel in ("assets/app.js", "assets/chat.js", "assets/style.css", "assets/chat.css",
+                        "tools/validate.js", "tools/chat_server.py", "tools/check_sources.py", "tools/course_search.py"):
+                self.assertEqual((tpl / rel).read_bytes(), (full / rel).read_bytes(), str(full) + " " + rel)
+            if NODE:
+                r = run(NODE, str(full / "tools" / "validate.js"), check=False)
+                self.assertIn("0 error(s), 0 warning(s)", r.stdout, str(full))
+                self.assertNotIn("AUTHOR", r.stdout, str(full))
         lite = REPO / "demo" / "statistics-lite" / "site"
         if lite.exists():
             for rel in ("assets/app.js", "assets/style.css", "tools/validate.js", "tools/check_sources.py"):
@@ -459,6 +497,13 @@ class ChatOpenAICompatible(unittest.TestCase):
         roles = [m["role"] for m in FakeOpenAI.seen[-1]["body"]["messages"]]
         self.assertEqual(roles, ["system", "user", "assistant", "user"])
         self.assertEqual(FakeOpenAI.seen[-1]["body"]["messages"][2]["content"], "Hello world")
+
+    def test_guide_me_mode_adds_tutor_note(self):
+        FakeOpenAI.seen.clear()
+        self.call("POST", "/api/chat", {"question": "Why did the Estates-General meet?", "context": "", "mode": "socratic"})
+        self.assertIn("Tutor mode: guide, do not tell", FakeOpenAI.seen[-1]["body"]["messages"][-1]["content"])
+        self.call("POST", "/api/chat", {"question": "Why did the Estates-General meet?", "context": "", "mode": "answer"})
+        self.assertNotIn("Tutor mode", FakeOpenAI.seen[-1]["body"]["messages"][-1]["content"])
 
     def test_redirect_is_not_followed_with_the_key(self):
         FakeOpenAI.seen.clear()

@@ -102,7 +102,7 @@
   }
 
   /* ---------- UI ---------- */
-  var panel, list, input, sendBtn, statusEl, modelSel, pageChk, quoteBox, quote = '';
+  var panel, list, input, sendBtn, statusEl, modelSel, pageChk, guideChk, quoteBox, quote = '';
 
   function build() {
     var fab = el('button', { class: 'chat-fab', title: T('問 {ai}（Ctrl+/）', 'Ask {ai} (Ctrl+/)', { ai: AI }), onclick: toggle }, [T('💬 問 {ai}', '💬 Ask {ai}', { ai: AI })]);
@@ -115,6 +115,10 @@
     pageChk = el('input', { type: 'checkbox', id: 'chatPage' });
     pageChk.checked = state.withPage !== false;
     pageChk.addEventListener('change', function () { state.withPage = pageChk.checked; save(); });
+    // Socratic mode: the tutor leads with questions and hints instead of handing over the answer.
+    guideChk = el('input', { type: 'checkbox', id: 'chatGuide' });
+    guideChk.checked = !!state.guide;
+    guideChk.addEventListener('change', function () { state.guide = guideChk.checked; save(); });
     list = el('div', { class: 'chat-list', 'aria-live': 'polite' });
     statusEl = el('div', { class: 'chat-status' });
     quoteBox = el('div', { class: 'chat-quote', hidden: '' });
@@ -134,7 +138,10 @@
         quoteBox,
         input,
         el('div', { class: 'chat-row' }, [
-          el('label', { for: 'chatPage' }, [pageChk, T(' 附上目前這一節的內容', ' Include the section I am reading')]),
+          el('div', { class: 'chat-opts' }, [
+            el('label', { for: 'chatPage' }, [pageChk, T(' 附上目前這一節的內容', ' Include the section I am reading')]),
+            el('label', { for: 'chatGuide', title: T('用提問和提示一步步引導你自己想出來，不直接給答案', 'Leads you with questions and hints so you work it out yourself, instead of giving the answer') }, [guideChk, T(' 引導我想（不直接給答案）', ' Guide me with questions (no direct answers)')])
+          ]),
           sendBtn
         ])
       ])
@@ -248,7 +255,7 @@
     fetch(root + 'api/chat', {
       method: 'POST', signal: controller.signal,
       headers: { 'Content-Type': 'application/json', 'X-Study-Chat': '1' },
-      body: JSON.stringify({ question: q, context: ctx, session: state.session, model: modelSel.value, lang: LANG_TAG })
+      body: JSON.stringify({ question: q, context: ctx, session: state.session, model: modelSel.value, lang: LANG_TAG, mode: guideChk.checked ? 'socratic' : 'answer' })
     }).then(function (res) {
       if (!res.ok) return res.json().then(function (j) { throw new Error(j.error || ('HTTP ' + res.status)); });
       var reader = res.body.getReader(), dec = new TextDecoder(), buf = '', errMsg = null;
