@@ -51,7 +51,10 @@ pilot module for your feedback, then writes the rest and checks every page.
 [`demo/statistics/`](demo/statistics/) is a complete site built with this skill from chapters 1 to 3
 of the free OpenStax textbook *Statistics* (CC BY 4.0): 3 chapters with 11 interactive widgets,
 44 quiz questions, 71 flashcards and a glossary, each fact-checked against the book by a
-separate agent (reports in `site/_notes/verify/`). Clone the repository and open
+separate agent (reports in `site/_notes/verify/`).
+
+**Try it online: https://alston001.github.io/course-study-site/** (the "ask Claude" panel needs the
+local server, so it is off there). To run it locally, clone the repository and open
 `demo/statistics/site/index.html`; for math and diagrams, run once:
 
 ```sh
@@ -124,7 +127,7 @@ MIT. See [LICENSE](LICENSE). The demo's course content is adapted from OpenStax 
 - 可選的「問 Claude」側欄：用你自己登入的 Claude Code，唯讀地查你的課程資料回答問題。
 - 安裝：`npx skills add alston001/course-study-site -g -a claude-code --copy`，或把 `skills/course-study-site/` 複製到 `~/.claude/skills/`。不會加入任何 hook。
 - 費用：Claude Code 會用掉你方案的額度（做整門課用量不小）；Python、Node.js、KaTeX、Mermaid、Tailscale 個人版都免費。
-- 示範網站：`demo/statistics/` 是用這個技能從 OpenStax 免費教科書 *Statistics*（CC BY 4.0）前三章做出的完整網站，每章都經另一個 agent 對照課本查核。
+- 示範網站：`demo/statistics/` 是用這個技能從 OpenStax 免費教科書 *Statistics*（CC BY 4.0）前三章做出的完整網站，每章都經另一個 agent 對照課本查核。線上試用：https://alston001.github.io/course-study-site/ （線上版沒有「問 Claude」側欄）。
 - 目前不支援純影片課程（有逐字稿或字幕檔就可以）。
 - 不會替你寫要交的作業答案。
 - 內容是 AI 寫的，每頁都會註明；重要的內容請對照出處。學習進度可以在複習頁匯出成檔案備份；技能更新後用 `scaffold.py upgrade` 更新舊網站，不會動到你的內容。
