@@ -99,7 +99,8 @@ UI.ready(function () {
 </script>
 ```
 Widgets must compute the real thing on small data, never just decorate. Keep each self-contained
-and make sure it cannot throw (test the logic with node if unsure).
+and make sure it cannot throw (test the logic with node if you have it; otherwise trace one input
+by hand). Lite mode has no widgets.
 
 ### `UI` helpers
 | Call | Draws / does |

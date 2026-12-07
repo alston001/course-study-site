@@ -70,7 +70,7 @@ Pick a representative module and write it fully: page per `references/page-recip
 recipe for the course's field) and `references/components.md`, data per
 `references/quiz-and-cards.md` (objectives, `src` on every question and card, a rubric on open
 questions). In lite mode, leave out widgets: use worked examples, tables and diagrams instead. You can write it yourself or give it to one agent (pilot variant of the brief in
-`references/parallel-build.md`). Run `node tools/validate.js`, then have a separate agent verify the
+`references/parallel-build.md`). Run `node tools/validate.js` (no Node: the verifier does its checks), then have a separate agent verify the
 facts with the verifier brief there and fix what it finds. Open the page yourself, then ask the
 learner to look at it. Adjust depth, tone and style rules before writing the rest; this is far cheaper than
 fixing fifteen pages later. Record the decisions in `_notes/brief.md`.

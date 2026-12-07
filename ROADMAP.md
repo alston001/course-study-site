@@ -16,7 +16,6 @@ welcome as issues.
   three times the video's length.
 - **A second demo in a non-STEM field.** For example OpenStax *Introduction to Intellectual
   Property*, which is CC BY.
-- **A first tagged release** (v0.1.0; README screenshots are done).
 
 ## Decided against
 - **A separate Gemini CLI (now Antigravity CLI) connector.** Google replaced Gemini CLI with
@@ -29,6 +28,10 @@ welcome as issues.
   and keeps the site on the learner's computer.
 
 ## Done recently
+- **v0.1.0 released** (2026-12-07), with README screenshots.
+- **Lite mode trial.** A one-chapter lite site was built end to end by an agent with no Python or
+  Node, then checked by a separate verifier: 0 validator errors, one factual slip caught and the
+  guide gaps it found fixed.
 - **Lite mode and no required installs.** `"mode": "lite"` keeps pages, quizzes, flashcards,
   glossary, review page, course map, math and diagrams, and drops widgets and the chat panel, so
   the site needs only a browser. Building no longer requires Python or Node.js: Claude does the
@@ -50,7 +53,7 @@ welcome as issues.
 
 ## 中文摘要
 - **已完成**：聊天框支援其他 AI。任何 OpenAI 相容 API（OpenAI、Gemini、OpenRouter、Groq）和免費的本機模型（Ollama、LM Studio），由伺服器搜尋教材、挑出相關段落一起送出；API key 放在環境變數。
-- **已完成**：精簡模式（保留章節頁、測驗、閃卡、詞彙表、複習頁、課程地圖、數學與流程圖，拿掉互動元件和聊天側欄，只需瀏覽器）；建站不再必須裝 Python 或 Node.js。
+- **已完成**：v0.1.0 已發布；精簡模式實測（不用 Python 和 Node 從頭建好一章，查核通過）；精簡模式（保留章節頁、測驗、閃卡、詞彙表、複習頁、課程地圖、數學與流程圖，拿掉互動元件和聊天側欄，只需瀏覽器）；建站不再必須裝 Python 或 Node.js。
 - **待決定**：三個教學點子（引導式提問的 tutor、各觀念錯誤紀錄、學習地圖與認知層次），要先在真實課程試用。
-- **之後再說**：純影片課程、非 STEM 的第二個示範站、第一個正式版本（README 截圖已完成）。
+- **之後再說**：純影片課程、非 STEM 的第二個示範站。
 - **決定不做**：另做 Gemini CLI（已改名 Antigravity CLI，免費登入失效、需付費金鑰）的連接，改用 OpenAI 相容模式接 Gemini；把驗證工具改寫成 Python（檢查頁面裡的 JavaScript 還是需要 Node）；會上傳教材或安裝全域 hook 的套件。

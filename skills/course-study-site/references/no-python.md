@@ -1,7 +1,7 @@
 # Building without Python (and without Node.js)
 
 Python and Node.js are optional. Learners often have neither, and many people who run Claude Code
-do not either. Check once, at the start:
+do not either. Check once, at the start (skip the check if you already know):
 
 ```sh
 python3 --version || python --version     # scaffold.py, check_sources.py, chat server
@@ -44,7 +44,7 @@ Paths below: `TPL` is this skill's `template/` folder, `SITE` is the site folder
    item is on its own line, indented 2 spaces per level, and non-ASCII text is written as is (not
    `\u` escapes). The file ends with a newline after the `;`.
 
-   Keep only these spec keys, in the spec's own order (they are a filter, not a sort order): `id title title_alt lang contentLang langLabel theme
+   Keep only these spec keys, in exactly this order (whatever order the spec uses): `id title title_alt lang contentLang langLabel theme
    moduleWord moduleLabel modules extras extrasHeading extrasHeading_alt extraData dataNames
    afterLast roadmap mirror shuffleQuiz chat sources style strings aiNotice mode`. Then add the
    defaults when missing: `moduleWord` = `"Module"` (or `"單元"` for Traditional Chinese), `chat` =
@@ -77,6 +77,14 @@ Paths below: `TPL` is this skill's `template/` folder, `SITE` is the site folder
      `<article id="page" lang="CONTENT_LANG"` (and `dir="rtl"` or `dir="ltr"` as needed).
    - Template folder: `TPL/pages/zh/` for Traditional Chinese, `TPL/pages/en/` for every other
      language.
+   - **Mode markers** in `index.html` and `module.html`: a part between a line `<!--full-->` and a
+     line `<!--/full-->` is for full mode only, and a part between a line `<!--lite` and a line
+     `-->` is its lite-mode replacement. Full mode: drop the `<!--lite ... -->` parts and the marker
+     lines, keep what is inside `<!--full-->`. Lite mode: drop the `<!--full--> ... <!--/full-->`
+     parts, keep what is inside `<!--lite ... -->` without its two marker lines.
+   - **Write each page with your file-writing tool**, not with shell substitution. In bash,
+     `$(cat file)` drops the final newline, and `${text//pattern/value}` treats `&` in the value
+     specially (bash 5.2), which silently breaks `Flashcards & Mixed Quiz`.
 
    | File | BODY | ATTRS | Title |
    |---|---|---|---|
@@ -90,7 +98,8 @@ Paths below: `TPL` is this skill's `template/` folder, `SITE` is the site folder
      from the spec if given; else for English add "s" (`Week` gives `weeks` / `Weeks`); for other
      languages use the word as is; if `moduleWord` contains `{n}`, use `Modules`. `{{UNITS}}` is the
      lower-case form when the word is a capitalised ordinary word, `{{UNITS_TITLE}}` starts with a
-     capital. Traditional Chinese: both are `moduleWord` (default `單元`).
+     capital. With exactly one module, `{{UNITS}}` uses the singular `moduleWord` instead (`1 chapter`).
+     Traditional Chinese: both are `moduleWord` (default `單元`).
    - **Module label** (`{{MODULE_WORD}} {{N}}`): take `moduleWord` (upper case for English and
      other non-Chinese languages: `WEEK`). If it contains `{N}` or `{n}`, replace that with the
      module number (`n` in the module, else its position from 1, no zero padding); otherwise write
@@ -102,6 +111,12 @@ Paths below: `TPL` is this skill's `template/` folder, `SITE` is the site folder
    `{{LEARNER_SUMMARY}}`, `{{SOURCES_SUMMARY}}`, `{{STYLE_RULES}}` (one `- rule` per line) and
    `{{SITE_REL}}` (the site folder relative to `chat.sourcesDir`, with forward slashes).
 6. Never overwrite a page or data file that already exists.
+7. **Sources baseline** (what `check_sources.py --accept` would record): write
+   `SITE/tools/sources_manifest.json` mapping each source file under `sources.dir` (relative path,
+   forward slashes; extensions `.md .txt .pdf .docx .doc .pptx .ppt .xlsx .csv .ipynb .py .r .m
+   .tex .html .json .epub .srt .vtt`; leave out the site folder itself) to the SHA-1 of its bytes
+   (`sha1sum`, or `shasum` on macOS), as JSON indented 1 space, ending with a newline. Order does
+   not matter.
 
 ## vendor by hand (KaTeX and Mermaid, for math and diagrams)
 

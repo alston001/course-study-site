@@ -155,6 +155,18 @@ def page(body: str, *, lang: str, root: str, title: str, attrs: str, data_id: st
     return f'<!doctype html>\n<html lang="{html_lang(lang)}"{direction} data-root="{root}" {attrs}>\n{head}<body>\n{body}</body>\n</html>\n'
 
 
+FULL_RE = re.compile(r"<!--full-->\n(.*?)<!--/full-->\n", re.S)
+LITE_RE = re.compile(r"<!--lite\n(.*?)-->\n", re.S)
+
+
+def for_mode(text: str, cfg: dict) -> str:
+    """Page templates mark widget-only parts with <!--full-->...<!--/full--> and the lite-mode
+    replacement with <!--lite ... -->. Keep the one that fits the site's mode."""
+    lite = cfg.get("mode") == "lite"
+    text = FULL_RE.sub("" if lite else r"\1", text)
+    return LITE_RE.sub(r"\1" if lite else "", text)
+
+
 def put(path: Path, text: str, overwrite: bool = False) -> bool:
     if path.exists() and not overwrite:
         return False
@@ -187,9 +199,12 @@ def render_pages(site: Path, cfg: dict, spec: dict) -> list[str]:
             plural = word + "s" if english else word
         else:
             plural = "Modules"
-        fill.update({"{{UNITS}}": plural.lower() if plural[:1].isupper() and plural[1:].islower() else plural,
+        count_word = plural
+        if len(cfg["modules"]) == 1:  # "1 chapter", not "1 chapters"
+            count_word = word if word and "{n}" not in word.lower() else "Module"
+        fill.update({"{{UNITS}}": count_word.lower() if count_word[:1].isupper() and count_word[1:].islower() else count_word,
                      "{{UNITS_TITLE}}": plural[:1].upper() + plural[1:]})
-    body = (PAGES / ld / "index.html").read_text(encoding="utf-8")
+    body = for_mode((PAGES / ld / "index.html").read_text(encoding="utf-8"), cfg)
     for k, v in fill.items():
         body = body.replace(k, v)
     if put(site / "index.html", page(body, lang=cfg["lang"], root="", title=cfg["title"], attrs='data-page="home"')):
@@ -212,7 +227,7 @@ def make_module_stubs(site: Path, cfg: dict) -> list[str]:
     made = []
     ld = lang_dir(cfg["lang"])
     word = cfg.get("moduleWord") or ("Module" if ld == "en" else "單元")
-    tpl = (PAGES / ld / "module.html").read_text(encoding="utf-8")
+    tpl = for_mode((PAGES / ld / "module.html").read_text(encoding="utf-8"), cfg)
     data_tpl = (PAGES / "data.js").read_text(encoding="utf-8")
     for i, m in enumerate(cfg["modules"]):
         n = m.get("n", i + 1)

@@ -529,6 +529,16 @@ class LiteMode(unittest.TestCase):
             cfg = json.loads((site / "course.js").read_text(encoding="utf-8").split("=", 1)[1].strip().rstrip(";"))
             self.assertIs(cfg["chat"], False)
             self.assertEqual(cfg["mode"], "lite")
+            page = (site / "modules" / "w01.html").read_text(encoding="utf-8")
+            home = (site / "index.html").read_text(encoding="utf-8")
+            for text in (page, home):
+                self.assertNotIn("widget", text)
+                self.assertNotIn("<!--full", text)
+                self.assertNotIn("<!--lite", text)
+            self.assertNotIn("UI.ready", page)
+            self.assertIn("Work the examples yourself", home)
+            one = build(tmp, dict(example_spec(), id="one", modules=example_spec()["modules"][:1]), "one")
+            self.assertIn("1 week</span>", (one / "index.html").read_text(encoding="utf-8"))
             # upgrade keeps it chat-free; turning chat on and upgrading brings the chat files back
             self.assertIn("already up to date", run(sys.executable, str(SCAFFOLD), "upgrade", str(site)).stdout)
             cfg["chat"] = {"sourcesDir": ".."}
@@ -539,6 +549,22 @@ class LiteMode(unittest.TestCase):
             if NODE:
                 r = run(NODE, str(site / "tools" / "validate.js"), check=False)
                 self.assertIn(" 0 error(s)", " " + r.stdout.splitlines()[-1])
+        finally:
+            shutil.rmtree(tmp, ignore_errors=True)
+
+    def test_full_mode_drops_the_markers(self):
+        tmp = Path(tempfile.mkdtemp(prefix="css-full-"))
+        try:
+            site = build(tmp, example_spec(), "full")
+            page = (site / "modules" / "w01.html").read_text(encoding="utf-8")
+            home = (site / "index.html").read_text(encoding="utf-8")
+            for text in (page, home):
+                self.assertNotIn("<!--full", text)
+                self.assertNotIn("/full-->", text)
+                self.assertNotIn("<!--lite", text)
+            self.assertIn('class="widget"', page)
+            self.assertIn("UI.ready", page)
+            self.assertIn("Blocks marked", home)
         finally:
             shutil.rmtree(tmp, ignore_errors=True)
 

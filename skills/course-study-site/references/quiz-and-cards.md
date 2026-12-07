@@ -17,7 +17,8 @@ COURSE.register({
 });
 ```
 Strings may contain HTML and KaTeX (`\\( … \\)` with doubled backslashes). `id` must equal the file
-name. Check syntax with `node tools/validate.js`.
+name. Check syntax with `node tools/validate.js` (no Node: read the file carefully for unbalanced
+quotes, brackets and missing commas; the verifier checks it again).
 
 ## Sources, objectives and scoring
 - **`src` on every question and card**: where in the learner's materials the answer comes from, as
@@ -52,7 +53,7 @@ name. Check syntax with `node tools/validate.js`.
   `SKILL.md`, step 8.
 
 ## Quiz rules
-- **8 to 12 items in the module's main quiz**, mostly multiple choice, plus 2 or 3 open questions in
+- **8 to 12 items in the module's main quiz** (open questions count toward the 12), mostly multiple choice, including 2 or 3 open questions in
   the style a strict examiner would ask (oral or written, matching the course's assessment). Pretest
   items and short in-page checks (a `.quiz` with its own `data-set` between sections) come on top of
   these.
