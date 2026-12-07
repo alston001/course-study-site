@@ -49,6 +49,22 @@ jobs:
           mkdir -p _site/lite
           cp -r demo/statistics-lite/site/. _site/lite/
           rm -rf _site/_notes _site/lite/_notes
+      # The chat panel needs a server on the learner's own computer, so it cannot work on GitHub
+      # Pages: turn it off in the published copy only, and leave out the files only it uses.
+      - name: Turn the chat panel off online
+        run: |
+          python - <<'EOF'
+          import json, pathlib
+          p = pathlib.Path("_site/course.js")
+          head, body = p.read_text(encoding="utf-8").split("window.COURSE_CONFIG = ", 1)
+          cfg = json.loads(body.strip().rstrip(";"))
+          cfg["chat"] = False
+          p.write_text(head + "window.COURSE_CONFIG = " + json.dumps(cfg, ensure_ascii=False, indent=2) + ";\n",
+                       encoding="utf-8", newline="\n")
+          EOF
+          rm -f _site/assets/chat.js _site/assets/chat.css _site/start-site.* _site/sign-in.*
+          rm -rf _site/tools
+          rm -rf _site/lite/tools
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
