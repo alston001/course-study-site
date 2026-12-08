@@ -15,6 +15,11 @@ The runtime (layout, quizzes, flashcards, glossary, chat, validators) is finishe
 pages and data files that make the learner actually learn.
 
 ## Before you start
+- Read `~/.course-study-site/preferences.json` (the user's setup answers: language, who will study
+  and their age, computer comfort, chat panel). Use them as defaults and do not ask those again;
+  `references/setup.md` says what each answer changes (for example: a learner under 18 gets no
+  chat panel unless a parent asks for it). If the file is missing, ask the setup questions in
+  `references/setup.md` once, before the interview, and offer to save the answers.
 - Check `python3 --version || python --version` and `node --version`. Both are optional; do not ask
   the learner to install them just for building. Without Python, do the `scaffold.py` steps by
   hand (`references/no-python.md`); without Node, skip `validate.js` and have the verifier do its
@@ -28,8 +33,8 @@ pages and data files that make the learner actually learn.
 
 ### 1. Interview (short)
 Ask only what you cannot find in the files. Use `references/learner-profile.md` for the question
-list and the default style rules. You need at least: who the learner is (background, what they
-struggle with), the goal and deadline (exam, project defense, long-term notes), the learner's
+list and the default style rules. You need at least: who the learner is (background, age range,
+what they struggle with; the person you talk to may be a parent or teacher, not the learner), the goal and deadline (exam, project defense, long-term notes), the learner's
 language (any language; it becomes the UI, the explanations and the tutor's language) and the
 language the course is taught in, where the materials are, and which mode they want:
 - **full** (default): module pages with interactive widgets, quizzes, flashcards, glossary, review
@@ -77,7 +82,8 @@ learner to look at it. Adjust depth, tone and style rules before writing the res
 fixing fifteen pages later. Record the decisions in `_notes/brief.md`.
 
 ### 5. Write the remaining modules
-One module per pass. For more than a few modules, use parallel subagents with the brief in
+This can take hours: first tell the user in one sentence to keep the computer plugged in and awake
+(a laptop that sleeps or closes stops the build). One module per pass. For more than a few modules, use parallel subagents with the brief in
 `references/parallel-build.md` (each agent gets its own temp folder and writes only its own two
 files). After each batch, run the validator and fix every error, then run one verifier agent per
 module and apply its fixes before the next batch. Keep the reports in `_notes/verify/`.

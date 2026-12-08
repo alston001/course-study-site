@@ -44,11 +44,27 @@ reduced motion when the system asks for it.
 
 ## Install
 
+The easiest way, in any AI coding tool (Claude Code, Codex, Cursor, Gemini CLI, GitHub Copilot):
+paste this request.
+
+> Install the skill at https://github.com/alston001/course-study-site and follow its INSTALL.md.
+
+The AI first asks you six short questions in your language (which language to use, who will
+study and how old they are, how comfortable you are with computers, whether you want an AI chat
+panel, and which other AI tools you use), then installs the skill for each tool. It saves the
+answers in `~/.course-study-site/preferences.json`, so later builds, and other AI tools, do not ask
+again. A learner under 18 gets no chat panel by default. Steps for the AI are in
+[`INSTALL.md`](INSTALL.md).
+
+By hand:
+
 ```sh
 npx skills add alston001/course-study-site -g -a claude-code --copy
 ```
 
-Or copy `skills/course-study-site/` into `~/.claude/skills/`. The skill adds **no hooks**.
+(`-a codex`, `-a cursor` and so on for other tools), or copy `skills/course-study-site/` into the
+tool's skill folder (`~/.claude/skills/` for Claude Code). The skill then asks the same questions
+the first time you use it. It adds **no hooks**.
 
 ## Use
 
@@ -161,7 +177,8 @@ MIT. See [LICENSE](LICENSE). The demo's course content is adapted from OpenStax 
 - 學習者什麼都不用裝：雙擊 `index.html` 就能用，只有聊天側欄需要 Python。Windows、macOS、Linux 都能用（Windows 用 `.bat` 啟動檔，macOS 和 Linux 用 `.command`）。可要求「精簡模式」（lite mode）：保留章節頁、測驗、閃卡、詞彙表、複習頁、課程地圖、數學公式與流程圖，拿掉互動元件和聊天側欄，建站更快、更省額度。
 - Python 需要 3.9 以上；macOS 內建 3.9，指令是 `python3`（Linux 也是），Windows 是 `python`。
 - 建站時 Python 和 Node.js 都不是必要：沒有 Python，Claude 會自己完成建站腳本的步驟；沒有 Node，改由查核 agent 檢查頁面。
-- 安裝：`npx skills add alston001/course-study-site -g -a claude-code --copy`，或把 `skills/course-study-site/` 複製到 `~/.claude/skills/`。不會加入任何 hook。
+- 安裝：最簡單的方式是對你用的 AI 工具（Claude Code、Codex、Cursor 等）說「幫我安裝 https://github.com/alston001/course-study-site 這個 skill，照它的 INSTALL.md 做」。AI 會先用你的語言問六個簡單問題（使用語言、誰要讀、年齡、熟不熟電腦、要不要 AI 聊天、還有沒有用其他 AI 工具），再幫你裝好；答案存在 `~/.course-study-site/preferences.json`，之後建站或換別的 AI 工具都不會重問。學習者未滿 18 歲時，預設不放 AI 聊天功能。
+- 手動安裝：`npx skills add alston001/course-study-site -g -a claude-code --copy`（其他工具把 `claude-code` 換成 `codex`、`cursor` 等），或把 `skills/course-study-site/` 複製到該工具的 skill 資料夾。第一次使用時一樣會問這六個問題。不會加入任何 hook。
 - 費用：Claude Code 會用掉你方案的額度（做整門課用量不小）；聊天側欄改用其他 AI 時，本機模型免費，雲端 API 按用量算在你自己的 API key（部分有免費額度，以各家價目為準）；Python、Node.js（兩者都可不裝）、KaTeX、Mermaid、Tailscale 個人版都免費。
 - 示範網站：`demo/statistics/` 是用這個技能從 OpenStax 免費教科書 *Statistics*（CC BY 4.0）前三章做出的完整網站，每章都經另一個 agent 對照課本查核。線上試用：https://alston001.github.io/course-study-site/ （線上版沒有聊天側欄）。`demo/statistics-lite/` 是同一本書第 1 章的精簡模式版本，完全不用 Python 和 Node.js 做成：https://alston001.github.io/course-study-site/lite/ 。`demo/intellectual-property/` 是非理工科的示範：OpenStax *Introduction to Intellectual Property*（智慧財產權導論，CC BY 4.0）第 1、3、4 章（專利、著作權、商標）：https://alston001.github.io/course-study-site/ip/
 - 目前不支援純影片課程（有逐字稿或字幕檔就可以）。

@@ -922,9 +922,24 @@
     mermaidReady = true;
     return true;
   }
+  // Mermaid is 3 MB; load it only on a page that draws a diagram, so other pages (and their quizzes)
+  // do not wait for it. Pages built before this still load it from <head>; then it is already here.
+  var mermaidQueue = null;
+  function withMermaid(cb) {
+    var run = function () { try { mermaidInit(); cb(); } catch (e) { console.warn(e); } };
+    if (window.mermaid) { run(); return; }
+    if (mermaidQueue) { mermaidQueue.push(run); return; }
+    mermaidQueue = [run];
+    var s = document.createElement('script');
+    s.src = aroot + 'assets/vendor/mermaid.min.js';
+    s.onload = function () { var q = mermaidQueue; mermaidQueue = []; q.forEach(function (f) { f(); }); };
+    s.onerror = function () { mermaidQueue = []; };  // no vendor files: diagrams stay as text
+    document.head.appendChild(s);
+  }
   function buildMermaid() {
-    if (!window.mermaid || !UI.$('.mermaid')) return;
-    try { mermaidInit(); window.mermaid.run({ querySelector: '.mermaid' }); } catch (e) { console.warn(e); }
+    var nodes = UI.$$('.mermaid');  // only the diagrams on the page now; the objective map runs its own
+    if (!nodes.length) return;
+    withMermaid(function () { window.mermaid.run({ nodes: nodes }); });
   }
 
   /* ---------- objective map on the course map page ----------
@@ -972,16 +987,16 @@
         var box = UI.el('div', { class: 'objective-map' }), pre = UI.el('pre', { class: 'mermaid' });
         pre.textContent = lines.join('\n'); box.appendChild(pre); page.appendChild(box); pres.push(pre);
       });
-      try {
-        // Shrink a diagram to the page width only while its text stays readable; otherwise keep its
-        // natural size and let the box scroll sideways.
-        if (mermaidInit()) Promise.resolve(window.mermaid.run({ nodes: pres })).then(function () {
+      // Shrink a diagram to the page width only while its text stays readable; otherwise keep its
+      // natural size and let the box scroll sideways.
+      withMermaid(function () {
+        Promise.resolve(window.mermaid.run({ nodes: pres })).then(function () {
           pres.forEach(function (pre) {
             var svg = pre.querySelector('svg'), vb = svg && svg.viewBox && svg.viewBox.baseVal;
             if (vb && vb.width > pre.clientWidth * 1.4) { svg.style.maxWidth = 'none'; svg.setAttribute('width', Math.ceil(vb.width)); svg.setAttribute('height', Math.ceil(vb.height)); }
           });
         });
-      } catch (e) { console.warn(e); }
+      });
     });
   }
 
@@ -1230,11 +1245,12 @@
 
   /* Progress lives in this browser only. Export it to a file to move to another browser or computer. */
   function buildBackup(box) {
-    box.appendChild(UI.el('p', { text: T('進度只存在這個瀏覽器。換瀏覽器、換電腦或清除瀏覽資料之前，先匯出成檔案；之後在新的地方匯入。聊天記錄不會匯出。', 'Progress is stored in this browser only. Before switching browsers or computers, or clearing browsing data, export it to a file, then import it in the new place. Chat history is not exported.') }));
+    box.appendChild(UI.el('p', { text: T('進度只存在這個瀏覽器。換瀏覽器、換電腦、清除瀏覽資料或執行清理軟體之前，先匯出成檔案；之後在新的地方匯入。聊天記錄不會匯出。', 'Progress is stored in this browser only. Before switching browsers or computers, clearing browsing data or running a cleanup tool, export it to a file, then import it in the new place. Chat history is not exported.') }));
     var exp = UI.el('button', { class: 'btn small primary', type: 'button' }, T('匯出進度', 'Export progress'));
     var file = UI.el('input', { type: 'file', accept: '.json,application/json', class: 'sr-only', id: 'importFile' });
     var imp = UI.el('label', { class: 'btn small', for: 'importFile', tabindex: '0', role: 'button' }, T('匯入進度', 'Import progress'));
-    var msg = UI.el('span', { class: 'muted', role: 'status' });
+    var last = lsGet('exported', '');
+    var msg = UI.el('span', { class: 'muted', role: 'status', text: last ? T('上次匯出：{date}', 'Last exported: {date}', { date: last.slice(0, 10) }) : T('還沒匯出過。', 'Not exported yet.') });
     imp.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); file.click(); } });
     exp.onclick = function () {
       var items = {};
@@ -1242,6 +1258,7 @@
       var blob = new Blob([JSON.stringify({ site: CFG.id || 'study-site', exported: new Date().toISOString(), version: 1, items: items }, null, 1)], { type: 'application/json' });
       var a = UI.el('a', { href: URL.createObjectURL(blob), download: (CFG.id || 'study-site') + '-progress-' + new Date().toISOString().slice(0, 10) + '.json' });
       document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+      lsSet('exported', new Date().toISOString());
       msg.textContent = T('已下載備份檔。', 'Backup file downloaded.');
     };
     file.onchange = function () {

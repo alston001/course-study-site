@@ -207,6 +207,30 @@ class ScaffoldAndValidator(unittest.TestCase):
         self.assertIn("`../site/modules/*.html`", text)
         self.assertNotIn(str(self.tmp), text)
 
+    def test_mermaid_loads_only_where_needed(self):
+        # 3 MB: pages load it on demand (app.js), never from <head>
+        site = build(self.tmp, example_spec(), "lazy")
+        for page in site.rglob("*.html"):
+            self.assertNotIn("mermaid.min.js", page.read_text(encoding="utf-8"), page)
+        app = (site / "assets" / "app.js").read_text(encoding="utf-8")
+        self.assertIn("'assets/vendor/mermaid.min.js'", app)
+        for demo in REPO.glob("demo/*/site"):
+            for page in demo.rglob("*.html"):
+                self.assertNotIn("mermaid.min.js", page.read_text(encoding="utf-8"), page)
+
+    def test_guided_install_docs_agree(self):
+        # INSTALL.md (read by any AI before installing) points at the setup questions the skill ships
+        install = (REPO / "INSTALL.md").read_text(encoding="utf-8")
+        setup = (SKILL / "references" / "setup.md").read_text(encoding="utf-8")
+        skill = (SKILL / "SKILL.md").read_text(encoding="utf-8")
+        self.assertIn("skills/course-study-site/references/setup.md", install)
+        self.assertIn("raw.githubusercontent.com/alston001/course-study-site/master/skills/course-study-site/references/setup.md", install)
+        for f in (install, setup, skill):
+            self.assertIn(".course-study-site/preferences.json", f)
+        self.assertEqual([n for n in range(1, 10) if f"\n{n}. **" in setup], [1, 2, 3, 4, 5, 6])
+        self.assertIn("six questions", install)
+        self.assertIn("(INSTALL.md)", (REPO / "README.md").read_text(encoding="utf-8"))
+
     def test_mac_launchers_run(self):
         # macOS runs a double-clicked .command only if it has LF line ends and the executable bit
         cmds = sorted(REPO.glob("skills/**/*.command")) + sorted(REPO.glob("demo/**/*.command"))
