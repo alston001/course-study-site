@@ -423,9 +423,15 @@
     if (!page) return;
     var dark = document.documentElement.getAttribute('data-theme') === 'dark';
     var brand = (onMirror ? (CFG.title_alt || CFG.title) : CFG.title) || T('學習網站', 'Study Site');
-    var navBtn = UI.el('button', { id: 'navToggle', type: 'button', 'aria-label': T('選單', 'Menu'), 'aria-controls': 'sidenav', 'aria-expanded': 'false', onclick: function () {
-      var open = document.body.classList.toggle('nav-open'); navBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+    // Narrow screens: the menu slides over the page. Wide screens: it can be hidden to give the page
+    // (and its diagrams) more room; the choice is remembered.
+    var narrow = window.matchMedia ? window.matchMedia('(max-width: 820px)') : { matches: false };
+    if (lsGet('navHidden', false)) document.body.classList.add('nav-hidden');
+    var navBtn = UI.el('button', { id: 'navToggle', type: 'button', 'aria-label': T('選單', 'Menu'), title: T('顯示或隱藏選單', 'Show or hide the menu'), 'aria-controls': 'sidenav', onclick: function () {
+      if (narrow.matches) { var open = document.body.classList.toggle('nav-open'); navBtn.setAttribute('aria-expanded', open ? 'true' : 'false'); return; }
+      var hid = document.body.classList.toggle('nav-hidden'); lsSet('navHidden', hid); navBtn.setAttribute('aria-expanded', hid ? 'false' : 'true');
     } }, '☰');
+    navBtn.setAttribute('aria-expanded', !narrow.matches && !document.body.classList.contains('nav-hidden') ? 'true' : 'false');
     var otherLang = onMirror ? CFG.lang : (MIRROR && MIRROR.lang);
     var top = UI.el('header', { class: 'topbar' },
       UI.el('a', { class: 'skip-link', href: '#page' }, T('跳到主要內容', 'Skip to content')),
