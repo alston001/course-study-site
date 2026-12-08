@@ -593,7 +593,7 @@
     return true;
   }
   function flagButton(f) {
-    var b = UI.el('button', { class: 'flag-btn', type: 'button', title: T('回報這一題有問題', 'Report a problem with this item') }, '⚑', UI.el('span', { class: 'sr-only', text: T('回報問題', 'Report a problem') }));
+    var b = UI.el('button', { class: 'flag-btn', type: 'button', title: T('回報這一題有問題', 'Report a problem with this item') }, UI.el('span', { 'aria-hidden': 'true', text: '⚑' }), UI.el('span', { class: 'sr-only', text: T('回報問題', 'Report a problem') }));
     function paint() { var on = isFlagged(f.key); b.classList.toggle('on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); }
     b.addEventListener('click', function (e) { e.stopPropagation(); if (addFlag(f)) paint(); });
     paint();
@@ -840,7 +840,7 @@
     });
     ctr.appendChild(UI.el('button', { class: 'btn again', type: 'button', title: T('快捷鍵 1', 'Shortcut: 1'), onclick: function () { grade(false); } }, T('😵 還不熟', '😵 Not yet')));
     ctr.appendChild(UI.el('button', { class: 'btn good', type: 'button', title: T('快捷鍵 2', 'Shortcut: 2'), onclick: function () { grade(true); } }, T('😎 記得了', '😎 Got it')));
-    ctr.appendChild(UI.el('button', { class: 'btn', type: 'button', onclick: function () { cards.forEach(function (c) { if (state[c.key]) state[c.key].t = 0; }); lsSet('cards', state); rebuild(); show(); } }, T('🔁 全部重來', '🔁 Start over')));
+    ctr.appendChild(UI.el('button', { class: 'btn', type: 'button', onclick: function () { if (!window.confirm(T('要讓這個範圍的 {n} 張卡片全部重新到期嗎？目前的複習間隔會重設。', 'Make all {n} cards in this scope due again? Their review spacing is reset.', { n: cards.length }))) return; cards.forEach(function (c) { if (state[c.key]) state[c.key].t = 0; }); lsSet('cards', state); rebuild(); show(); } }, T('🔁 全部重來', '🔁 Start over')));
     ctr.appendChild(flagSlot);
     wrap.appendChild(card); wrap.appendChild(ctr); wrap.appendChild(stats); container.appendChild(wrap);
     show();
@@ -955,7 +955,7 @@
       if (!groups.length) return;
       var nodeId = function (mod, obj) { return ('n_' + mod + '_' + obj).replace(/[^A-Za-z0-9_]/g, '_'); };
       var label = function (html) {
-        var t = plain(html); if (t.length > 110) t = t.slice(0, 107) + '...';
+        var t = plain(html); if (t.length > 110) t = t.slice(0, 109) + '…';
         t = t.replace(/"/g, '#quot;').replace(/[<>{}\[\]|`]/g, ' ');
         var out = [], line = '';
         t.split(/\s+/).forEach(function (w) { if (line && (line + ' ' + w).length > 32) { out.push(line); line = w; } else line = line ? line + ' ' + w : w; });
@@ -1244,13 +1244,18 @@
   }
 
   /* Progress lives in this browser only. Export it to a file to move to another browser or computer. */
+  function shortDate(iso) {
+    var d = new Date(iso);
+    if (isNaN(d)) return String(iso).slice(0, 10);
+    try { return new Intl.DateTimeFormat(pageLang, { year: 'numeric', month: 'short', day: 'numeric' }).format(d); } catch (e) { return d.toISOString().slice(0, 10); }
+  }
   function buildBackup(box) {
     box.appendChild(UI.el('p', { text: T('進度只存在這個瀏覽器。換瀏覽器、換電腦、清除瀏覽資料或執行清理軟體之前，先匯出成檔案；之後在新的地方匯入。聊天記錄不會匯出。', 'Progress is stored in this browser only. Before switching browsers or computers, clearing browsing data or running a cleanup tool, export it to a file, then import it in the new place. Chat history is not exported.') }));
     var exp = UI.el('button', { class: 'btn small primary', type: 'button' }, T('匯出進度', 'Export progress'));
     var file = UI.el('input', { type: 'file', accept: '.json,application/json', class: 'sr-only', id: 'importFile' });
     var imp = UI.el('label', { class: 'btn small', for: 'importFile', tabindex: '0', role: 'button' }, T('匯入進度', 'Import progress'));
     var last = lsGet('exported', '');
-    var msg = UI.el('span', { class: 'muted', role: 'status', text: last ? T('上次匯出：{date}', 'Last exported: {date}', { date: last.slice(0, 10) }) : T('還沒匯出過。', 'Not exported yet.') });
+    var msg = UI.el('span', { class: 'muted', role: 'status', text: last ? T('上次匯出：{date}', 'Last exported: {date}', { date: shortDate(last) }) : T('還沒匯出過。', 'Not exported yet.') });
     imp.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); file.click(); } });
     exp.onclick = function () {
       var items = {};

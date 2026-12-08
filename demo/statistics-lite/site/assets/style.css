@@ -68,6 +68,7 @@ img, svg { max-width: 100%; }
 .topbar .brand span { color: var(--accent); }
 .topbar .spacer { flex: 1; }
 .topbar button, .btn {
+  touch-action: manipulation;
   font: inherit; font-size: 14px; cursor: pointer; border-radius: 8px;
   border: 1px solid var(--border); background: var(--surface); color: var(--text);
   padding: 6px 12px; line-height: 1.4;
@@ -110,15 +111,15 @@ main.content { padding: 28px 40px 120px; min-width: 0; }
   body { font-size: 16px; }
   .layout { grid-template-columns: minmax(0,1fr); }
   #navToggle { display: inline-block; }
-  .sidebar { position: fixed; inset-inline-start: 0; top: 56px; z-index: 40; width: 290px; background: var(--surface); transform: translateX(-100%); transition: transform .2s; box-shadow: var(--shadow); }
+  .sidebar { position: fixed; inset-inline-start: 0; top: 56px; z-index: 40; width: 290px; background: var(--surface); transform: translateX(-100%); transition: transform .2s; box-shadow: var(--shadow); overscroll-behavior: contain; }
   [dir="rtl"] .sidebar { transform: translateX(100%); }
   body.nav-open .sidebar { transform: none; }
   main.content { padding: 20px 16px 100px; }
 }
 
 /* ---------- typography ---------- */
-h1 { font-size: 2em; line-height: 1.3; margin: .2em 0 .3em; }
-h2 { font-size: 1.45em; line-height: 1.35; margin: 2.2em 0 .6em; padding-top: .4em; border-top: 1px solid var(--border); }
+h1 { font-size: 2em; line-height: 1.3; margin: .2em 0 .3em; text-wrap: balance; }
+h2 { font-size: 1.45em; line-height: 1.35; margin: 2.2em 0 .6em; padding-top: .4em; border-top: 1px solid var(--border); text-wrap: balance; }
 h3 { font-size: 1.15em; margin: 1.6em 0 .4em; }
 p { margin: .7em 0; }
 .en { color: var(--muted); font-size: .88em; font-weight: 400; margin-inline-start: .25em; }
