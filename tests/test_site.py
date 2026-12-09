@@ -574,6 +574,103 @@ class ChatOpenAICompatible(unittest.TestCase):
         self.assertEqual(m.openai_settings()["key_env"], "OPENAI_API_KEY")
 
 
+FAKE_CODEX = r'''
+import json, os, sys
+args = sys.argv[1:]
+if args[:2] == ["exec", "--help"]:
+    print("Usage: codex exec [OPTIONS] [PROMPT]\n  --json\n  --skip-git-repo-check\n  --sandbox <MODE>\n  --ephemeral\n  -m, --model")
+    sys.exit(0)
+if args[:2] == ["login", "status"]:
+    print("Logged in using ChatGPT")
+    sys.exit(0)
+prompt = sys.stdin.read()
+with open(os.environ["FAKE_CODEX_LOG"], "a", encoding="utf-8") as fh:
+    fh.write(json.dumps({"args": args, "cwd": os.getcwd(), "prompt": prompt,
+                         "api_key": "CODEX_API_KEY" in os.environ}) + "\n")
+for ev in [{"type": "thread.started", "thread_id": "0199a213-81c0-7800-8aa1-bbab2a035a53"},
+           {"type": "turn.started"},
+           {"type": "item.started", "item": {"id": "item_1", "type": "command_execution", "command": "cat lecture01.md", "status": "in_progress"}},
+           {"type": "item.completed", "item": {"id": "item_2", "type": "agent_message", "text": "Earlier turns: %d" % prompt.count("[Earlier question]")}},
+           {"type": "turn.completed", "usage": {"input_tokens": 10, "output_tokens": 5}}]:
+    print(json.dumps(ev), flush=True)
+'''
+
+
+class ChatCodex(unittest.TestCase):
+    """chat.provider "codex": codex exec runs read-only in the course folder with the learner's sign-in."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.tmp = Path(tempfile.mkdtemp(prefix="css-codex-"))
+        spec = dict(example_spec(), id="cdx", chat={"sourcesDir": "..", "provider": "codex",
+                                                    "codex": {"model": "gpt-test"}})
+        cls.site = build(cls.tmp, spec, "cdx")
+        fake = cls.tmp / "fake_codex.py"
+        fake.write_text(FAKE_CODEX, encoding="utf-8")
+        if os.name == "nt":
+            cli = cls.tmp / "codex.cmd"
+            cli.write_text(f'@"{sys.executable}" -I "{fake}" %*\r\n', encoding="utf-8")
+        else:
+            cli = cls.tmp / "codex"
+            cli.write_text(f"#!/bin/sh\nexec '{sys.executable}' -I '{fake}' \"$@\"\n", encoding="utf-8")
+            cli.chmod(0o755)
+        cls.log = cls.tmp / "codex.log"
+        cls.port = free_port()
+        env = dict(os.environ, STUDY_PORT=str(cls.port), CODEX_BIN=str(cli), FAKE_CODEX_LOG=str(cls.log),
+                   CODEX_API_KEY="sk-should-not-reach-codex")
+        cls.proc = subprocess.Popen([sys.executable, str(cls.site / "tools" / "chat_server.py"), "--no-browser"],
+                                    env=env, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        deadline = time.time() + 30
+        while time.time() < deadline:
+            try:
+                c = http.client.HTTPConnection("127.0.0.1", cls.port, timeout=2)
+                c.request("GET", "/index.html", headers={"Host": f"localhost:{cls.port}"})
+                c.getresponse().read()
+                c.close()
+                break
+            except OSError:
+                time.sleep(0.2)
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.proc.terminate()
+        cls.proc.wait(timeout=10)
+        shutil.rmtree(cls.tmp, ignore_errors=True)
+
+    call = ChatOpenAICompatible.call
+
+    def ask(self, question, session=None):
+        status, data = self.call("POST", "/api/chat", {"question": question, "context": "Page: w01", "session": session})
+        self.assertEqual(status, 200, data)
+        return [json.loads(line) for line in data.splitlines() if line.strip()]
+
+    def test_health(self):
+        status, data = self.call("GET", "/api/health")
+        h = json.loads(data)
+        self.assertEqual((status, h["provider"], h["ready"], h["name"], h["model"]), (200, "codex", True, "Codex", "gpt-test"))
+
+    def test_runs_read_only_in_course_folder_and_keeps_turns(self):
+        first = self.ask("What happened on 20 June 1789?")
+        session = first[0]["id"]
+        self.assertIn({"t": "text", "v": "Earlier turns: 0"}, first)
+        self.assertIn({"t": "tool_detail", "v": "cat lecture01.md"}, first)
+        self.assertEqual((first[-1]["t"], first[-1]["error"]), ("done", None))
+        run = json.loads(self.log.read_text(encoding="utf-8").splitlines()[-1])
+        args = run["args"]
+        self.assertEqual(args[0], "exec")
+        self.assertEqual(args[args.index("--sandbox") + 1], "read-only")
+        for flag in ("--json", "--skip-git-repo-check", "--ephemeral"):
+            self.assertIn(flag, args)
+        self.assertEqual(args[args.index("-m") + 1], "gpt-test")
+        self.assertEqual(args[-1], "-")  # the prompt comes on stdin, never on the command line
+        self.assertEqual(os.path.realpath(run["cwd"]), os.path.realpath(self.site.parent))
+        self.assertIn("read-only sandbox", run["prompt"])
+        self.assertIn("What happened on 20 June 1789?", run["prompt"])
+        self.assertFalse(run["api_key"])
+        second = self.ask("And after that?", session)
+        self.assertIn({"t": "text", "v": "Earlier turns: 1"}, second)
+
+
 class CourseSearch(unittest.TestCase):
     """tools/course_search.py: finds the right passage, reads Chinese, skips runtime code and private notes."""
 

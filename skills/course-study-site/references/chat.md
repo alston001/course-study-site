@@ -32,6 +32,28 @@ shows how to start the server.
      from https://www.python.org/downloads/ .
 Different sites need different ports (`chat.port`, or the `STUDY_PORT` environment variable).
 
+## Using Codex (`chat.provider: "codex"`)
+For learners who use OpenAI's Codex instead of Claude. The server runs `codex exec` once per
+question, in the course folder, with the learner's own Codex sign-in (their ChatGPT or Codex plan's
+limits; an API key in `CODEX_API_KEY` is ignored so the plan is used, not API billing).
+
+```json
+"chat": { "sourcesDir": "..", "provider": "codex", "codex": { "model": "" } }
+```
+
+- `codex.model` is optional (empty: Codex's own default). The panel has no model picker.
+- `sign-in` runs `codex login`. If the CLI is not on `PATH`, set `CODEX_BIN` to its full path.
+- Flags: `--json --skip-git-repo-check --sandbox read-only`, plus `--ephemeral` when this Codex
+  has it (no session file is saved). The server keeps the last few turns and sends them back.
+- Answers arrive whole, not word by word: `codex exec` reports finished messages only.
+- **Weaker confinement than Claude:** Codex's read-only sandbox stops the commands it runs from
+  writing files (network use follows Codex's own sandbox settings), but it does not limit reading to `sourcesDir` the way Claude's `--restricted`
+  mode does. The prompt tells it to stay in the course folder; tell the learner this, and keep
+  private files out of reach on a shared computer. Project MCP servers load only in folders the
+  learner has marked as trusted in Codex; do not trust the course folder.
+- Not tested against a real Codex here: the tests use a fake CLI that prints the documented JSON
+  events. Try one question after setting it up.
+
 ## Using another AI (`chat.provider: "openai"`)
 Not everyone uses Claude. Any service that speaks the OpenAI chat-completions API works:
 

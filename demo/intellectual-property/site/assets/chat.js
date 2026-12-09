@@ -6,8 +6,8 @@
   var KEY = (CFG.id || 'study-site') + '.chat';
   var LANG_TAG = document.documentElement.getAttribute('lang') || CFG.lang || 'en';
   var CHAT = CFG.chat || {};
-  var PROVIDER = CHAT.provider === 'openai' ? 'openai' : 'claude';
-  var AI = String(CHAT.label || (CHAT.openai && CHAT.openai.label) || (PROVIDER === 'openai' ? 'AI' : 'Claude')).slice(0, 40);
+  var PROVIDER = CHAT.provider === 'openai' || CHAT.provider === 'codex' ? CHAT.provider : 'claude';
+  var AI = String(CHAT.label || (PROVIDER !== 'claude' && CHAT[PROVIDER] && CHAT[PROVIDER].label) || ({ openai: 'AI', codex: 'Codex' }[PROVIDER] || 'Claude')).slice(0, 40);
   // app.js loads first and knows the UI language and any translated strings.
   var T = (window.COURSE && COURSE.T) || function (zh, en, v) {
     return String(en).replace(/\{(\w+)\}/g, function (m, k) { return v && v[k] != null ? v[k] : m; });
@@ -216,6 +216,14 @@
         if (h.problem === 'no_key') lock(T('沒有 API key。請設定環境變數 {env}（存放你的 API key），再重新啟動網站。', 'No API key. Set the environment variable {env} to your API key, then restart the site.', { env: h.key_env || 'OPENAI_API_KEY' }));
         else if (h.problem === 'no_model') lock(T('還沒選模型。請在 course.js 的 chat.openai.model 填入模型名稱。', 'No model chosen. Put the model name in chat.openai.model in course.js.'));
         else if (h.problem) lock(T('course.js 的 chat.openai.baseUrl 設定有誤（必須是 https，連到這台電腦時才可用 http）。', 'chat.openai.baseUrl in course.js is not usable (it must be https, or http only for this computer).'));
+        else if (h.sources_ok === false) lock(T('聊天可讀取的資料夾範圍太大（整個使用者資料夾、桌面或磁碟）。請把 course.js 的 chat.sourcesDir 改成課程資料夾。', 'The folder the chat may read is too broad (a whole home folder, Desktop or drive). Set chat.sourcesDir in course.js to the course folder.'));
+        else unlock();
+        return;
+      }
+      if (h.provider === 'codex') {
+        if (!h.cli) lock(T('找不到 Codex。請安裝 Codex CLI，或設定 CODEX_BIN 環境變數。', 'Codex was not found. Install the Codex CLI, or set the CODEX_BIN environment variable.'));
+        else if (!h.logged_in) lock(T('Codex 還沒登入。請執行網站資料夾裡的「sign-in」登入檔，登入後重新整理這一頁。', 'Codex is not signed in. Run the sign-in launcher in the site folder, then reload this page.'));
+        else if (h.cli_current === false) lock(T('這個 Codex 版本太舊，不支援唯讀聊天模式。請更新 Codex 後重新啟動網站。', 'This Codex version is too old for the read-only chat mode. Update Codex, then restart the site.'));
         else if (h.sources_ok === false) lock(T('聊天可讀取的資料夾範圍太大（整個使用者資料夾、桌面或磁碟）。請把 course.js 的 chat.sourcesDir 改成課程資料夾。', 'The folder the chat may read is too broad (a whole home folder, Desktop or drive). Set chat.sourcesDir in course.js to the course folder.'));
         else unlock();
         return;

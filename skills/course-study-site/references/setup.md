@@ -28,7 +28,8 @@ default). Do not ask what you can find out yourself (operating system, Python, N
 3. **Age.** How old is that person? Under 13, 13 to 17, or 18 or older? [18 or older]
 4. **Computer comfort.** Are you new to computers, or comfortable with them? [new]
 5. **AI chat on the site.** Should the sites have a chat panel where the learner asks an AI about
-   the page? No, yes with Claude, yes with another AI, or decide later. [decide later]
+   the page? No, yes with Claude, yes with Codex, yes with another AI, or decide later. [decide
+   later; if you are Codex, offer "yes with Codex" first]
 6. **Other AI tools.** Besides this one, do you use another AI tool that should get the skill too
    (for example Claude Code, Codex, Cursor, Gemini CLI, GitHub Copilot)? [only this one]
 
@@ -47,7 +48,7 @@ default). Do not ask what you can find out yourself (operating system, Python, N
 - **computer comfort "new"**: do every step yourself, explain each one in one plain sentence, never
   ask the user to type a command, and prefer lite mode (nothing to install for the learner). Before
   a long build, ask them to keep the computer plugged in and awake.
-- **chat**: `"no"` sets `chat: false` in every spec; `"claude"` or `"openai"` sets the provider;
+- **chat**: `"no"` sets `chat: false` in every spec; `"claude"`, `"codex"` or `"openai"` sets the provider;
   `"later"` asks during the interview as usual.
 - **agents**: install the skill for each of those tools too (see `INSTALL.md`).
 
@@ -67,7 +68,7 @@ default). Do not ask what you can find out yourself (operating system, Python, N
 - `learner`: `self`, `child`, `student` or `other`.
 - `learnerAge`: `under-13`, `13-17` or `18+`.
 - `experience`: `new` or `comfortable`.
-- `chat`: `no`, `claude`, `openai` or `later`.
+- `chat`: `no`, `claude`, `codex`, `openai` or `later`.
 - `agents`: ids as the `skills` installer names them (`claude-code`, `codex`, `cursor`,
   `gemini-cli`, `github-copilot`, ...).
 
