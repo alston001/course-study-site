@@ -1323,6 +1323,12 @@
       if (b.hasAttribute('data-title')) return;
       for (var k in labels) if (b.classList.contains(k)) { b.setAttribute('data-title', labels[k]); return; }
     });
+    /* Certainty badges: <span class="cert news"></span> before a claim that is not an established fact. */
+    var certs = { news: T('消息', 'Reported'), guess: T('推測', 'Own guess'), unsure: T('待確認', 'Unconfirmed') };
+    UI.$$('.cert').forEach(function (b) {
+      if (b.hasAttribute('data-title')) return;
+      for (var k in certs) if (b.classList.contains(k)) { b.setAttribute('data-title', certs[k]); return; }
+    });
   }
 
   function init() {

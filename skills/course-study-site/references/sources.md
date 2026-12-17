@@ -8,6 +8,29 @@ List every file under the course folder (skip the site folder, `.git`, caches). 
 size and a guess at what it is. Then open each one far enough to confirm: cover page, table of
 contents, first and last pages, slide titles. **Filenames lie** ("final_v2.pdf", "lecture.pdf").
 
+### Is this a course?
+This skill teaches a body of material with a beginning and an end: a course, a textbook, a training
+programme, an exam syllabus. Some folders are something else: years of personal notes, an
+investment or research journal, a news clipping archive, a company or project wiki. Signs: no
+syllabus or ordered units, many short dated notes, the same topics revisited over time, lots of
+news and opinion. Pages built from such a folder come out thin, because most of it is information
+to look up, not ideas to learn, and building all of it uses a lot of AI usage.
+
+If the folder looks like that, say so before mapping, and offer:
+- **Methods only**: build modules for the reusable skills inside it (for investment notes: reading
+  the three financial statements, valuation steps, how to break down an industry), using the notes
+  as worked examples. Leave the item-by-item updates out.
+- **A question-answering tool instead**: for "ask anything about my notes", a retrieval-based tutor
+  app (for example DeepTutor, open source) fits better: it looks things up per question instead of
+  writing everything in advance.
+
+### Estimate the size before writing
+After the inventory, tell the user in two lines: how many modules you plan, and roughly how much
+material that is (files, pages or slides). Each full module means reading its sources and writing a
+long page plus its quiz, so usage grows with the module count. Above about 8 modules, or when the
+user's plan has tight limits (for example a Plus or Pro subscription rather than an API budget),
+suggest narrowing the scope, lite mode, or building on demand (SKILL.md step 5).
+
 ## Step 2: source map (`<site>/_notes/source_map.md`)
 For each module: the files and page/slide/time ranges that cover it, the official learning
 objectives (from the syllabus or LMS page), the related assignment, and anything the instructor
@@ -27,6 +50,22 @@ When a source says "there are three kinds of X", every kind gets its own treatme
 | The learner's own work (assignments, notes) | Reference it to explain how to think; it is what they may be asked about. | Never complete unfinished graded work for them. |
 | Answer keys / solutions | Use only to judge depth. Never reproduce them. | |
 | Video-only courses | Not handled by this skill's tooling yet. If the learner has transcripts or subtitles, use those. | |
+
+## Facts, news and guesses
+Not everything in a folder is equally true. Course slides and textbooks are mostly established,
+but readings, news clippings and the learner's own notes mix facts with reports and opinions. Sort
+every claim you use into one of four kinds:
+
+| Kind | Typical sources and wording | On the page |
+|---|---|---|
+| Established | Official documents: textbooks, slides, filings and financial reports, official announcements, published data | Write it normally with a `.src` citation and a date where it can change ("as of March 2026"). |
+| Reported | News, analyst notes, "sources say", supply chain talk, social media; "reportedly", "rumoured", "according to" | `<span class="cert news"></span>` before it; say who reported it and when. |
+| The learner's own view | Their notes: "I think", "my estimate", "should", "target price", "probably" | `<span class="cert guess"></span>` before it; keep it apart from the facts, for example in its own paragraph. |
+| Cannot tell | No source, unclear author or date | `<span class="cert unsure"></span>`. Do not guess: list these for the user to sort (the validator counts them). |
+
+When unsure between two kinds, pick the less certain one. Numbers that change over time (prices,
+forecasts, market share) always carry the date they refer to. Quizzes and flashcards test only
+established facts and methods (`references/quiz-and-cards.md`).
 
 ## Copyright and privacy
 - The site is for the learner's private study, but still: explain in your own words, quote briefly,

@@ -23,6 +23,7 @@ from pathlib import Path
 
 REPO = Path(__file__).resolve().parent.parent
 SKILL = REPO / "skills" / "course-study-site"
+TEMPLATE = SKILL / "template"
 SCAFFOLD = SKILL / "scripts" / "scaffold.py"
 EXAMPLES = SKILL / "examples"
 NODE = shutil.which("node")
@@ -123,6 +124,27 @@ class ScaffoldAndValidator(unittest.TestCase):
         start, end = html.index('<article id="page">'), html.index("</article>")
         page.write_text(html[:start] + '<article id="page">\n' + body + html[end:], encoding="utf-8")
         self.assertNotIn("w02.html: looks like an unwritten stub", validate())
+
+    def test_certainty_badges(self):
+        # News, the learner's own guesses and unplaced claims are marked; unplaced ones stay on the to-do list
+        css = (TEMPLATE / "assets" / "style.css").read_text(encoding="utf-8")
+        app = (TEMPLATE / "assets" / "app.js").read_text(encoding="utf-8")
+        for kind in ("news", "guess", "unsure"):
+            self.assertIn(".cert." + kind, css)
+            self.assertIn(kind + ":", app)
+        refs = SKILL / "references"
+        for f in ("sources.md", "components.md", "quiz-and-cards.md", "parallel-build.md"):
+            self.assertIn("cert ", (refs / f).read_text(encoding="utf-8"), f)
+        if not NODE:
+            self.skipTest("no node")
+        site = build(self.tmp, example_spec(), "cert")
+        page = site / "modules" / "w02.html"
+        html = page.read_text(encoding="utf-8").replace(
+            '<article id="page">', '<article id="page"><p><span class="cert unsure"></span>x</p>'
+            '<p><span class="cert news"></span>y</p>', 1)
+        page.write_text(html, encoding="utf-8")
+        out = run(NODE, str(site / "tools" / "validate.js"), check=False).stdout
+        self.assertIn('w02.html: 1 claim(s) still marked "unconfirmed"', out)
 
     def test_rtl_and_content_language(self):
         spec = dict(example_spec(), id="ar", lang="ar", contentLang="en")

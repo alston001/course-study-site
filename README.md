@@ -39,6 +39,19 @@ English and Traditional Chinese are built in; for other languages Claude transla
 text once while building the site. Right-to-left scripts (Arabic, Hebrew, Persian, Urdu) get a
 mirrored layout. The course itself can be in a different language from the learner's.
 
+**Facts, news and guesses kept apart.** Claims that come from news or rumour, or that are the
+learner's own view, carry a "Reported" or "Own guess" badge; anything the AI cannot place is
+marked "Unconfirmed" for you to sort. Quizzes and flashcards test only established facts and
+methods.
+
+**What it fits.** A course, textbook or exam syllabus with a beginning and an end. The AI writes
+every page in advance, so studying costs nothing afterwards, but building uses your AI plan's
+usage up front. For a large course on a subscription plan, ask it to build on demand (a few
+modules per session). It is not meant for years of personal notes or a news archive: pages come
+out thin, because most of that is information to look up rather than ideas to learn. The AI will
+offer to build only the methods inside such notes, or point you to a retrieval-based tutor app
+(for example DeepTutor) that answers questions over your notes as you ask.
+
 **Accessible.** Keyboard navigation, screen-reader labels and live feedback, visible focus, and
 reduced motion when the system asks for it.
 
@@ -181,6 +194,8 @@ MIT. See [LICENSE](LICENSE). The demo's course content is adapted from OpenStax 
 - 手動安裝：`npx skills add alston001/course-study-site -g -a claude-code --copy`（其他工具把 `claude-code` 換成 `codex`、`cursor` 等），或把 `skills/course-study-site/` 複製到該工具的 skill 資料夾。第一次使用時一樣會問這六個問題。不會加入任何 hook。
 - 費用：Claude Code 會用掉你方案的額度（做整門課用量不小）；聊天側欄改用其他 AI 時，本機模型免費，雲端 API 按用量算在你自己的 API key（部分有免費額度，以各家價目為準）；Python、Node.js（兩者都可不裝）、KaTeX、Mermaid、Tailscale 個人版都免費。
 - 示範網站：`demo/statistics/` 是用這個技能從 OpenStax 免費教科書 *Statistics*（CC BY 4.0）前三章做出的完整網站，每章都經另一個 agent 對照課本查核。線上試用：https://alston001.github.io/course-study-site/ （線上版沒有聊天側欄）。`demo/statistics-lite/` 是同一本書第 1 章的精簡模式版本，完全不用 Python 和 Node.js 做成：https://alston001.github.io/course-study-site/lite/ 。`demo/intellectual-property/` 是非理工科的示範：OpenStax *Introduction to Intellectual Property*（智慧財產權導論，CC BY 4.0）第 1、3、4 章（專利、著作權、商標）：https://alston001.github.io/course-study-site/ip/
+- 事實、消息和推測分開標示：來自新聞或傳聞的內容標「消息」，自己的看法標「推測」，AI 判斷不出來的標「待確認」讓你決定。測驗和記憶卡只考已證實的事實和方法。
+- 適合有範圍的課程、教科書或考試範圍。內容是事先寫好的，之後讀書不花錢，但建站會先用掉不少 AI 額度；課程大、又是訂閱方案時，可以要求「用到再做」，每次只做幾個單元。不適合多年的個人筆記或新聞剪報：那些多半是要查的資訊，不是要學的觀念，做出來的頁面會很少。遇到這種資料，AI 會建議只把裡面的方法做成單元，或改用 DeepTutor 這類可以隨問隨答的工具。
 - 目前不支援純影片課程（有逐字稿或字幕檔就可以）。
 - 不會替你寫要交的作業答案。
 - 內容是 AI 寫的，每頁都會註明；重要的內容請對照出處。學習進度可以在複習頁匯出成檔案備份；技能更新後用 `scaffold.py upgrade` 更新舊網站，不會動到你的內容。

@@ -51,7 +51,10 @@ Follow `references/sources.md`. List every file, read each one's table of conten
 (do not trust filenames), and write `<site>/_notes/source_map.md`: for each planned module, which
 files and page ranges cover it, plus the course's official learning objectives. Decide the module
 list from the course's own structure (weeks, chapters, units). Folders that start with `_` are never
-served by the chat server, so private notes are safe there.
+served by the chat server, so private notes are safe there. Two checks in that file come before the
+map: whether the folder is a course at all (personal notes and news archives make thin pages; offer
+"methods only" or a question-answering tool instead), and a size estimate you tell the user. Mark
+news and the learner's own guesses as such ("Facts, news and guesses").
 
 ### 3. Scaffold
 Write a spec file (format: `references/course-spec.md`), then run:
@@ -82,6 +85,13 @@ learner to look at it. Adjust depth, tone and style rules before writing the res
 fixing fifteen pages later. Record the decisions in `_notes/brief.md`.
 
 ### 5. Write the remaining modules
+If usage is limited or the course is large, offer to **build on demand**: write only the next one or
+two modules the learner will study, and add more in later sessions. Do not leave the scaffold's
+AUTHOR text on screen: cut each unwritten page's `<article id="page">` down to its
+`<header class="module-hero">` (kicker and title) with a one-line lead such as "Not written yet"
+in the learner's language. The validator keeps listing those pages as stubs, which is the to-do
+list for the next session. Subscription limits reset over time, so a few
+modules a day finishes a big course without running out.
 This can take hours: first tell the user in one sentence to keep the computer plugged in and awake
 (a laptop that sleeps or closes stops the build). One module per pass. For more than a few modules, use parallel subagents with the brief in
 `references/parallel-build.md` (each agent gets its own temp folder and writes only its own two

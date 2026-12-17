@@ -28,6 +28,10 @@ quotes, brackets and missing commas; the verifier checks it again).
   you cannot point to a place in the materials, the question is probably not grounded: rewrite it
   or drop it. The validator counts questions without `src`. When you change an example's numbers,
   write "adapted from …" so the learner does not look for numbers that are not there.
+- **Only established facts and methods have a "right answer".** Never make news, rumour or the
+  learner's own guess (`cert news` / `guess` / `unsure` on the page) the correct option or a card's
+  back. A guess can still become a good question: "What evidence would confirm or rule out this
+  view?", with the answer naming what to look for, not whether the guess is true.
 - **`objectives`** lists the module's learning objectives (the course's own wording, made plain).
   Tag each question with `obj` (one id or a list). Every objective needs at least two scored
   questions (multiple choice, or open with a rubric; mid-page checks count, pretest items do not; a

@@ -148,6 +148,8 @@ function checkHtml(rel, opts) {
   [...html.matchAll(/class="term"[^>]*data-en="([^"]+)"/g)].forEach((m) => usedTerms.push([rel, m[1]]));
   const text = html.replace(/<(script|pre|code|style)[\s\S]*?<\/\1>/g, '').replace(/<[^>]+>/g, '');
   if (STYLE.noDash && /[—–]/.test(text)) warn(rel, 'contains an em or en dash (style.noDash is on)');
+  const unsure = (markup.match(/class="cert unsure"/g) || []).length;
+  if (unsure) warn(rel, `${unsure} claim(s) still marked "unconfirmed" (cert unsure); ask the user whether each is a fact, news or their own guess`);
   if (/\bAUTHOR\b/.test(markup.replace(/<!--[\s\S]*?-->/g, ''))) warn(rel, 'still shows AUTHOR placeholder text; replace it');
   // Strings in the page's own scripts usually end up on screen (widget output), so check them too.
   // Comments are dropped first; a dash left anywhere else is almost always in a displayed string.

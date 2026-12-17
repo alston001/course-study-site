@@ -20,6 +20,7 @@ Exactly one `<article id="page">`; unique `id`s; no inline `onclick`.
 | `<h2 id="slug">Title <span class="en">Second-language title</span></h2>` | Section. Gets a TOC entry and a "got it" button. The `span.en` is optional (for bilingual learners). |
 | `<span class="term" data-en="Opportunity cost">opportunity cost</span>` | Term with hover/tap definition from the glossary (`en` must match a glossary entry's `en`). `data-def` overrides. |
 | `<span class="src">Lecture 4, p. 12</span>` | Inline citation. `<p class="src">` for a block. |
+| `<span class="cert news"></span>` / `cert guess` / `cert unsure` | Certainty badge put before a claim that is not an established fact: reported news or rumour (cite who and when), the learner's own guess, or not yet confirmed (the validator lists these until the user decides). The label is filled in the page's language. See `references/sources.md`, "Facts, news and guesses". |
 | `.box.intuition` / `.example` / `.warning` / `.prof` / `.exam` / `.lab` / `.recap` | Analogy · worked example · misconception · what the instructor said in class (cite date) · likely exam point · assignment link · one-paragraph summary. |
 | `.box.definition` / `.source` / `.case` / `.practice` | Formal definition · primary-source quotation · case study · "try it yourself" task. |
 | `<div class="box" data-title="🔁 Custom label">` | Any other labelled box. |
