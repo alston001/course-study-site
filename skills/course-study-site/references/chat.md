@@ -54,6 +54,35 @@ limits; an API key in `CODEX_API_KEY` is ignored so the plan is used, not API bi
 - Not tested against a real Codex here: the tests use a fake CLI that prints the documented JSON
   events. Try one question after setting it up.
 
+## Using Antigravity (`chat.provider: "antigravity"`)
+For learners who use Google Antigravity. The server runs the Antigravity CLI (`agy`) headless once
+per question, in the course folder, with the learner's own Antigravity sign-in (their plan's
+limits).
+
+```json
+"chat": { "sourcesDir": "..", "provider": "antigravity", "antigravity": { "model": "" } }
+```
+
+- Install the CLI once (it is separate from the Antigravity desktop app): Windows PowerShell
+  `irm https://antigravity.google/cli/install.ps1 | iex`; macOS and Linux
+  `curl -fsSL https://antigravity.google/cli/install.sh | bash`. Free to install; answers use the
+  learner's Antigravity plan.
+- `antigravity.model` is optional (empty: the CLI's default; `agy models` lists the names).
+- `sign-in` runs `agy login`. If `agy` is not on `PATH` (or in the installer's default folder), set
+  `AGY_BIN` to its full path.
+- Flags: `--input-format stream-json --output-format stream-json --settings tools/agy_readonly.json`
+  (plus `--disable-slash-commands` when available). The prompt goes in on stdin, the answer
+  streams back word by word. The server keeps the last few turns and sends them back.
+- **Read-only by settings, not by a sandbox.** Antigravity has no read-only mode. The settings file
+  uses the default (non-auto) mode, keeps reading inside the course folder, and denies
+  `write_file`, `command`, web (`read_url`, `execute_url`, `download_url`) and `mcp` for every
+  target; in headless runs anything else that needs approval is refused too. This is weaker than
+  Claude's `--restricted` mode: tell the learner, and keep private files out of the course folder.
+- If the learner set `"modelProvider": "gemini"` in their own Antigravity settings, the CLI uses
+  their `GEMINI_API_KEY` (API billing) instead of the plan.
+- Not tested against a real Antigravity CLI here: the tests use a fake CLI that prints the
+  documented stream-json events. Try one question after setting it up.
+
 ## Using another AI (`chat.provider: "openai"`)
 Not everyone uses Claude. Any service that speaks the OpenAI chat-completions API works:
 

@@ -693,6 +693,116 @@ class ChatCodex(unittest.TestCase):
         self.assertIn({"t": "text", "v": "Earlier turns: 1"}, second)
 
 
+FAKE_AGY = r'''
+import json, os, sys
+args = sys.argv[1:]
+if args == ["--help"]:
+    print("Usage: agy [options]\n  -p, --print\n  --input-format <fmt>\n  --output-format <fmt>\n  --settings <json|file>\n  --disable-slash-commands\n  --model <slug>")
+    sys.exit(0)
+if args == ["login", "--status"]:
+    print("Signed in")
+    sys.exit(0)
+lines = [json.loads(l) for l in sys.stdin.read().splitlines() if l.strip()]
+prompt = lines[0]["message"]["content"]
+settings = json.load(open(args[args.index("--settings") + 1], encoding="utf-8"))
+with open(os.environ["FAKE_AGY_LOG"], "a", encoding="utf-8") as fh:
+    fh.write(json.dumps({"args": args, "cwd": os.getcwd(), "prompt": prompt, "events": [l["event"] for l in lines],
+                         "settings": settings}) + "\n")
+cid = "c-123"
+out = [{"event": "init", "conversation_id": cid, "init": {"cwd": os.getcwd(), "tools": ["read_file"], "permission_mode": "request-review"}},
+       {"event": "step_update", "step_update": {"conversation_id": cid, "step_index": 1, "state": "ACTIVE", "step_type": "tool",
+                                                "tool_name": "read_file", "tool_info": {"name": "read_file", "parameters": {"file_path": "lecture01.md"}}}}]
+if "FAIL" in prompt:
+    out.append({"event": "result", "result": {"conversation_id": cid, "status": "ERROR", "error": "quota exceeded"}})
+else:
+    n = prompt.count("[Earlier question]")
+    out += [{"event": "step_update", "step_update": {"conversation_id": cid, "state": "ACTIVE", "step_type": "agent_response", "text_delta": "Earlier turns: "}},
+            {"event": "step_update", "step_update": {"conversation_id": cid, "state": "DONE", "step_type": "agent_response", "text_delta": str(n)}},
+            {"event": "result", "result": {"conversation_id": cid, "status": "SUCCESS", "response": "Earlier turns: %d" % n}}]
+for ev in out:
+    print(json.dumps(ev), flush=True)
+'''
+
+
+class ChatAntigravity(unittest.TestCase):
+    """chat.provider "antigravity": agy runs headless in the course folder with writes, commands and web denied."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.tmp = Path(tempfile.mkdtemp(prefix="css-agy-"))
+        spec = dict(example_spec(), id="agy", chat={"sourcesDir": "..", "provider": "antigravity",
+                                                    "antigravity": {"model": "gemini-test"}})
+        cls.site = build(cls.tmp, spec, "agy")
+        fake = cls.tmp / "fake_agy.py"
+        fake.write_text(FAKE_AGY, encoding="utf-8")
+        if os.name == "nt":
+            cli = cls.tmp / "agy.cmd"
+            cli.write_text(f'@"{sys.executable}" -I "{fake}" %*\r\n', encoding="utf-8")
+        else:
+            cli = cls.tmp / "agy"
+            cli.write_text(f"#!/bin/sh\nexec '{sys.executable}' -I '{fake}' \"$@\"\n", encoding="utf-8")
+            cli.chmod(0o755)
+        cls.log = cls.tmp / "agy.log"
+        cls.port = free_port()
+        env = dict(os.environ, STUDY_PORT=str(cls.port), AGY_BIN=str(cli), FAKE_AGY_LOG=str(cls.log))
+        cls.proc = subprocess.Popen([sys.executable, str(cls.site / "tools" / "chat_server.py"), "--no-browser"],
+                                    env=env, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        deadline = time.time() + 30
+        while time.time() < deadline:
+            try:
+                c = http.client.HTTPConnection("127.0.0.1", cls.port, timeout=2)
+                c.request("GET", "/index.html", headers={"Host": f"localhost:{cls.port}"})
+                c.getresponse().read()
+                c.close()
+                break
+            except OSError:
+                time.sleep(0.2)
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.proc.terminate()
+        cls.proc.wait(timeout=10)
+        shutil.rmtree(cls.tmp, ignore_errors=True)
+
+    call = ChatOpenAICompatible.call
+    ask = ChatCodex.ask
+
+    def test_health(self):
+        status, data = self.call("GET", "/api/health")
+        h = json.loads(data)
+        self.assertEqual((status, h["provider"], h["ready"], h["name"], h["model"]),
+                         (200, "antigravity", True, "Antigravity", "gemini-test"))
+
+    def test_streams_read_only_in_course_folder_and_keeps_turns(self):
+        first = self.ask("What happened on 20 June 1789?")
+        session = first[0]["id"]
+        self.assertEqual("".join(e["v"] for e in first if e["t"] == "text"), "Earlier turns: 0")
+        self.assertEqual(len([e for e in first if e["t"] == "text"]), 2)  # streamed, not repeated from result
+        self.assertIn({"t": "tool_detail", "v": "read_file lecture01.md"}, first)
+        self.assertEqual((first[-1]["t"], first[-1]["error"]), ("done", None))
+        run = json.loads(self.log.read_text(encoding="utf-8").splitlines()[-1])
+        args = run["args"]
+        self.assertNotIn("-p", args)  # the prompt comes on stdin, never on the command line
+        self.assertEqual(args[args.index("--input-format") + 1], "stream-json")
+        self.assertEqual(args[args.index("--output-format") + 1], "stream-json")
+        self.assertEqual(args[args.index("--model") + 1], "gemini-test")
+        self.assertIn("--disable-slash-commands", args)
+        self.assertEqual(run["events"], ["user"])
+        deny = run["settings"]["permissions"]["deny"]
+        for rule in ("write_file(*)", "command(*)", "read_url(*)", "execute_url(*)", "download_url(*)", "mcp(*)"):
+            self.assertIn(rule, deny)
+        self.assertEqual(run["settings"]["agentMode"], "")  # not auto mode, which approves edits
+        self.assertFalse(run["settings"]["allowNonWorkspaceAccess"])
+        self.assertEqual(os.path.realpath(run["cwd"]), os.path.realpath(self.site.parent))
+        self.assertIn("What happened on 20 June 1789?", run["prompt"])
+        second = self.ask("And after that?", session)
+        self.assertEqual("".join(e["v"] for e in second if e["t"] == "text"), "Earlier turns: 1")
+
+    def test_reports_errors(self):
+        events = self.ask("FAIL please")
+        self.assertEqual((events[-1]["t"], events[-1]["error"]), ("done", "quota exceeded"))
+
+
 class CourseSearch(unittest.TestCase):
     """tools/course_search.py: finds the right passage, reads Chinese, skips runtime code and private notes."""
 

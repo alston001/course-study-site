@@ -30,7 +30,7 @@ Paths below: `TPL` is this skill's `template/` folder, `SITE` is the site folder
    `TPL/tools/check_sources.py` into the same places under `SITE` (copy `check_sources.py` even
    without Python, so the site matches a scripted build and works if Python is installed later). With the chat panel on, also copy
    `assets/chat.js`, `assets/chat.css`, `tools/chat_server.py`, `tools/course_search.py`,
-   `tools/chat_system_prompt.md` and every file in `TPL/launchers/` (into `SITE` itself). Never copy
+   `tools/chat_system_prompt.md`, `tools/agy_readonly.json` and every file in `TPL/launchers/` (into `SITE` itself). Never copy
    `__pycache__`.
 2. **course.js.** Write exactly:
 

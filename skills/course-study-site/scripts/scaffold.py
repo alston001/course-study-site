@@ -46,7 +46,7 @@ CONFIG_KEYS = ["id", "title", "title_alt", "lang", "contentLang", "langLabel", "
 # Files only the chat panel needs: left out of sites with "chat": false (and every "mode": "lite" site),
 # so those sites need nothing but a browser.
 CHAT_ONLY = {"assets/chat.js", "assets/chat.css", "tools/chat_server.py", "tools/chat_system_prompt.md",
-             "tools/course_search.py"}
+             "tools/course_search.py", "tools/agy_readonly.json"}
 RTL_LANGS = {"ar", "he", "fa", "ur", "ps", "yi", "dv", "ckb", "sd", "ug"}
 LANG_RE = re.compile(r"^[A-Za-z]{2,3}(-[A-Za-z0-9]{2,8}){0,3}$")
 
