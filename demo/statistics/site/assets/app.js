@@ -55,7 +55,9 @@
   function modLabel(m) { return LABEL + m.n + ' ' + nm(m); }
   // "Week" -> "Week 3"; "第 {n} 週" -> "第 3 週".
   function numbered(word, n) { word = String(word); return word.indexOf('{n}') >= 0 ? word.replace('{n}', n) : word + ' ' + n; }
+  var MINE = '~mine';  // the learner's own flashcards (not a valid module id, so it cannot clash)
   function displayName(id) {
+    if (id === MINE) return T('我的卡片', 'My cards');
     for (var i = 0; i < MODULES.length; i++) if (MODULES[i].id === id) return modLabel(MODULES[i]);
     for (var j = 0; j < EXTRA.length; j++) if (EXTRA[j].id === id) return nm(EXTRA[j]);
     return (CFG.dataNames && CFG.dataNames[id]) || id;
@@ -918,7 +920,7 @@
         front.innerHTML = '<span class="fc-tag">' + displayName(cur.module) + '</span><div class="fc-main">' + cur.front + '</div>' + (cur.hint ? '<div class="fc-sub">' + cur.hint + '</div>' : '') + '<div class="fc-sub" style="font-size:13px;margin-top:14px">' + T('點卡片翻面', 'Click the card to flip') + '</div>';
         back.innerHTML = '<div>' + cur.back + '</div>' + (cur.src ? '<div class="fc-sub"><span class="src">' + cur.src + '</span></div>' : '');
         typeset(front); typeset(back);
-        flagSlot.appendChild(flagButton({ key: 'card:' + cur.key, module: cur.module, kind: 'card', text: plain(cur.front).slice(0, 240) }));
+        if (!cur.mine) flagSlot.appendChild(flagButton({ key: 'card:' + cur.key, module: cur.module, kind: 'card', text: plain(cur.front).slice(0, 240) }));
       }
       var learned = cards.filter(function (c) { return box(c) >= 3; }).length;
       stats.textContent = T('剩下 {due} 張到期 · 已熟悉 {n} / {total} 張', '{due} due · {n} / {total} learned', { due: queue.length, n: learned, total: cards.length });
@@ -1214,6 +1216,41 @@
       render();
     });
   }
+  /* The learner's own cards: plain text only (shown escaped), one "front :: back" per line, kept in
+   * localStorage and scheduled like the course's cards. */
+  function myCardList() {
+    return lsGet('mycards', []).filter(function (c) { return c && typeof c.f === 'string' && typeof c.b === 'string' && typeof c.id === 'string'; });
+  }
+  function cardId(text) { var h = 5381; for (var i = 0; i < text.length; i++) h = ((h * 33) ^ text.charCodeAt(i)) >>> 0; return h.toString(36); }
+  function addMyCards() {
+    myCardList().forEach(function (c) { COURSE.cards.push({ key: MINE + ':' + c.id, module: MINE, front: escapeHtml(c.f), back: escapeHtml(c.b), mine: true }); });
+  }
+  function buildMyCards(deck) {
+    var list = myCardList();
+    var box = UI.el('details', { class: 'my-cards' }, UI.el('summary', { text: T('自己寫卡片（{n} 張）', 'Write your own cards ({n})', { n: list.length }) }));
+    box.appendChild(UI.el('p', { class: 'muted', text: T('一行一張，正面和背面用 :: 隔開，例如「光合作用的產物 :: 葡萄糖和氧氣」。自己寫卡片本身就是很好的複習。卡片只存在這個瀏覽器，匯出進度時會一起備份。', 'One card per line, front and back separated by ::, for example "Products of photosynthesis :: glucose and oxygen". Writing cards is good revision in itself. They are kept in this browser and included when you export your progress.') }));
+    var ta = UI.el('textarea', { class: 'my-cards-text', rows: '6', 'aria-label': T('我的卡片', 'My cards'), spellcheck: 'true' });
+    ta.value = list.map(function (c) { return c.f + ' :: ' + c.b; }).join('\n');
+    var msg = UI.el('span', { class: 'muted', role: 'status' });
+    var save = UI.el('button', { class: 'btn small primary', type: 'button' }, T('儲存', 'Save'));
+    save.onclick = function () {
+      var out = [], seen = {}, skipped = 0;
+      ta.value.split(/\r?\n/).forEach(function (line) {
+        if (!line.trim()) return;
+        var at = line.indexOf('::');
+        if (at < 0) { skipped++; return; }
+        var f = line.slice(0, at).trim().slice(0, 500), b = line.slice(at + 2).trim().slice(0, 500);
+        if (!f || !b) { skipped++; return; }
+        var id = cardId(f); if (seen[id]) return; seen[id] = 1;
+        out.push({ id: id, f: f, b: b });
+      });
+      lsSet('mycards', out.slice(0, 1000));
+      msg.textContent = skipped ? T('已儲存 {n} 張；{s} 行沒有 :: 或缺一面，略過了。', 'Saved {n} cards; skipped {s} lines without :: or with an empty side.', { n: out.length, s: skipped }) : T('已儲存 {n} 張。', 'Saved {n} cards.', { n: out.length });
+      setTimeout(function () { location.hash = 'cards'; location.reload(); }, skipped ? 2500 : 600);
+    };
+    box.appendChild(ta); box.appendChild(UI.el('div', { class: 'scope-row' }, save, msg));
+    deck.parentNode.insertBefore(box, deck.nextSibling);
+  }
   /* Anki text import (docs.ankiweb.net/importing/text-files.html): tab separated, HTML kept, a stable
    * GUID per card so a second import updates instead of duplicating. $$..$$ becomes \[..\] for Anki. */
   function ankiExport(cards, scope) {
@@ -1271,7 +1308,7 @@
         var fresh = qs.filter(function (q) { return !log[q.key]; }).length;
         dueLine.textContent = T('這個範圍：{due} 題到期該複習，{fresh} 題還沒做過，共 {n} 題。', 'In this scope: {due} due for review, {fresh} not tried yet, {n} in all.', { due: due, fresh: fresh, n: qs.length });
       }
-      var scopes = [['*', T('全部', 'All')]].concat(scopeIds().map(function (id) { return [id, displayName(id)]; }));
+      var scopes = [['*', T('全部', 'All')]].concat(scopeIds().map(function (id) { return [id, displayName(id)]; })).concat([[MINE, displayName(MINE)]]);
       scopes.forEach(function (o) {
         var n = cardsFor(o[0]).length, nq = quizFor(o[0]).length; if (!n && !nq) return;
         var b = UI.el('button', { class: 'btn small' + (o[0] === current ? ' primary' : ''), type: 'button', 'aria-pressed': o[0] === current ? 'true' : 'false' }, o[1] + ' (' + n + ')');
@@ -1287,6 +1324,7 @@
       if (COURSE.cards.length) COURSE.flashcards(deck, cardsFor(current)); else deck.textContent = T('目前還沒有卡片。', 'No cards yet.');
       paintDue();
       mixed.addEventListener('answered', paintDue);
+      buildMyCards(deck);
       if (COURSE.cards.length) {
         var anki = UI.el('button', { class: 'btn small', type: 'button' }, T('匯出到 Anki', 'Export to Anki'));
         anki.onclick = function () { ankiExport(cardsFor(current), current); };
@@ -1445,7 +1483,7 @@
       r.onload = function () {
         var d; try { d = JSON.parse(r.result); } catch (e) { d = null; }
         if (!d || typeof d.items !== 'object' || !d.items) { msg.textContent = T('這不是學習進度備份檔。', 'This is not a progress backup file.'); return; }
-        var allowed = { done: {}, total: {}, quiz: {}, quizlog: {}, cards: {}, flags: [], days: {}, exam: '', theme: '' };
+        var allowed = { done: {}, total: {}, quiz: {}, quizlog: {}, cards: {}, flags: [], days: {}, exam: '', mycards: [], theme: '' };
         var good = {};
         Object.keys(d.items).forEach(function (k) {
           if (!allowed.hasOwnProperty(k) || typeof d.items[k] !== 'string') return;
@@ -1499,6 +1537,7 @@
   }
 
   function init() {
+    addMyCards();
     buildBuiltins();
     labelBoxes();
     buildLayout();

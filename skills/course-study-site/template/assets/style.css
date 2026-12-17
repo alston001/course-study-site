@@ -433,3 +433,7 @@ table.vocab td.say { color: var(--muted); font-style: italic; }
 .blank-in { font: inherit; flex: 1 1 220px; max-width: 420px; padding: 7px 12px; border-radius: 8px; border: 1px solid var(--border); background: var(--surface); color: var(--text); }
 .blank-in.correct { border-color: var(--good); background: var(--good-soft); }
 .blank-in.wrong { border-color: var(--bad); background: var(--bad-soft); }
+/* the learner's own flashcards */
+.my-cards { margin: 1em 0; }
+.my-cards summary { cursor: pointer; font-weight: 600; }
+.my-cards-text { font: inherit; width: 100%; box-sizing: border-box; padding: 10px 12px; border-radius: 8px; border: 1px solid var(--border); background: var(--surface); color: var(--text); margin: 6px 0; }

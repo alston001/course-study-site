@@ -23,7 +23,8 @@ Each module page goes from intuition to detail and includes:
   practise that objective, and your first-try results by thinking level (Bloom's levels, from
   remember to create)
 - spaced-repetition flashcards (Leitner boxes) and a merged glossary with hover definitions;
-  export the cards to Anki in one click to keep reviewing after the course
+  write your own cards next to the course's, and export them all to Anki in one click to keep
+  reviewing after the course
 - a "Today" panel on the home page: your study streak, the cards and questions due, where to
   continue, and a countdown to the exam, with reviews scheduled to finish before it
 - a review page, a course map, and optional exam or oral-defense packs
@@ -201,7 +202,7 @@ MIT. See [LICENSE](LICENSE). The demo's course content is adapted from OpenStax 
 - 每個單元：先講直覺再講細節，有完整步驟的例題（之後逐步放手讓你自己做）、會真的計算的互動元件、解釋每個選項的測驗、間隔重複記憶卡（spaced repetition）和術語表。
 - 測驗只算第一次作答，每題標示答案出自哪份教材；答錯的題目會按間隔排回複習。學習目標會顯示哪些已經掌握、哪些要再複習，課程地圖會畫出學習目標地圖（箭頭表示先學哪個）。複習頁有錯題紀錄：依學習目標整理答錯的題目，一鍵練習該目標，並依思考層次（Bloom 認知層次）顯示第一次作答的答對率。聊天側欄可接你自己登入的 Claude Code、Codex 或 Antigravity，也可接其他 AI；可勾選「引導我想」，tutor 會用提問和提示引導，不直接給答案。
 - 填空題：自己打出答案（術語、人名、年代、數字），比選擇題更能記住；小錯字和同值的數字寫法都算對。
-- 首頁的「今天」面板：連續讀書天數、今天到期的卡片和題目、接著讀哪一課、考試倒數；填考試日期後，複習會排在考前完成。記憶卡可一鍵匯出到 Anki，課程結束後繼續複習。
+- 首頁的「今天」面板：連續讀書天數、今天到期的卡片和題目、接著讀哪一課、考試倒數；填考試日期後，複習會排在考前完成。也可以自己寫記憶卡，和課程的卡片一起排程；全部可一鍵匯出到 Anki，課程結束後繼續複習。
 - 每題、每張卡和每一頁都有 ⚑ 回報按鈕，回報會整理成一段訊息，貼給 Claude Code 對照教材修正。
 - 支援任何語言：介面、解說和聊天都用學習者的語言（英文和繁體中文內建，其他語言建站時翻譯一次），阿拉伯文等從右到左的文字會自動鏡像排版。也支援鍵盤操作和螢幕閱讀器。
 - 可選的「問 AI」側欄：預設用你自己登入的 Claude Code，唯讀地查你的課程資料回答問題；不用 Claude 的人可改接任何 OpenAI 相容 API（OpenAI、Google Gemini、OpenRouter、Groq）或免費的本機模型（Ollama、LM Studio）。

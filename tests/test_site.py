@@ -185,8 +185,10 @@ console.log(JSON.stringify(cases.map(c => matchBlank(c[0], c[1]))));"""
         self.assertNotEqual(r.returncode, 0)
         self.assertIn("examDate", r.stdout + r.stderr)
         app = (TEMPLATE / "assets" / "app.js").read_text(encoding="utf-8")
-        for key in ("days: {}", "exam: ''"):  # progress backups carry the streak and the exam date
+        for key in ("days: {}", "exam: ''", "mycards: []"):  # backups carry the streak, exam date and own cards
             self.assertIn(key, app)
+        # the learner's own cards are plain text: always escaped before they reach innerHTML
+        self.assertIn("front: escapeHtml(c.f), back: escapeHtml(c.b)", app)
 
     def test_plugin_marketplace_and_skill_format(self):
         # /plugin marketplace add alston001/course-study-site, and the Agent Skills format limits
