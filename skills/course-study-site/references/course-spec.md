@@ -64,6 +64,8 @@ A JSON file you write after the interview and source mapping. Most of it is copi
 | `mirror` | no | Reserved for a second-language copy of the site under a subfolder (`{"lang": "en", "dir": "en", "label": "EN"}`); pages there use `title_alt` / `desc_alt`, and UI strings from `mirror.strings` if the language is not built in. Only set it once the mirror exists. |
 | `strings` | no | UI translations for a `lang` other than English or Traditional Chinese: `{ "English text": "translation" }`. Written by `scaffold.py strings --write`; empty or missing entries show in English. |
 | `mode` | no | `"full"` (default) or `"lite"`. Lite keeps module pages, quizzes, flashcards, glossary, review page, course map, math and diagrams, but has no interactive widgets and no chat panel (`chat` is forced to `false`), so the finished site needs only a browser: no Python, no launchers. |
+| `examDate` | no | The exam date from the interview, `"YYYY-MM-DD"`. The home page counts down to it, and flashcard and quiz reviews are scheduled to finish by the day before. The learner can change or clear it on the home page. Leave it out when there is no single exam. |
+| `today` | no | `false` hides the home page's "Today" panel (study streak, what is due, where to continue, exam countdown). |
 | `aiNotice` | no | Replaces the footer notice on every page ("This site was written by AI… check against the cited sources"). Keep the meaning; do not remove the notice. |
 
 ## Other languages

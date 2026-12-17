@@ -131,6 +131,9 @@ Tell the learner, in their language:
   fix the page or data file, and tell the learner what changed.
 - The review page shows where their mistakes are, grouped by learning objective, with a button to
   practise each one; the course map shows every objective coloured by how they are doing.
+- The home page's "Today" panel shows their study streak, the cards and questions due, where to
+  continue, and days to the exam (they can set or change the date there). Cards can be exported to
+  Anki from the review page, to keep reviewing after the course.
 - In the chat panel, "Guide me with questions" makes the tutor lead with questions and hints
   instead of giving answers: good for practice before an exam.
 - Progress can be exported to a file and imported elsewhere from the review page ("Back up your

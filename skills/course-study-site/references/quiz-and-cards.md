@@ -13,6 +13,8 @@ COURSE.register({
       explain: 'The reasoning, ideally by elimination.', hint: 'optional nudge' },
     { set: '1', obj: 'o1', src: 'Ch. 1, pp. 6 to 8', q: 'Open question?', answer: 'Model answer.',
       rubric: ['point a strong answer must make', 'second point', 'third point'] },
+    { set: '1', obj: 'o2', bloom: 'apply', src: 'Ch. 1, p. 7', q: 'You give up a $40 shift to see a $25 concert. What is the opportunity cost in dollars?',
+      accept: ['65', '$65'], explain: 'The ticket plus the wages you gave up: 25 + 40.' },
     { set: 'pre', obj: 'o1', q: 'A pretest question, asked before the lesson', options: ['…', '…', '…'], answer: 0, why: ['…', '…', '…'] }
   ]
 });
@@ -34,7 +36,7 @@ quotes, brackets and missing commas; the verifier checks it again).
   view?", with the answer naming what to look for, not whether the guess is true.
 - **`objectives`** lists the module's learning objectives (the course's own wording, made plain).
   Tag each question with `obj` (one id or a list). Every objective needs at least two scored
-  questions (multiple choice, or open with a rubric; mid-page checks count, pretest items do not; a
+  questions (multiple choice, typed answers, or open with a rubric; mid-page checks count, pretest items do not; a
   question tagged with two objectives counts for both). The validator warns
   below two. The
   module page then shows each objective as solid, review again or not tested yet, and the review
@@ -60,6 +62,18 @@ quotes, brackets and missing commas; the verifier checks it again).
   revealing the model answer the learner ticks the points they made; that self-check is the score.
   Write points that can be checked by reading ("names the Declaration of the Rights of Man"), not
   vague ones ("good understanding").
+- **Typed answers** (`accept`, no `options`): the learner types the answer and presses Check. Use
+  them for recall that multiple choice makes too easy: a term, a name, a date, a number, a short
+  formula result. Typing an answer from memory fixes it better than recognising it among options.
+  `accept` lists every right form (`['mitochondria', 'mitochondrion']`); case, spacing, full-width
+  characters and end punctuation are ignored, and one typo in a word of five or more letters is
+  accepted with a spelling note (`exact: true` turns that off, for spellings that matter). A
+  number in `accept` matches the same value written differently (`0.5`, `.5`); `tol: 0.01` also
+  accepts answers within that distance. Keep the answer to one word, number or short phrase: open
+  questions with several points need a `rubric` instead. If the learner's wording means the same,
+  a button lets them count it as right and suggests reporting it with ⚑, so add that wording to
+  `accept`. One or two per module's main quiz is plenty; they count toward objectives like any
+  scored question.
 - **Pretest** (optional, good for courses where learners have misconceptions): two or three
   questions with `set: 'pre'`, placed before the first section with `<div class="quiz" data-set="pre"></div>`.
   The site tells the learner that wrong answers are expected. Ask about the idea the module will

@@ -1,0 +1,43 @@
+name: Something is wrong / 出了問題
+description: A bug in the skill, the study site or the chat panel. 技能、學習網站或聊天側欄的問題。
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Please do not paste course materials, your name, email or school. Screenshots are welcome; crop out anything private.
+        請不要貼上課程教材、姓名、email 或學校名稱。歡迎附截圖，但請先裁掉私人資訊。
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened? / 發生了什麼事？
+      description: What you did, what you expected, and what you saw instead (error text helps). 你做了什麼、預期什麼、實際看到什麼（附錯誤訊息更好）。
+    validations:
+      required: true
+  - type: dropdown
+    id: part
+    attributes:
+      label: Which part? / 哪個部分？
+      options:
+        - Installing the skill / 安裝
+        - Building a site (the AI's work) / 建站
+        - The study site in the browser / 學習網站
+        - The chat panel / 聊天側欄
+        - Other / 其他
+    validations:
+      required: true
+  - type: input
+    id: env
+    attributes:
+      label: Computer, browser and AI tool / 電腦、瀏覽器和 AI 工具
+      placeholder: "Windows 11, Edge, Claude Code (chat provider: claude)"
+    validations:
+      required: true
+  - type: dropdown
+    id: mode
+    attributes:
+      label: Site mode / 網站模式
+      options:
+        - full
+        - lite
+        - not sure / 不確定

@@ -417,3 +417,19 @@ table.vocab td.say { color: var(--muted); font-style: italic; }
 .report-list li { margin: 4px 0; }
 .report-list li .btn { margin-inline-start: 6px; }
 @media print { .site-foot, .flag-btn { display: none !important; } }
+/* home page "Today" panel */
+.today { border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); padding: 4px 18px 14px; margin: 1.2em 0; box-shadow: var(--shadow); }
+.today h2 { margin: .6em 0 .3em; font-size: 1.15em; border: 0; padding: 0; }
+.today-list { list-style: none; padding: 0; margin: 0; }
+.today-list li { padding: 5px 0; line-height: 1.6; }
+.today-ico { display: inline-block; width: 1.7em; }
+.today-date { font: inherit; font-size: 14px; padding: 2px 6px; border: 1px solid var(--border); border-radius: 6px; background: var(--surface); color: var(--text); }
+.today-days { display: flex; gap: 4px; margin-top: 8px; }
+.today-days span { width: 14px; height: 14px; border-radius: 3px; background: var(--surface-2); border: 1px solid var(--border); }
+.today-days span.on { background: var(--good); border-color: var(--good); }
+@media print { .today { display: none; } }
+/* typed-answer (fill in the blank) questions */
+.blank-row { display: flex; gap: 8px; flex-wrap: wrap; margin: 8px 0; }
+.blank-in { font: inherit; flex: 1 1 220px; max-width: 420px; padding: 7px 12px; border-radius: 8px; border: 1px solid var(--border); background: var(--surface); color: var(--text); }
+.blank-in.correct { border-color: var(--good); background: var(--good-soft); }
+.blank-in.wrong { border-color: var(--bad); background: var(--bad-soft); }

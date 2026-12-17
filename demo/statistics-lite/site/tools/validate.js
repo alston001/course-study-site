@@ -94,10 +94,16 @@ function checkData(id) {
     quizTotal++;
     if (!q.src) noSrc++;
     if (q.bloom !== undefined && !BLOOM.includes(q.bloom)) err(tag, `bloom must be one of ${BLOOM.join(', ')} (got "${q.bloom}")`);
-    [].concat(q.obj || []).forEach((o) => { if (!objIds.has(o)) err(tag, `obj "${o}" is not in this file's objectives`); else { objUsed.add(o); if (q.set !== 'pre' && !q.retired && (q.options || q.rubric)) objCount[o] = (objCount[o] || 0) + 1; } });
+    [].concat(q.obj || []).forEach((o) => { if (!objIds.has(o)) err(tag, `obj "${o}" is not in this file's objectives`); else { objUsed.add(o); if (q.set !== 'pre' && !q.retired && (q.options || q.rubric || q.accept)) objCount[o] = (objCount[o] || 0) + 1; } });
     if (q.rubric !== undefined && (!Array.isArray(q.rubric) || !q.rubric.length || q.rubric.some((r) => typeof r !== 'string'))) err(tag, 'rubric must be a list of short strings');
     if (q.rubric && q.options) warn(tag, 'rubric is only used by open questions (no options)');
-    if (!q.options && !q.rubric && q.obj) warn(tag, 'open question with obj but no rubric: it cannot be scored, so it does not count toward the objective');
+    if (q.accept !== undefined) {
+      if (!Array.isArray(q.accept) || !q.accept.length || q.accept.some((a) => typeof a !== 'string' || !a.trim())) err(tag, 'accept must be a list of accepted answers (strings)');
+      if (q.options || q.rubric) err(tag, 'accept is for typed answers: leave out options and rubric');
+      if (q.tol !== undefined && (typeof q.tol !== 'number' || q.tol < 0)) err(tag, 'tol must be a number of 0 or more');
+      if (!q.explain) warn(tag, 'no explain (say why the answer is right)');
+    }
+    if (!q.options && !q.rubric && !q.accept && q.obj) warn(tag, 'open question with obj but no rubric: it cannot be scored, so it does not count toward the objective');
     if (q.options) {
       if (typeof q.answer !== 'number' || q.answer < 0 || q.answer >= q.options.length) err(tag, 'answer index out of range');
       if (q.why && q.why.length !== q.options.length) err(tag, `why has ${q.why.length} entries for ${q.options.length} options`);
@@ -105,7 +111,7 @@ function checkData(id) {
       if (LETTER_REF.test(String(q.explain || '') + ' ' + (q.why || []).join(' '))) warn(tag, 'explanation names an option letter, so this question will not be shuffled');
       pos[q.answer] = (pos[q.answer] || 0) + 1;
       positions[q.answer] = (positions[q.answer] || 0) + 1;
-    } else if (!q.answer) warn(tag, 'open question without a model answer');
+    } else if (!q.answer && !q.accept) warn(tag, 'open question without a model answer');
   });
   objIds.forEach((o) => {
     if (!objUsed.has(o)) warn(where, `objective "${o}" has no quiz question (tag questions with obj: '${o}')`);

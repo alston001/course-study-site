@@ -15,12 +15,17 @@ Each module page goes from intuition to detail and includes:
 - interactive widgets that compute real results (sliders, simulations, sorters, timelines)
 - quizzes that explain why each option is right or wrong, scored on your first try, with the
   source of every answer; missed questions come back for review on a spaced schedule
+- typed-answer questions for recall (terms, names, dates, numbers) that forgive small typos and
+  equivalent numbers
 - learning objectives that show what you have mastered and what to review again, drawn on the
   course map as an objective map with arrows for "learn this first"
 - an error log on the review page: your mistakes grouped by learning objective, with one click to
   practise that objective, and your first-try results by thinking level (Bloom's levels, from
   remember to create)
-- spaced-repetition flashcards (Leitner boxes) and a merged glossary with hover definitions
+- spaced-repetition flashcards (Leitner boxes) and a merged glossary with hover definitions;
+  export the cards to Anki in one click to keep reviewing after the course
+- a "Today" panel on the home page: your study streak, the cards and questions due, where to
+  continue, and a countdown to the exam, with reviews scheduled to finish before it
 - a review page, a course map, and optional exam or oral-defense packs
 - a ⚑ button on every question, card and page to report mistakes, collected into one message
   for Claude Code to check against your materials and fix
@@ -82,6 +87,13 @@ npx skills add alston001/course-study-site -g -a claude-code --copy
 (`-a codex`, `-a cursor` and so on for other tools), or copy `skills/course-study-site/` into the
 tool's skill folder (`~/.claude/skills/` for Claude Code). The skill then asks the same questions
 the first time you use it. It adds **no hooks**.
+
+As a Claude Code plugin (updates with `/plugin marketplace update`):
+
+```
+/plugin marketplace add alston001/course-study-site
+/plugin install course-study-site@alston001-study
+```
 
 ## Use
 
@@ -188,6 +200,8 @@ MIT. See [LICENSE](LICENSE). The demo's course content is adapted from OpenStax 
 
 - 每個單元：先講直覺再講細節，有完整步驟的例題（之後逐步放手讓你自己做）、會真的計算的互動元件、解釋每個選項的測驗、間隔重複記憶卡（spaced repetition）和術語表。
 - 測驗只算第一次作答，每題標示答案出自哪份教材；答錯的題目會按間隔排回複習。學習目標會顯示哪些已經掌握、哪些要再複習，課程地圖會畫出學習目標地圖（箭頭表示先學哪個）。複習頁有錯題紀錄：依學習目標整理答錯的題目，一鍵練習該目標，並依思考層次（Bloom 認知層次）顯示第一次作答的答對率。聊天側欄可接你自己登入的 Claude Code、Codex 或 Antigravity，也可接其他 AI；可勾選「引導我想」，tutor 會用提問和提示引導，不直接給答案。
+- 填空題：自己打出答案（術語、人名、年代、數字），比選擇題更能記住；小錯字和同值的數字寫法都算對。
+- 首頁的「今天」面板：連續讀書天數、今天到期的卡片和題目、接著讀哪一課、考試倒數；填考試日期後，複習會排在考前完成。記憶卡可一鍵匯出到 Anki，課程結束後繼續複習。
 - 每題、每張卡和每一頁都有 ⚑ 回報按鈕，回報會整理成一段訊息，貼給 Claude Code 對照教材修正。
 - 支援任何語言：介面、解說和聊天都用學習者的語言（英文和繁體中文內建，其他語言建站時翻譯一次），阿拉伯文等從右到左的文字會自動鏡像排版。也支援鍵盤操作和螢幕閱讀器。
 - 可選的「問 AI」側欄：預設用你自己登入的 Claude Code，唯讀地查你的課程資料回答問題；不用 Claude 的人可改接任何 OpenAI 相容 API（OpenAI、Google Gemini、OpenRouter、Groq）或免費的本機模型（Ollama、LM Studio）。
@@ -195,7 +209,7 @@ MIT. See [LICENSE](LICENSE). The demo's course content is adapted from OpenStax 
 - Python 需要 3.9 以上；macOS 內建 3.9，指令是 `python3`（Linux 也是），Windows 是 `python`。
 - 建站時 Python 和 Node.js 都不是必要：沒有 Python，Claude 會自己完成建站腳本的步驟；沒有 Node，改由查核 agent 檢查頁面。
 - 安裝：最簡單的方式是對你用的 AI 工具（Claude Code、Codex、Cursor 等）說「幫我安裝 https://github.com/alston001/course-study-site 這個 skill，照它的 INSTALL.md 做」。AI 會先用你的語言問六個簡單問題（使用語言、誰要讀、年齡、熟不熟電腦、要不要 AI 聊天、還有沒有用其他 AI 工具），再幫你裝好；答案存在 `~/.course-study-site/preferences.json`，之後建站或換別的 AI 工具都不會重問。學習者未滿 18 歲時，預設不放 AI 聊天功能。
-- 手動安裝：`npx skills add alston001/course-study-site -g -a claude-code --copy`（其他工具把 `claude-code` 換成 `codex`、`cursor` 等），或把 `skills/course-study-site/` 複製到該工具的 skill 資料夾。第一次使用時一樣會問這六個問題。不會加入任何 hook。
+- 手動安裝：`npx skills add alston001/course-study-site -g -a claude-code --copy`（其他工具把 `claude-code` 換成 `codex`、`cursor` 等），或把 `skills/course-study-site/` 複製到該工具的 skill 資料夾。也可當 Claude Code plugin 安裝：`/plugin marketplace add alston001/course-study-site`，再 `/plugin install course-study-site@alston001-study`。第一次使用時一樣會問這六個問題。不會加入任何 hook。
 - 費用：Claude Code 會用掉你方案的額度（做整門課用量不小）；聊天側欄改用其他 AI 時，本機模型免費，雲端 API 按用量算在你自己的 API key（部分有免費額度，以各家價目為準）；Python、Node.js（兩者都可不裝）、KaTeX、Mermaid、Tailscale 個人版都免費。
 - 示範網站：`demo/statistics/` 是用這個技能從 OpenStax 免費教科書 *Statistics*（CC BY 4.0）前三章做出的完整網站，每章都經另一個 agent 對照課本查核。線上試用：https://alston001.github.io/course-study-site/ （線上版沒有聊天側欄）。`demo/statistics-lite/` 是同一本書第 1 章的精簡模式版本，完全不用 Python 和 Node.js 做成：https://alston001.github.io/course-study-site/lite/ 。`demo/intellectual-property/` 是非理工科的示範：OpenStax *Introduction to Intellectual Property*（智慧財產權導論，CC BY 4.0）第 1、3、4 章（專利、著作權、商標）：https://alston001.github.io/course-study-site/ip/
 - 事實、消息和推測分開標示：來自新聞或傳聞的內容標「消息」，自己的看法標「推測」，AI 判斷不出來的標「待確認」讓你決定。測驗和記憶卡只考已證實的事實和方法。

@@ -42,7 +42,7 @@ MERMAID_SHA256 = "61b335a46df05a7ce1c98378f60e5f3e77a7fb608a1056997e8a649304a936
 
 CONFIG_KEYS = ["id", "title", "title_alt", "lang", "contentLang", "langLabel", "theme", "moduleWord", "moduleLabel",
                "modules", "extras", "extrasHeading", "extrasHeading_alt", "extraData", "dataNames", "afterLast",
-               "roadmap", "mirror", "shuffleQuiz", "chat", "sources", "style", "strings", "aiNotice", "mode"]
+               "roadmap", "mirror", "shuffleQuiz", "chat", "sources", "style", "strings", "aiNotice", "mode", "examDate", "today"]
 # Files only the chat panel needs: left out of sites with "chat": false (and every "mode": "lite" site),
 # so those sites need nothing but a browser.
 CHAT_ONLY = {"assets/chat.js", "assets/chat.css", "tools/chat_server.py", "tools/chat_system_prompt.md",
@@ -81,6 +81,8 @@ def load_spec(path: Path) -> dict:
             die(f"spec is missing '{key}'")
     if spec.get("mode", "full") not in ("full", "lite"):
         die(f"'mode' must be \"full\" or \"lite\" (got {spec['mode']!r})")
+    if "examDate" in spec and not re.fullmatch(r"\d{4}-\d{2}-\d{2}", str(spec["examDate"])):
+        die(f"'examDate' must be a date written YYYY-MM-DD (got {spec['examDate']!r})")
     if spec.get("mode") == "lite":
         spec["chat"] = False  # lite: quizzes, flashcards, glossary and review only; no chat, no Python
     for key in ("lang", "contentLang"):

@@ -1,0 +1,11 @@
+name: Idea / 建議
+description: Something that would help you learn, or a kind of course that does not work well yet. 能幫你學習的功能，或目前做不好的課程類型。
+labels: [idea]
+body:
+  - type: textarea
+    id: idea
+    attributes:
+      label: What would help? / 什麼會有幫助？
+      description: Describe the learner and the course type (for example "nursing, exam in 3 weeks"), not the materials themselves. 描述學習者和課程類型，不用附教材。
+    validations:
+      required: true

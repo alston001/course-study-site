@@ -46,7 +46,7 @@ Paths below: `TPL` is this skill's `template/` folder, `SITE` is the site folder
 
    Keep only these spec keys, in exactly this order (whatever order the spec uses): `id title title_alt lang contentLang langLabel theme
    moduleWord moduleLabel modules extras extrasHeading extrasHeading_alt extraData dataNames
-   afterLast roadmap mirror shuffleQuiz chat sources style strings aiNotice mode`. Then add the
+   afterLast roadmap mirror shuffleQuiz chat sources style strings aiNotice mode examDate today`. Then add the
    defaults when missing: `moduleWord` = `"Module"` (or `"單元"` for Traditional Chinese), `chat` =
    `{"sourcesDir": "..", "port": 8765}`, `sources` = `{"dir": "..", "rules": []}` (defaults go at
    the end, in that order). With `"mode": "lite"`, `chat` is always `false`, kept where the spec put

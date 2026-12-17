@@ -1,0 +1,20 @@
+{
+  "name": "alston001-study",
+  "owner": { "name": "alston001" },
+  "metadata": {
+    "description": "Turn your own course materials into an offline interactive study website."
+  },
+  "plugins": [
+    {
+      "name": "course-study-site",
+      "source": "./",
+      "strict": false,
+      "description": "Turn a course's slides, PDFs, readings and notes into an offline study website with quizzes that explain every option, spaced-repetition flashcards, a glossary and an optional local AI tutor. No hooks.",
+      "license": "MIT",
+      "homepage": "https://github.com/alston001/course-study-site",
+      "keywords": ["education", "study", "flashcards", "quiz", "spaced-repetition", "offline"],
+      "category": "education",
+      "skills": ["./skills/course-study-site"]
+    }
+  ]
+}

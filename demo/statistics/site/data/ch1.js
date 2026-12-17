@@ -172,6 +172,9 @@ COURSE.register({
     { set: '1', bloom: 'create', obj: 'o5', src: '§1.4',
       q: 'Imagine you want to find out whether listening to music while studying changes quiz scores. Describe a randomized experiment for 60 student volunteers: name the explanatory variable, the response variable and the treatments, say how you would form the groups, and say what kind of blinding is possible.',
       answer: 'The explanatory variable is whether the student listens to music while studying, and the treatments are studying with music and studying in silence. The response variable is the score on a quiz taken afterwards. I would assign the 60 volunteers to the two groups at random (for example by drawing 30 numbers from 1 to 60), so lurking variables such as ability or sleep are spread evenly over both groups. Students cannot be blinded, because they know whether they hear music, but the person grading the quizzes can be blinded so that grading cannot favour one group.',
-      rubric: ['Names the explanatory variable (music or not) and the response variable (quiz score)', 'Names the two treatments (music, silence)', 'Uses random assignment to form the groups and says it balances lurking variables', 'Says subjects cannot be blinded but the grader (researcher) can'] }
+      rubric: ['Names the explanatory variable (music or not) and the response variable (quiz score)', 'Names the two treatments (music, silence)', 'Uses random assignment to form the groups and says it balances lurking variables', 'Says subjects cannot be blinded but the grader (researcher) can'] },
+    { set: '1', bloom: 'apply', obj: 'o4', src: '§1.3 (relative frequency)',
+      q: 'In a sample of 20 students, 5 work part time. Type the relative frequency of working part time.',
+      accept: ['0.25', '1/4', '25%'], explain: 'Relative frequency is the count divided by the total: 5 / 20 = 0.25, which is also 25%.' }
   ]
 });

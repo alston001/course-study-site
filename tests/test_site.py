@@ -146,6 +146,66 @@ class ScaffoldAndValidator(unittest.TestCase):
         out = run(NODE, str(site / "tools" / "validate.js"), check=False).stdout
         self.assertIn('w02.html: 1 claim(s) still marked "unconfirmed"', out)
 
+    @unittest.skipUnless(NODE, "node not installed")
+    def test_typed_answers(self):
+        # The data checks: accept is a list of strings, not mixed with options, tol is a number
+        site = build(self.tmp, example_spec(), "typed")
+        data = ("COURSE.register({ id: 'w01', objectives: [ { id: 'o1', text: 't' } ], quiz: ["
+                " { q: 'a', obj: 'o1', src: 's', accept: ['x'], explain: 'e' },"
+                " { q: 'b', obj: 'o1', src: 's', accept: [], explain: 'e' },"
+                " { q: 'c', src: 's', accept: ['1'], options: ['1', '2'], answer: 0, explain: 'e' },"
+                " { q: 'd', src: 's', accept: ['1'], tol: 'x', explain: 'e' } ] });")
+        (site / "data" / "w01.js").write_text(data, encoding="utf-8")
+        out = run(NODE, str(site / "tools" / "validate.js"), check=False).stdout
+        self.assertIn("data/w01.js quiz 2: accept must be a list", out)
+        self.assertIn("data/w01.js quiz 3: accept is for typed answers", out)
+        self.assertIn("data/w01.js quiz 4: tol must be a number", out)
+        self.assertNotIn("data/w01.js quiz 1:", out)
+        # The matcher in the runtime: forms, typos, numbers
+        app = (TEMPLATE / "assets" / "app.js").read_text(encoding="utf-8")
+        start, end = app.index("  function norm("), app.index("  COURSE.matchBlank")
+        script = app[start:end] + """
+const cases = [['mitochondria', {accept: ['mitochondria']}], [' Mitochondria. ', {accept: ['mitochondria']}],
+  ['mitochondira', {accept: ['mitochondria']}], ['mitochondira', {accept: ['mitochondria'], exact: true}],
+  ['cell', {accept: ['cel']}], ['.5', {accept: ['0.5']}], ['0.51', {accept: ['0.5']}],
+  ['3.14', {accept: ['3.1416'], tol: 0.01}], ['ＡＢＣ', {accept: ['abc']}], ['1,000', {accept: ['1000']}]];
+console.log(JSON.stringify(cases.map(c => matchBlank(c[0], c[1]))));"""
+        r = run(NODE, "-e", script)
+        self.assertEqual(json.loads(r.stdout), [1, 1, 2, 0, 0, 1, 0, 1, 1, 1])
+
+    def test_exam_date_and_today_settings(self):
+        spec = dict(example_spec(), examDate="2027-01-15", today=False)
+        site = build(self.tmp, spec, "exam")
+        cfg = (site / "course.js").read_text(encoding="utf-8")
+        self.assertIn('"examDate": "2027-01-15"', cfg)
+        self.assertIn('"today": false', cfg)
+        spec_file = self.tmp / "badexam.json"
+        spec_file.write_text(json.dumps(dict(example_spec(), examDate="next week")), encoding="utf-8")
+        r = run(sys.executable, str(SCAFFOLD), "init", str(self.tmp / "badexam"), "--spec", str(spec_file), "--no-vendor", check=False)
+        self.assertNotEqual(r.returncode, 0)
+        self.assertIn("examDate", r.stdout + r.stderr)
+        app = (TEMPLATE / "assets" / "app.js").read_text(encoding="utf-8")
+        for key in ("days: {}", "exam: ''"):  # progress backups carry the streak and the exam date
+            self.assertIn(key, app)
+
+    def test_plugin_marketplace_and_skill_format(self):
+        # /plugin marketplace add alston001/course-study-site, and the Agent Skills format limits
+        mk = json.loads((REPO / ".claude-plugin" / "marketplace.json").read_text(encoding="utf-8"))
+        self.assertTrue(mk["name"] and mk["owner"]["name"])
+        self.assertNotIn("claude", mk["name"])
+        (plugin,) = mk["plugins"]
+        self.assertEqual(plugin["name"], "course-study-site")
+        self.assertEqual(plugin["source"], "./")
+        for path in plugin["skills"]:
+            self.assertTrue((REPO / path / "SKILL.md").is_file(), path)
+        text = (SKILL / "SKILL.md").read_text(encoding="utf-8")
+        _, front, body = text.split("---\n", 2)
+        meta = dict(line.split(": ", 1) for line in front.strip().splitlines())
+        self.assertEqual(meta["name"], SKILL.name)
+        self.assertRegex(meta["name"], r"^[a-z0-9]+(-[a-z0-9]+)*$")
+        self.assertLessEqual(len(meta["description"]), 1024)
+        self.assertLess(len(body.splitlines()), 500)
+
     def test_rtl_and_content_language(self):
         spec = dict(example_spec(), id="ar", lang="ar", contentLang="en")
         site = build(self.tmp, spec, "ar")

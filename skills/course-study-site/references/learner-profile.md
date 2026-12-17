@@ -9,7 +9,8 @@ Ask in the learner's language, a few questions at a time, and offer sensible def
    programming, the language, the period…). What did they find hardest so far?
 2. **Goal and deadline**: final exam (format? open book? oral?), project defense, certification,
    or long-term notes? By when? This decides whether to add an exam or defense pack and where the
-   home page's "start here" route points.
+   home page's "start here" route points. A known exam date goes in the spec as `examDate`
+   (`YYYY-MM-DD`): reviews are then scheduled to finish before it.
 3. **How they learn**: do they forget quickly? Prefer analogies, worked examples, diagrams? Like
    multiple choice or open questions? Want to practise answering out loud?
 4. **Language**: which language should the site and the tutor use (any language; English and

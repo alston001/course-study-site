@@ -414,6 +414,33 @@
   }
   COURSE.progress = moduleProgress;
 
+  /* ---------- study days and exam date ----------
+   * days: { 'YYYY-MM-DD': actions } in local time, for the streak on the home page.
+   * exam: 'YYYY-MM-DD' set by the learner (or course.js examDate); reviews are pulled in so that
+   * nothing is scheduled after the day before the exam.
+   */
+  function dayKey(d) { d = d || new Date(); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
+  function noteActivity() { var d = lsGet('days', {}), k = dayKey(); d[k] = (+d[k] || 0) + 1; lsSet('days', d); }
+  function streak() {
+    var d = lsGet('days', {}), n = 0, day = new Date();
+    if (!d[dayKey(day)]) day.setDate(day.getDate() - 1);  // today not started yet: the streak is still alive
+    while (d[dayKey(day)]) { n++; day.setDate(day.getDate() - 1); }
+    return n;
+  }
+  function examDate() {
+    var s = lsGet('exam', '');
+    if (s === '-') return null;  // the learner removed the course's default date
+    s = s || CFG.examDate || '';
+    var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s);
+    return m ? new Date(+m[1], +m[2] - 1, +m[3]) : null;
+  }
+  function capDue(t) {
+    var ex = examDate(), now = Date.now(); if (!ex || now >= ex.getTime()) return t;
+    return Math.min(t, Math.max(now + 10 * 60e3, ex.getTime() - 864e5));
+  }
+  function daysLeft() { var ex = examDate(); if (!ex) return null; var t = new Date(); t.setHours(0, 0, 0, 0); return Math.round((ex - t) / 864e5); }
+  function scorable(q) { return !!(q.options || (q.rubric && q.rubric.length) || (q.accept && q.accept.length)); }
+
   /* ---------- layout ---------- */
   function navLink(href, id, icon, label, extra) {
     return UI.el('a', { href: root + href, class: pageId === id ? 'active' : '', 'aria-current': pageId === id ? 'page' : null }, UI.el('span', { class: 'num' }, icon), UI.el('span', null, label), extra || null);
@@ -543,7 +570,7 @@
       btn.addEventListener('click', function () {
         btn.classList.toggle('on'); label();
         var d = lsGet('done', {}); var arr = d[pageId] || [];
-        if (btn.classList.contains('on')) { if (arr.indexOf(h.id) < 0) arr.push(h.id); } else arr = arr.filter(function (x) { return x !== h.id; });
+        if (btn.classList.contains('on')) { if (arr.indexOf(h.id) < 0) arr.push(h.id); noteActivity(); } else arr = arr.filter(function (x) { return x !== h.id; });
         d[pageId] = arr; lsSet('done', d); markToc();
       });
       bar.appendChild(btn);
@@ -645,11 +672,52 @@
     e.n++; e.last = score; e.m = q.module;
     if (score < 1 && q.set !== 'pre') e.w = (+e.w || 0) + 1;  // times missed: the review page groups these by objective
     e.b = score >= 1 ? Math.min(Q_INTERVAL.length - 1, (e.b || 0) + 1) : 0;
-    e.t = Date.now() + Q_INTERVAL[e.b];
-    log[q.key] = e; lsSet('quizlog', log);
+    e.t = capDue(Date.now() + Q_INTERVAL[e.b]);
+    log[q.key] = e; lsSet('quizlog', log); noteActivity();
     var s = lsGet('quiz', {}); s[q.key] = score >= 1 ? 1 : 0; lsSet('quiz', s);  // last result, kept for older pages
   }
   COURSE.quizLog = quizLog;
+  // The learner says a typed answer the list did not expect was right: rewrite the last result.
+  function markRight(q) {
+    var log = quizLog(), e = log[q.key]; if (!e) return;
+    if (e.f === 0 && e.n === 1) e.f = 1;
+    if (e.last < 1 && e.w) e.w--;
+    e.last = 1; e.b = Math.min(Q_INTERVAL.length - 1, (e.b || 0) + 1); e.t = capDue(Date.now() + Q_INTERVAL[e.b]);
+    log[q.key] = e; lsSet('quizlog', log);
+    var s = lsGet('quiz', {}); s[q.key] = 1; lsSet('quiz', s);
+  }
+  function norm(s) {
+    s = String(s == null ? '' : s);
+    try { s = s.normalize('NFKC'); } catch (e) {}
+    return s.toLowerCase().replace(/<[^>]*>/g, '').replace(/[\s　]+/g, ' ').replace(/^[\s"'“”「」]+|[\s"'“”「」.。!！?？,，;；:：]+$/g, '').trim();
+  }
+  function editDistance(a, b) {
+    if (Math.abs(a.length - b.length) > 1) return 2;
+    var pp = [], prev = [], cur, i, j;  // edit distance, counting two swapped letters as one edit
+    for (j = 0; j <= b.length; j++) prev[j] = j;
+    for (i = 1; i <= a.length; i++) {
+      cur = [i];
+      for (j = 1; j <= b.length; j++) {
+        cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+        if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) cur[j] = Math.min(cur[j], pp[j - 2] + 1);
+      }
+      pp = prev; prev = cur;
+    }
+    return prev[b.length];
+  }
+  // 1: right, 2: right apart from one typo, 0: wrong.
+  function matchBlank(v, q) {
+    var a = norm(v), num = parseFloat(a.replace(/,/g, '')), typo = false;
+    for (var i = 0; i < q.accept.length; i++) {
+      var want = norm(q.accept[i]);
+      if (a === want) return 1;
+      var wn = parseFloat(want.replace(/,/g, ''));
+      if (/^-?[\d.,]+%?$/.test(a) && /^-?[\d.,]+%?$/.test(want) && !isNaN(num) && !isNaN(wn) && Math.abs(num - wn) <= (+q.tol || 0)) return 1;
+      if (!q.exact && want.length >= 5 && !/^-?[\d.,]+$/.test(want) && editDistance(a, want) <= 1) typo = true;
+    }
+    return typo ? 2 : 0;
+  }
+  COURSE.matchBlank = matchBlank;
   function mark(score) { return score >= 1 ? '✓' : score > 0 ? Math.round(score * 100) + '%' : '✗'; }
   function srcHtml(src) { return src ? '<p class="src-line">' + T('出處：', 'Source: ') + '<span class="src">' + src + '</span></p>' : ''; }
   function renderQuizItem(q, n) {
@@ -693,6 +761,31 @@
       });
       if (q.hint) item.appendChild(UI.el('details', { class: 'hint' }, UI.el('summary', { text: T('提示', 'Hint') }), UI.el('div', { html: q.hint })));
       item.appendChild(opts); item.appendChild(exp);
+    } else if (q.accept && q.accept.length) {
+      // Typed answer (recall, not recognition): accept lists the right answers; small typos in longer
+      // words are forgiven; a number in accept also matches within tol.
+      var inp = UI.el('input', { type: 'text', class: 'blank-in', autocomplete: 'off', spellcheck: 'false', 'aria-label': T('你的答案', 'Your answer') });
+      var chk = UI.el('button', { class: 'btn small primary', type: 'button' }, T('對答案', 'Check'));
+      var bexp = UI.el('div', { class: 'explain', role: 'status', 'aria-live': 'polite' });
+      var check = function () {
+        var v = inp.value; if (!norm(v)) { inp.focus(); return; }
+        var r = matchBlank(v, q);
+        inp.disabled = true; chk.disabled = true; item.classList.add('answered');
+        inp.classList.add(r ? 'correct' : 'wrong');
+        var ans = '<b>' + q.accept[0] + '</b>' + (q.accept.length > 1 ? T('（也接受：{a}）', ' (also accepted: {a})', { a: q.accept.slice(1).join(T('、', ', ')) }) : '');
+        bexp.innerHTML = '<span class="verdict ' + (r ? 'ok' : 'no') + '">' + (r === 2 ? T('答對了！注意拼字：', 'Correct! Check the spelling: ') + ans : r ? T('答對了！', 'Correct!') : T('再想想：答案是 ', 'Not quite. The answer is ') + ans) + '</span>' + (q.explain ? '<p>' + q.explain + '</p>' : '') + srcHtml(q.src);
+        done(r ? 1 : 0);
+        typeset(bexp);
+        if (!r) bexp.appendChild(UI.el('button', { class: 'btn small', type: 'button', style: 'margin-top:8px', onclick: function () {
+          markRight(q); this.remove(); inp.classList.remove('wrong'); inp.classList.add('correct');
+          item.dispatchEvent(new CustomEvent('answered', { bubbles: true }));
+          bexp.appendChild(UI.el('p', { class: 'muted', text: T('已改記為答對。如果答案清單漏了這種寫法，可以按 ⚑ 回報。', 'Counted as right. If the answer list is missing this wording, report it with ⚑.') }));
+        } }, T('我的答案意思一樣，算我對', 'My answer means the same: count it')));
+      };
+      chk.onclick = check;
+      inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); check(); } });
+      if (q.hint) item.appendChild(UI.el('details', { class: 'hint' }, UI.el('summary', { text: T('提示', 'Hint') }), UI.el('div', { html: q.hint })));
+      item.appendChild(UI.el('div', { class: 'blank-row' }, inp, chk)); item.appendChild(bexp);
     } else {
       var ma = UI.el('div', { class: 'model-answer', html: '<b>' + T('參考答案：', 'Model answer: ') + '</b>' + (q.answer || '') + (q.explain ? '<p>' + q.explain + '</p>' : '') + srcHtml(q.src) });
       var rb = UI.el('button', { class: 'btn small reveal', type: 'button', 'aria-expanded': 'false', onclick: function () {
@@ -753,7 +846,7 @@
     var d = COURSE.data[id]; if (!d || !d.objectives) return [];
     var log = quizLog();
     return d.objectives.map(function (o) {
-      var qs = COURSE.quiz.filter(function (q) { return q.module === id && q.set !== 'pre' && (q.options || (q.rubric && q.rubric.length)) && [].concat(q.obj || []).indexOf(o.id) >= 0; });
+      var qs = COURSE.quiz.filter(function (q) { return q.module === id && q.set !== 'pre' && scorable(q) && [].concat(q.obj || []).indexOf(o.id) >= 0; });
       var tried = qs.filter(function (q) { return log[q.key]; });
       var avg = tried.length ? tried.reduce(function (a, q) { return a + (+log[q.key].last || 0); }, 0) / tried.length : 0;
       var state = !qs.length ? 'none' : tried.length < qs.length ? 'todo' : avg >= 0.8 ? 'ok' : 'weak';
@@ -833,7 +926,7 @@
     function grade(ok) {
       if (!cur) return;
       var b = ok ? Math.min(5, box(cur) + 1) : 0;
-      state[cur.key] = { b: b, t: Date.now() + INTERVAL[b] }; lsSet('cards', state);
+      state[cur.key] = { b: b, t: capDue(Date.now() + INTERVAL[b]) }; lsSet('cards', state); noteActivity();
       queue.shift(); if (!ok) queue.splice(Math.min(3, queue.length), 0, cur);
       show();
     }
@@ -1007,8 +1100,60 @@
   }
 
   /* ---------- built-in pages: home module grid, glossary, review ---------- */
+  /* Home page "Today" panel: streak, what is due, where to continue, days to the exam. */
+  function buildToday(grid) {
+    var page = document.getElementById('page'); if (!page || UI.$('.today', page)) return;
+    var hero = UI.$('.module-hero', page);
+    var box = UI.el('section', { class: 'today', 'aria-labelledby': 'todayH' });
+    if (hero && hero.parentNode === page) page.insertBefore(box, hero.nextSibling); else grid.parentNode.insertBefore(box, grid);
+    function paint() {
+      box.innerHTML = '';
+      box.appendChild(UI.el('h2', { id: 'todayH', text: T('今天', 'Today') }));
+      var list = UI.el('ul', { class: 'today-list' });
+      var s = streak(), days = lsGet('days', {});
+      list.appendChild(UI.el('li', null, UI.el('span', { class: 'today-ico', 'aria-hidden': 'true', text: '🔥' }),
+        s ? T('連續 {n} 天有讀書', '{n}-day study streak', { n: s }) : T('今天讀一點就開始連續紀錄', 'Study a little today to start a streak'),
+        days[dayKey()] ? UI.el('span', { class: 'muted', text: T('（今天已讀 ✓）', ' (today ✓)') }) : null));
+      var log = quizLog(), cs = lsGet('cards', {}), now = Date.now();
+      var cDue = 0, cNew = 0; COURSE.cards.forEach(function (c) { var e = cs[c.key]; if (!e || !e.t) cNew++; else if (e.t <= now) cDue++; });
+      var qDue = COURSE.quiz.filter(function (q) { var e = log[q.key]; return scorable(q) && q.set !== 'pre' && e && e.t <= now; }).length;
+      if (COURSE.cards.length || qDue) {
+        list.appendChild(UI.el('li', null, UI.el('span', { class: 'today-ico', 'aria-hidden': 'true', text: '🃏' }),
+          UI.el('a', { href: root + 'review.html#cards', text: cDue || cNew ? T('記憶卡：{d} 張到期、{n} 張新卡', 'Flashcards: {d} due, {n} new', { d: cDue, n: cNew }) : T('記憶卡：今天沒有到期的', 'Flashcards: nothing due today') }),
+          qDue ? ' · ' : null, qDue ? UI.el('a', { href: root + 'review.html#mixed', text: T('{n} 題該複習', '{n} questions to review', { n: qDue }) }) : null));
+      }
+      var next = null;
+      MODULES.forEach(function (m) { if (next) return; var p = moduleProgress(m.id); if (!p.total || p.done < p.total) next = m; });
+      if (next) {
+        var p = moduleProgress(next.id);
+        list.appendChild(UI.el('li', null, UI.el('span', { class: 'today-ico', 'aria-hidden': 'true', text: '📖' }),
+          p.done ? T('接著讀：', 'Continue: ') : T('下一課：', 'Next: '), UI.el('a', { href: root + 'modules/' + next.id + '.html', text: modLabel(next) }),
+          p.total ? UI.el('span', { class: 'muted', text: T('（{d}/{t} 節）', ' ({d}/{t} sections)', { d: p.done, t: p.total }) }) : null));
+      }
+      var left = daysLeft(), ex = examDate();
+      var li = UI.el('li', null, UI.el('span', { class: 'today-ico', 'aria-hidden': 'true', text: '📅' }));
+      if (ex && left >= 0) li.appendChild(document.createTextNode(left ? T('距離考試還有 {n} 天，複習會排在考前完成。', '{n} days to the exam. Reviews are scheduled to finish before it.', { n: left }) : T('今天考試，加油！', 'Exam day. Good luck!')));
+      else li.appendChild(document.createTextNode(ex ? T('考試日已過。', 'The exam date has passed.') : T('有考試嗎？填日期，複習會排在考前完成：', 'Exam coming up? Set the date and reviews finish before it: ')));
+      var inp = UI.el('input', { type: 'date', class: 'today-date', 'aria-label': T('考試日期', 'Exam date'), value: ex ? dayKey(ex) : '' });
+      inp.addEventListener('change', function () { lsSet('exam', inp.value || '-'); pullIn(); paint(); });
+      li.appendChild(document.createTextNode(' ')); li.appendChild(inp);
+      list.appendChild(li);
+      box.appendChild(list);
+      var strip = UI.el('div', { class: 'today-days', 'aria-label': T('最近兩週', 'Last two weeks') });
+      for (var i = 13; i >= 0; i--) { var d = new Date(); d.setDate(d.getDate() - i); var k = dayKey(d); strip.appendChild(UI.el('span', { class: days[k] ? 'on' : '', title: k + (days[k] ? ' ✓' : '') })); }
+      box.appendChild(strip);
+    }
+    function pullIn() {  // a new exam date pulls already scheduled reviews in before it
+      var cs = lsGet('cards', {}), log = quizLog();
+      Object.keys(cs).forEach(function (k) { if (cs[k] && cs[k].t) cs[k].t = capDue(cs[k].t); });
+      Object.keys(log).forEach(function (k) { if (log[k].t) log[k].t = capDue(log[k].t); });
+      lsSet('cards', cs); lsSet('quizlog', log);
+    }
+    COURSE.loadAll(paint);
+  }
   function buildModuleGrid() {
     var grid = UI.$('#moduleGrid'); if (!grid) return;
+    if (CFG.today !== false) buildToday(grid);
     MODULES.forEach(function (m) {
       var p = moduleProgress(m.id); var pct = p.total ? Math.round(100 * p.done / p.total) : 0;
       grid.appendChild(UI.el('a', { class: 'card', href: root + 'modules/' + m.id + '.html' },
@@ -1069,6 +1214,23 @@
       render();
     });
   }
+  /* Anki text import (docs.ankiweb.net/importing/text-files.html): tab separated, HTML kept, a stable
+   * GUID per card so a second import updates instead of duplicating. $$..$$ becomes \[..\] for Anki. */
+  function ankiExport(cards, scope) {
+    function cell(h) { return String(h == null ? '' : h).replace(/\$\$([\s\S]+?)\$\$/g, '\\[$1\\]').replace(/[\t\r\n]+/g, ' '); }
+    function tag(s) { return String(s).replace(/[\s　]+/g, '_'); }
+    var site = CFG.id || 'study-site', deckName = String(CFG.title || site).replace(/[\t\r\n]+/g, ' ');
+    var lines = ['#separator:tab', '#html:true', '#deck:' + deckName, '#guid column:1', '#tags column:4'];
+    cards.forEach(function (c) {
+      var back = c.back + (c.src ? '<br><small>' + c.src + '</small>' : '');
+      var front = c.front + (c.hint ? '<br><small>' + c.hint + '</small>' : '');
+      lines.push([tag(site + ':' + c.key), cell(front), cell(back), tag(site) + ' ' + tag(c.module || '')].join('\t'));
+    });
+    var blob = new Blob([lines.join('\n') + '\n'], { type: 'text/plain;charset=utf-8' });
+    var a = UI.el('a', { href: URL.createObjectURL(blob), download: site + (scope && scope !== '*' ? '-' + scope : '') + '-anki.txt' });
+    document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+  }
+  COURSE.ankiExport = ankiExport;
   function buildReviewPage(page) {
     hero(page, T('間隔重複', 'SPACED REPETITION'), T('記憶卡與綜合測驗', 'Flashcards & Mixed Quiz'), T('先看正面自己回想，再翻面。按「記得了」的卡片會越來越晚才再出現（10 分鐘 → 1 天 → 3 天 → 7 天 → 21 天），按「還不熟」的會很快再出現。', 'Recall the answer before you flip. Cards you know come back later and later (10 min → 1 day → 3 days → 7 days → 21 days); cards you miss come back soon.'));
     var scope = UI.el('div', { class: 'scope-row', role: 'group', 'aria-label': T('範圍', 'Scope') }), deck = UI.el('div'), mixed = UI.el('div');
@@ -1095,7 +1257,7 @@
       function cardsFor(s) { return COURSE.cards.filter(function (c) { return s === '*' || c.module === s; }); }
       function quizFor(s) {
         var flagged = {}; flags().forEach(function (f) { flagged[f.key] = 1; });
-        return COURSE.quiz.filter(function (q) { return (q.options || (q.rubric && q.rubric.length)) && q.set !== 'pre' && !flagged[q.key] && (s === '*' || q.module === s); });
+        return COURSE.quiz.filter(function (q) { return scorable(q) && q.set !== 'pre' && !flagged[q.key] && (s === '*' || q.module === s); });
       }
       function rank(q, log, now) {  // lower is drawn first
         var e = log[q.key];
@@ -1125,6 +1287,11 @@
       if (COURSE.cards.length) COURSE.flashcards(deck, cardsFor(current)); else deck.textContent = T('目前還沒有卡片。', 'No cards yet.');
       paintDue();
       mixed.addEventListener('answered', paintDue);
+      if (COURSE.cards.length) {
+        var anki = UI.el('button', { class: 'btn small', type: 'button' }, T('匯出到 Anki', 'Export to Anki'));
+        anki.onclick = function () { ankiExport(cardsFor(current), current); };
+        deck.parentNode.insertBefore(UI.el('p', { class: 'muted anki-row' }, anki, ' ', T('下載這個範圍的卡片，在 Anki 用「檔案 → 匯入」。再匯入一次會更新同一批卡片，不會重複。', 'Downloads the cards in this scope; in Anki use File → Import. Importing again updates the same cards instead of adding copies.')), deck.nextSibling);
+      }
       function practise(qs) {
         var log = quizLog();
         qs = qs.slice().sort(function (a, b) { var ea = log[a.key] || {}, eb = log[b.key] || {}; return ((ea.last == null ? 0.5 : ea.last) - (eb.last == null ? 0.5 : eb.last)); });
@@ -1278,7 +1445,7 @@
       r.onload = function () {
         var d; try { d = JSON.parse(r.result); } catch (e) { d = null; }
         if (!d || typeof d.items !== 'object' || !d.items) { msg.textContent = T('這不是學習進度備份檔。', 'This is not a progress backup file.'); return; }
-        var allowed = { done: {}, total: {}, quiz: {}, quizlog: {}, cards: {}, flags: [], theme: '' };
+        var allowed = { done: {}, total: {}, quiz: {}, quizlog: {}, cards: {}, flags: [], days: {}, exam: '', theme: '' };
         var good = {};
         Object.keys(d.items).forEach(function (k) {
           if (!allowed.hasOwnProperty(k) || typeof d.items[k] !== 'string') return;
