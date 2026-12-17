@@ -5,6 +5,10 @@ lecture transcripts, notes) into an **offline interactive study website**, for c
 field: STEM, computing, sciences, social sciences, humanities, languages, business, law,
 medicine, arts.
 
+[![A tour of the demo study site: home page, module objectives, an interactive sampling widget, a quiz that explains every option, flashcards and the course map](docs/demo.gif)](https://alston001.github.io/course-study-site/)
+
+*Try the demo built from the free OpenStax Statistics textbook: https://alston001.github.io/course-study-site/*
+
 Each module page goes from intuition to detail and includes:
 
 - worked examples with every step shown, then practice where the help fades step by step
