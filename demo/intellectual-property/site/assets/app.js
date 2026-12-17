@@ -1251,6 +1251,18 @@
     box.appendChild(ta); box.appendChild(UI.el('div', { class: 'scope-row' }, save, msg));
     deck.parentNode.insertBefore(box, deck.nextSibling);
   }
+  /* A paper sheet of the cards in the chosen scope (front | back), for revision away from the screen. */
+  function printCards(cards, scope) {
+    var sheet = UI.el('div', { class: 'print-sheet' }, UI.el('h2', { text: (CFG.title || '') + ' · ' + (scope === '*' ? T('全部記憶卡', 'All flashcards') : displayName(scope)) }));
+    var tb = UI.el('table');
+    cards.forEach(function (c) { tb.appendChild(UI.el('tr', null, UI.el('td', { html: c.front }), UI.el('td', { html: c.back + (c.src ? ' <span class="src">' + c.src + '</span>' : '') }))); });
+    sheet.appendChild(tb);
+    var page = document.getElementById('page'); page.appendChild(sheet); typeset(sheet);
+    document.body.classList.add('printing-cards');
+    var done = function () { document.body.classList.remove('printing-cards'); sheet.remove(); window.removeEventListener('afterprint', done); };
+    window.addEventListener('afterprint', done);
+    setTimeout(function () { window.print(); setTimeout(function () { if (sheet.parentNode) done(); }, 1000); }, 50);
+  }
   /* Anki text import (docs.ankiweb.net/importing/text-files.html): tab separated, HTML kept, a stable
    * GUID per card so a second import updates instead of duplicating. $$..$$ becomes \[..\] for Anki. */
   function ankiExport(cards, scope) {
@@ -1328,7 +1340,9 @@
       if (COURSE.cards.length) {
         var anki = UI.el('button', { class: 'btn small', type: 'button' }, T('匯出到 Anki', 'Export to Anki'));
         anki.onclick = function () { ankiExport(cardsFor(current), current); };
-        deck.parentNode.insertBefore(UI.el('p', { class: 'muted anki-row' }, anki, ' ', T('下載這個範圍的卡片，在 Anki 用「檔案 → 匯入」。再匯入一次會更新同一批卡片，不會重複。', 'Downloads the cards in this scope; in Anki use File → Import. Importing again updates the same cards instead of adding copies.')), deck.nextSibling);
+        var printBtn = UI.el('button', { class: 'btn small', type: 'button' }, T('列印', 'Print'));
+        printBtn.onclick = function () { printCards(cardsFor(current), current); };
+        deck.parentNode.insertBefore(UI.el('p', { class: 'muted anki-row' }, anki, ' ', printBtn, ' ', T('Anki：下載這個範圍的卡片，在 Anki 用「檔案 → 匯入」，再匯入一次會更新同一批卡片，不會重複。列印：印出正反面對照表。', 'Anki: downloads the cards in this scope; in Anki use File → Import. Importing again updates the same cards instead of adding copies. Print: a sheet of fronts and backs.')), deck.nextSibling);
       }
       function practise(qs) {
         var log = quizLog();

@@ -437,3 +437,12 @@ table.vocab td.say { color: var(--muted); font-style: italic; }
 .my-cards { margin: 1em 0; }
 .my-cards summary { cursor: pointer; font-weight: 600; }
 .my-cards-text { font: inherit; width: 100%; box-sizing: border-box; padding: 10px 12px; border-radius: 8px; border: 1px solid var(--border); background: var(--surface); color: var(--text); margin: 6px 0; }
+/* printed flashcard sheet */
+.print-sheet { display: none; }
+@media print {
+  body.printing-cards #page > *:not(.print-sheet) { display: none !important; }
+  body.printing-cards .print-sheet { display: block; color: #000; }
+  .print-sheet table { width: 100%; border-collapse: collapse; font-size: 11pt; }
+  .print-sheet td { border: 1px solid #999; padding: 4px 8px; vertical-align: top; width: 50%; }
+  .print-sheet tr { break-inside: avoid; }
+}
