@@ -732,7 +732,7 @@ class ChatAntigravity(unittest.TestCase):
         cls.tmp = Path(tempfile.mkdtemp(prefix="css-agy-"))
         spec = dict(example_spec(), id="agy", chat={"sourcesDir": "..", "provider": "antigravity",
                                                     "antigravity": {"model": "gemini-test"}})
-        cls.site = build(cls.tmp, spec, "agy")
+        cls.site = build(cls.tmp, spec, "agysite")  # not "agy": the fake CLI below takes that name
         fake = cls.tmp / "fake_agy.py"
         fake.write_text(FAKE_AGY, encoding="utf-8")
         if os.name == "nt":
